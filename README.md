@@ -20,8 +20,9 @@ Daarna open je Khat via het icoon op je startscherm. Na de eerste keer werkt de 
 
 ## Wat je kunt doen
 
-- **Vandaag:** acht lessen met telkens vier of vijf nieuwe letters. Je ziet de klank en de vormen, schrijft de letter over met je vinger en sluit af met een korte quiz. Daarna kun je dagelijks herhalen.
-- **Spelletjes:** een bliksemronde van 45 seconden, een letterjacht in bestaande woorden en vrij schrijven.
+- **Vandaag:** acht letterlessen met telkens vier of vijf nieuwe letters, en daarnaast lessen met woorden en cijfers die meteen open staan. Je ziet de uitleg, schrijft met je vinger over en sluit af met een korte quiz. Elke les geeft een score van 0 tot 100.
+- **Lastige letters:** letters die je fout had, verschijnen op het startscherm. Na drie keer goed verdwijnen ze weer.
+- **Spelletjes:** een bliksemronde van 45 seconden, een letterjacht in bestaande woorden, en vrij schrijven van letters en hele woorden.
 - **Letters:** het hele alfabet met per letter de vormen en een voorbeeldwoord.
 - **Instellingen:** je naam, lichte of donkere weergave, hoe streng de schrijfcontrole is en een knop om feedback te sturen.
 
