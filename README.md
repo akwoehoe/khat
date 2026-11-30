@@ -23,11 +23,11 @@ Daarna open je Khat via het icoon op je startscherm. Na de eerste keer werkt de 
 - **Vandaag:** acht lessen met telkens vier of vijf nieuwe letters. Je ziet de klank en de vormen, schrijft de letter over met je vinger en sluit af met een korte quiz. Daarna kun je dagelijks herhalen.
 - **Spelletjes:** een bliksemronde van 45 seconden, een letterjacht in bestaande woorden en vrij schrijven.
 - **Letters:** het hele alfabet met per letter de vormen en een voorbeeldwoord.
-- **Instellingen:** je naam, lichte of donkere weergave en hoe streng de schrijfcontrole is.
+- **Instellingen:** je naam, lichte of donkere weergave, hoe streng de schrijfcontrole is en een knop om feedback te sturen.
 
 ## Goed om te weten
 
-- **Voortgang:** je lessen, reeks en instellingen worden alleen op je eigen telefoon bewaard. Er is geen account en er wordt niets verstuurd.
+- **Voortgang:** je lessen, reeks en instellingen worden alleen op je eigen telefoon bewaard. Er is geen account. Er wordt alleen iets verstuurd als je zelf feedback geeft; dat bericht komt met je voornaam in het openbare bestand `feedback.md` te staan.
 - **Updates:** de app haalt bij het openen zelf de nieuwste versie op en meldt dat. Je versienummer staat onder Instellingen.
 - **Schrijfcontrole:** die vergelijkt je lijnen met de vorm van de letter. Het is een hulpmiddel en geen strenge beoordeling; schrijfrichting en volgorde van de streken worden niet gecontroleerd.
 - **Klanken:** de uitspraak staat in Latijnse letters (bijvoorbeeld *kh*, *sh*, *â*). Er zit geen audio in.

@@ -189,6 +189,8 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .pop-card h2{font-size:1.4rem;font-weight:650;letter-spacing:-.01em}
 .pop-card p{margin-top:8px}
 .pop-card input{display:block;width:100%;margin-top:16px;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font:inherit;font-size:1.1rem;padding:10px 16px;text-align:center}
+.pop-card textarea{display:block;width:100%;margin-top:16px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font:inherit;font-size:1.05rem;padding:12px 14px;resize:vertical;min-height:120px}
+.pop-card .fb-msg{min-height:1.5em;font-size:.95rem}
 .pop-btns{display:flex;gap:10px;margin-top:20px}
 .pop-btns .btn{flex:1}
 .pop-btns .btn.slim{flex:0 0 auto;width:auto;padding-inline:22px}
@@ -234,8 +236,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='1.4';
-const WHATSNEW='Er is een tabblad Instellingen bij gekomen. Daar wijzig je je naam, de weergave en hoe streng de schrijfcontrole is.';
+const VERSION='1.5';
+const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
+const WHATSNEW='Onder Instellingen kun je nu feedback sturen over de app.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -795,6 +798,7 @@ function viewSettings(){
     +'<section class="set"><h3>Schrijfcontrole</h3><p class="muted">Hoe precies je een letter moet volgen om hem goed te rekenen.</p>'
       +seg('setStrict',[['soepel','Soepel'],['normaal','Normaal'],['streng','Streng']],S.strict)+'</section>'
     +'<section class="set"><h3>Updates</h3><p id="setVer">Je gebruikt versie '+VERSION+'.</p><button class="btn" id="setUpd">Controleer op updates</button></section>'
+    +'<section class="set"><h3>Feedback</h3><p class="muted">Loop je ergens tegenaan of mis je iets? Laat het weten.</p><button class="btn" id="setFb">Feedback geven</button></section>'
     +'<section class="set"><h3>Voortgang</h3><p class="muted">Wist je lessen, je reeks en je record. Je naam en instellingen blijven staan.</p><button class="btn danger" id="reset">Voortgang wissen</button></section>';
   $('#setName').textContent=S.name?S.name:'Nog geen naam ingevuld.';
   $('#setNameBtn').onclick=()=>popup(namePopup);
@@ -803,6 +807,7 @@ function viewSettings(){
   bind('setTheme',v=>{S.theme=v;applyTheme();});
   bind('setStrict',v=>{S.strict=v;});
   const sh=$('#setShow');if(sh)sh.onclick=()=>popup(notePopup(true));
+  $('#setFb').onclick=()=>popup(feedbackPopup);
   $('#setUpd').onclick=async()=>{
     const el=$('#setVer');el.textContent='Bezig met controleren…';
     const r=await checkUpdate(true);
@@ -830,7 +835,7 @@ function pump(){
     const close=()=>{ov.remove();popOpen=false;pump();};
     if(build(card,close)===false)continue;
     popOpen=true;document.body.appendChild(ov);
-    const f=card.querySelector('input')||card.querySelector('.btn.primary');if(f)f.focus();
+    const f=card.querySelector('input,textarea')||card.querySelector('.btn.primary');if(f)f.focus();
   }
 }
 function namePopup(card,close){
@@ -861,6 +866,31 @@ function notePopup(force){
     S.love=dayStr();save();
     card.innerHTML=note+'<div class="pop-btns"><button class="btn primary">Sluiten</button></div>';
     card.querySelector('.btn').onclick=close;
+  };
+}
+function feedbackPopup(card,close){
+  card.innerHTML='<h2>Feedback geven</h2><p class="muted">Je bericht wordt met je voornaam bewaard in een openbaar bestand bij de app.</p>'
+    +'<textarea maxlength="1500" rows="5" aria-label="Je feedback" placeholder="Wat werkt niet goed, of wat mis je?"></textarea>'
+    +'<p class="fb-msg" role="status"></p>'
+    +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Verzenden</button></div>';
+  const ta=card.querySelector('textarea'),msg=card.querySelector('.fb-msg'),b=card.querySelectorAll('.btn');
+  b[0].onclick=close;
+  ta.oninput=()=>{msg.textContent='';};
+  b[1].onclick=async()=>{
+    const text=ta.value.trim();
+    if(text.length<3){msg.textContent='Schrijf eerst je bericht.';return;}
+    b[1].disabled=true;msg.textContent='Bezig met verzenden…';
+    let ok=false;
+    try{
+      const r=await fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:S.name||'',version:VERSION,text})});
+      ok=r.ok;
+    }catch(e){}
+    if(ok){
+      card.innerHTML='<h2>Bedankt</h2><p>Je feedback is verstuurd.</p><div class="pop-btns"><button class="btn primary">Sluiten</button></div>';
+      card.querySelector('.btn').onclick=close;
+    }else{
+      b[1].disabled=false;msg.textContent='Verzenden lukte niet. Controleer je internet en probeer het opnieuw.';
+    }
   };
 }
 function updatedPopup(card,close){
