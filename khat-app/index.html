@@ -186,7 +186,8 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .pop-card .for{font-weight:650;margin-top:0}
 .pop-card .heart{color:var(--anar)}
 .pop-card .love-fa{font-size:min(3.1rem,12.5vw);font-weight:700;color:var(--glaze);line-height:1.6;margin-top:10px;white-space:nowrap}
-.pop-card .love-tr{font-size:1.3rem;font-weight:650;margin-top:2px}
+.pop-card .love-tr{font-size:1.3rem;font-weight:650;margin-top:2px;line-height:1.3;text-wrap:balance}
+.pop-card .for+.love-tr{margin-top:12px}
 .link.plain.left{margin:22px 0 0;display:block}
 .link.plain.left+.link{margin-top:6px}
 @keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
@@ -223,8 +224,8 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='1.1';
-const WHATSNEW='Je krijgt voortaan een melding als er een nieuwe versie is, en de app vraagt één keer hoe je heet.';
+const VERSION='1.3';
+const WHATSNEW='Kleine verbeteringen en een paar nieuwe persoonlijke berichten.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -803,13 +804,18 @@ function namePopup(card,close){
   btns[0].onclick=()=>done(false);btns[1].onclick=()=>done(true);
   inp.onkeydown=e=>{if(e.key==='Enter')done(true);};
 }
-// A note for Mandy, once a day, the first time she opens the app.
+// Personal notes by name, once a day, the first time that person opens the app.
+const NOTES={
+  mandy:'<p class="for">Voor Mandy <span class="heart" aria-hidden="true">♥</span></p><p class="fa love-fa">خیلی دوستت دارم</p><p class="love-tr">kheili dooset daram</p><p class="muted">Ik hou heel veel van jou</p>',
+  poeria:'<p class="for">Voor Poeria</p><p class="love-tr">Never forget, always give up</p>',
+  djanan:'<p class="for">Voor Djanan</p><p class="love-tr">yadet nare baraye baradare bozorghet pool berizi har mah</p>',
+  amir:'<p class="for">Voor Amir</p><p class="love-tr">ezkatka bro</p>'
+};
 function lovePopup(card,close){
-  if((S.name||'').trim().toLowerCase()!=='mandy'||S.love===dayStr())return false;
+  const note=NOTES[(S.name||'').trim().toLowerCase()];
+  if(!note||S.love===dayStr())return false;
   S.love=dayStr();save();
-  card.innerHTML='<p class="for">Voor Mandy <span class="heart" aria-hidden="true">♥</span></p>'
-    +'<p class="fa love-fa">خیلی دوستت دارم</p><p class="love-tr">kheili dooset daram</p><p class="muted">Ik hou heel veel van jou</p>'
-    +'<div class="pop-btns"><button class="btn primary">Sluiten</button></div>';
+  card.innerHTML=note+'<div class="pop-btns"><button class="btn primary">Sluiten</button></div>';
   card.querySelector('.btn').onclick=close;
 }
 function updatedPopup(card,close){
