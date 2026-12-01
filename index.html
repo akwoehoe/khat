@@ -202,6 +202,37 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .weakrow small{font-size:.72rem;color:var(--muted)}
 .chip.wide{min-width:72px;padding:0 12px;font-size:1.25rem}
 
+/* sentences, own words, free writing */
+.sent{font-size:min(2.3rem,9.5vw);line-height:1.9;font-weight:500;text-align:center;text-wrap:balance}
+.now .letters.sm{font-size:min(2.2rem,9vw);word-spacing:0}
+.fin .got.sm{font-size:1.5rem;word-spacing:0;line-height:1.9}
+.spell.sw div{padding:2px 10px 8px}
+.spell.sw small{font-size:.8rem}
+.spell.sw small b{color:var(--ink);font-weight:600}
+.opt.faws{font-size:1.45rem;min-height:66px}
+.bline{direction:rtl;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:74px;padding:10px;border:1.5px dashed var(--line);border-radius:14px;background:var(--tile)}
+.bpool{direction:rtl;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.wt{font-family:var(--fa);font-size:1.5rem;font-weight:500;line-height:1.6;padding:4px 16px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface)}
+.wt:disabled{opacity:.3;cursor:default}
+.wt.ok{background:var(--glaze-soft);border-color:var(--glaze);opacity:1}
+.wt.bad{background:var(--anar-soft);border-color:var(--anar);opacity:1}
+.bline .qm{font-size:1.5rem}
+.inp{display:block;width:100%;margin-top:14px;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:1.15rem;padding:10px 16px}
+.segs{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.segs>div{display:grid;grid-template-columns:2.6em 2.2em 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.segs>div:first-child{border-top:0}
+.segs b{font-weight:650}
+.segs .fa{font-size:1.6rem;line-height:1.4;text-align:center;color:var(--glaze)}
+.segs small{color:var(--muted);font-size:.88rem;line-height:1.3}
+.segs button{border:1.5px solid var(--line);background:var(--tile);border-radius:999px;font-size:.82rem;font-weight:600;padding:6px 12px;min-height:36px}
+.notes{margin:16px 0 0;padding:0 0 0 20px}
+.notes li{margin-top:8px}
+.sech{font-size:1rem;font-weight:650;margin:24px 0 0}
+.chips.ltr{margin-top:10px}
+.gbig{font-size:min(3.4rem,14vw);line-height:1.5;color:var(--glaze);font-weight:500}
+.result .alt{margin-top:8px;font-size:.92rem;color:var(--muted)}
+.result .alt .fa{font-size:1.3rem;color:var(--ink)}
+
 /* settings */
 .set{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
 .set h3{font-size:1.05rem;font-weight:650}
@@ -246,7 +277,7 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 
 <nav class="tabs" aria-label="Onderdelen">
   <a href="#vandaag" data-tab="vandaag"><span class="fa">امروز</span><small>Vandaag</small></a>
-  <a href="#oefenen" data-tab="oefenen"><span class="fa">بازی</span><small>Spelletjes</small></a>
+  <a href="#oefenen" data-tab="oefenen"><span class="fa">بازی</span><small>Oefenen</small></a>
   <a href="#letters" data-tab="letters"><span class="fa">الفبا</span><small>Letters</small></a>
   <a href="#instellingen" data-tab="instellingen"><span class="fa">تنظیمات</span><small>Instellingen</small></a>
 </nav>
@@ -264,9 +295,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='1.6';
+const VERSION='1.8';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: lessen met woorden en cijfers, woorden schrijven, een score per les en spel, en je lastige letters op het startscherm.';
+const WHATSNEW='Nieuw: zinnen bouwen en lezen, lezen zonder vertaling of klanken erbij, je eigen woord of naam laten omzetten naar het Farsi met uitleg, en vrij schrijven waarbij de app zegt wat hij herkent.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -355,8 +386,207 @@ const NW=WLESSONS.length; // the lesson after the word lessons is the digits les
 const wkey=k=>k===NW?'D':'W'+k;
 const DIGITS=[['۰',0,'sefr'],['۱',1,'yek'],['۲',2,'do'],['۳',3,'se'],['۴',4,'chahâr'],['۵',5,'panj'],['۶',6,'shesh'],['۷',7,'haft'],['۸',8,'hasht'],['۹',9,'noh']].map(d=>({ch:d[0],n:d[1],name:d[2]}));
 
+/* ---------- sentences ---------- */
+// Every word is farsi:transliteration:Dutch. A translation that ends in a question mark makes it a question.
+const SLESSONS=[
+ {title:'Dit is …',ic:'است',note:'In een Perzische zin staat het werkwoord aan het eind. Je schrijft <span class="fa">است</span> (ast, is). In spreektaal hoor je daar vaak alleen een e: in âb-e.',s:[
+  ['این:in:dit آب:âb:water است:ast:is','Dit is water.'],
+  ['این:in:dit نان:nân:brood است:ast:is','Dit is brood.'],
+  ['آن:ân:dat گل:gol:bloem است:ast:is','Dat is een bloem.'],
+  ['این:in:dit کتاب:ketâb:boek است:ast:is','Dit is een boek.'],
+  ['چای:châi:thee گرم:garm:warm است:ast:is','De thee is warm.']]},
+ {title:'Ik, jij, wij',ic:'هستم',note:'Het werkwoord verandert mee met de persoon: hastam (ik ben), hasti (jij bent), hastim (wij zijn). Bij dâram (ik heb) en dâri (jij hebt) zie je dezelfde uitgangen: <span class="fa">م</span> voor ik, <span class="fa">ی</span> voor jij.',s:[
+  ['من:man:ik خوب:khub:goed هستم:hastam:ben','Het gaat goed met mij.'],
+  ['تو:to:jij قشنگ:ghashang:mooi هستی:hasti:bent','Jij bent mooi.'],
+  ['من:man:ik نان:nân:brood دارم:dâram:heb','Ik heb brood.'],
+  ['تو:to:jij کتاب:ketâb:boek داری:dâri:hebt','Jij hebt een boek.'],
+  ['ما:mâ:wij دوست:dust:vrienden هستیم:hastim:zijn','Wij zijn vrienden.']]},
+ {title:'Van mij, van ons',ic:'مادر من',note:'Tussen twee woorden die bij elkaar horen zeg je een korte -e: mâdar-e man, mijn moeder. Die -e schrijf je niet. Je leest hem er zelf bij.',s:[
+  ['مادر:mâdar-e:moeder_van من:man:mij اینجا:injâ:hier است:ast:is','Mijn moeder is hier.'],
+  ['پدر:pedar-e:vader_van من:man:mij بزرگ:bozorg:groot است:ast:is','Mijn vader is groot.'],
+  ['خانه:khâne-ye:huis_van ما:mâ:ons کوچک:kuchak:klein است:ast:is','Ons huis is klein.'],
+  ['این:in:deze گل:gol:bloem قشنگ:ghashang:mooi است:ast:is','Deze bloem is mooi.'],
+  ['گربه:gorbe-ye:kat_van من:man:mij سفید:sefid:wit است:ast:is','Mijn kat is wit.']]},
+ {title:'Doen',ic:'می‌روم',note:'Voor een werkwoord in de tegenwoordige tijd staat <span class="fa">می</span> (mi). De schrijftaal is voller dan de spreektaal: je schrijft miravam, je zegt miram.',s:[
+  ['من:man:ik چای:châi:thee می‌خورم:mikhoram:drink','Ik drink thee.'],
+  ['من:man:ik به:be:naar خانه:khâne:huis می‌روم:miravam:ga','Ik ga naar huis.'],
+  ['من:man:ik تو:to:jou را:râ:(wijst_het_voorwerp_aan) دوست:dust:lief دارم:dâram:heb','Ik hou van jou.'],
+  ['امروز:emruz:vandaag خیلی:kheyli:erg گرم:garm:warm است:ast:is','Vandaag is het erg warm.'],
+  ['ما:mâ:wij نان:nân:brood می‌خوریم:mikhorim:eten','Wij eten brood.']]},
+ {title:'Vragen',ic:'کجا؟',note:'Een vraag heeft dezelfde volgorde als een gewone zin. Het vraagteken is gespiegeld: <span class="fa">؟</span> Chist is che + ast (wat is), kojâst is kojâ + ast (waar is).',s:[
+  ['این:in:dit چیست:chist:wat_is','Wat is dit?'],
+  ['تو:to:jij کجا:kojâ:waar هستی:hasti:bent','Waar ben jij?'],
+  ['اسم:esm-e:naam_van تو:to:jou چیست:chist:wat_is','Hoe heet je?'],
+  ['حال:hâl-e:toestand_van شما:shomâ:u چطور:chetor:hoe است:ast:is','Hoe gaat het met u?'],
+  ['خانه:khâne-ye:huis_van شما:shomâ:u کجاست:kojâst:waar_is','Waar is uw huis?']]}
+].map(l=>({title:l.title,ic:l.ic,note:l.note,s:l.s.map(x=>{
+  const w=x[0].split(' ').map(p=>{const a=p.split(':');return {fa:a[0],tr:a[1],nl:a[2].replace(/_/g,' ')};}),q=x[1].endsWith('?');
+  return {w,nl:x[1],q,fa:w.map(y=>y.fa).join(' ')+(q?'؟':''),tr:w.map(y=>y.tr).join(' ')+(q?'?':'')};
+})}));
+const SENTS=SLESSONS.flatMap(l=>l.s);
+
+/* ---------- from sound to script ---------- */
+// Known names: farsi, reading, other spellings people type.
+const NAMES=('امیر Amir|علی Ali|محمد Mohammad mohamad,mohammed,mohamed,muhammad|رضا Rezâ|حسین Hoseyn hussein,husein|حسن Hasan hassan|مهدی Mehdi mahdi|احمد Ahmad|محمود Mahmud|مصطفی Mostafâ|مرتضی Mortezâ|جواد Javâd|سعید Sa’id saeid,saied|حمید Hamid|مجید Majid|وحید Vahid|نوید Navid|امید Omid|فرهاد Farhâd|فرشید Farshid|فرید Farid|فریدون Fereydun feridun|داریوش Dâriush|کوروش Kurosh|آرش Ârash|آرمان Ârmân|آرمین Ârmin|آریا Âryâ|اشکان Ashkân|بابک Bâbak|بهرام Bahrâm|بهنام Behnâm|بهروز Behruz|بهزاد Behzâd|بیژن Bizhan bijan|داوود Dâvud|ابراهیم Ebrâhim|اسماعیل Esmâ’il ismail|احسان Ehsân|عماد Emâd|عرفان Erfân|هادی Hâdi|حامد Hâmed|هومن Human|ایمان Imân|جمشید Jamshid|کامران Kâmrân|کاوه Kâve|کیوان Keyvân kayvan|خسرو Khosro khosrow|کیان Kiân|کیارش Kiârash|مانی Mâni|منصور Mansur|مسعود Mas’ud|مهران Mehrân|مهرداد Mehrdâd|میلاد Milâd|محسن Mohsen|نادر Nâder|ناصر Nâser|نیما Nimâ|پرویز Parviz|پیام Payâm|پدرام Pedrâm|پیمان Peymân|پویا Puyâ|پوریا Puriâ|رامین Râmin|رستم Rostam|سامان Sâmân|ساسان Sâsân|شاهین Shâhin|شهرام Shahrâm|شهاب Shahâb|شایان Shâyân|سیاوش Siâvash|سینا Sinâ|سهیل Soheyl|سهراب Sohrâb|طاها Tâhâ|یوسف Yusef|یونس Yunes|یاشار Yâshâr|زکریا Zakariâ|عباس Abbâs|اکبر Akbar|اصغر Asghar|جعفر Ja’far|کریم Karim|رحیم Rahim|رسول Rasul|صادق Sâdegh|صالح Sâleh|صمد Samad|حسام Hesâm|هوشنگ Hushang|جلال Jalâl|جمال Jamâl|کمال Kamâl|بهمن Bahman|اسفندیار Esfandiâr|فرزاد Farzâd|فرهنگ Farhang|شروین Shervin|سپهر Sepehr|سام Sâm|دانیال Dâniâl daniel|بنیامین Benyâmin|مبین Mobin|متین Matin|پارسا Pârsâ|رادین Râdin|آراد Ârâd|عارف Âref|عادل Âdel|امین Amin|آیدین Âydin|ایوب Ayyub|یعقوب Ya’ghub|'
+ +'مریم Maryam|فاطمه Fâteme|زهرا Zahrâ|زینب Zeynab zainab|سارا Sârâ sarah|سحر Sahar|سمیرا Samirâ|ساناز Sânâz|سپیده Sepide|ستاره Setâre|شبنم Shabnam|شادی Shâdi|شهلا Shahlâ|شیرین Shirin|شیوا Shivâ|شهره Shohre|سیمین Simin|سهیلا Soheylâ|ثریا Sorayyâ|طاهره Tâhere|تارا Târâ|ترانه Tarâne|یاسمن Yâsaman|یاسمین Yâsamin jasmin,yasmin|یلدا Yaldâ|زهره Zohre|زیبا Zibâ|آزاده Âzâde|آذر Âzar|آزیتا Âzitâ|افسانه Afsâne|آناهیتا Ânâhitâ|آرزو Ârezu|عاطفه Âtefe|آتوسا Âtusâ|بهار Bahâr|بهاره Bahâre|بنفشه Banafshe|بهناز Behnâz|دریا Daryâ|دنیا Donyâ|الهه Elâhe|الهام Elhâm|الناز Elnâz|فریبا Faribâ|فرزانه Farzâne|فرشته Fereshte|فروغ Forugh|غزل Ghazal|گلناز Golnâz|گلنار Golnâr|هانیه Hâniye|هنگامه Hengâme|هما Homâ|ژاله Zhâle jaleh|کتایون Katâyun|کیمیا Kimiâ|لاله Lâle|لیلا Leylâ layla,laila|لیلی Leyli|مهسا Mahsâ|مهناز Mahnâz|مهشید Mahshid|مهتاب Mahtâb|ملیحه Malihe|مانا Mânâ|ماندانا Mândânâ|مرجان Marjân|مرضیه Marziye|معصومه Ma’sume|مینا Minâ|مینو Minu|میترا Mitrâ|مژگان Mozhgân mojgan|مونا Monâ|ناهید Nâhid|نرگس Narges|نسیم Nasim|نسرین Nasrin|نازنین Nâzanin|ندا Nedâ|نگار Negâr|نگین Negin|نیلوفر Nilufar|نوشین Nushin|پریسا Parisâ|پری Pari|پروانه Parvâne|پروین Parvin|پگاه Pegâh|رها Rahâ|رویا Royâ|رکسانا Roksânâ roxana|صبا Sabâ|صدف Sadaf|سعیده Sa’ide|سیما Simâ|سوگند Sogand|سمیه Somayye somayeh,somaye|سودابه Sudâbe|تینا Tinâ|ویدا Vidâ|یگانه Yegâne|ژیلا Zhilâ|آیدا Âydâ aida|آنیتا Ânitâ|الینا Elinâ|هستی Hasti|هلیا Heliâ|ملیکا Melikâ|مهدیس Mahdis|نیکی Niki|نیکا Nikâ|روژین Rozhin rojin|سوگل Sogol|طناز Tannâz|آوا Âvâ|باران Bârân|جانان Jânân|مندی Mandi|خدایی Khodâyi khodaei,khodaie|شهرزاد Shahrzâd|مهیار Mahyâr|کامیار Kâmyâr|شهریار Shahriâr|آرتین Ârtin|آرین Ârian|هانی Hâni|مجتبی Mojtabâ|مژده Mozhde mojdeh|منیژه Manizhe manijeh|هاشم Hâshem|قاسم Ghâsem|کاظم Kâzem|موسی Musâ|عیسی Isâ|سلیمان Soleymân|سروش Sorush|صابر Sâber|تهمینه Tahmine|رودابه Rudâbe|شهناز Shahnâz|فرح Farah|فرانک Farânak|فرناز Farnâz|فرنوش Farnush|لادن Lâdan|مهین Mahin|مهری Mehri|پونه Pune|روشنک Roshanak|سارینا Sârinâ|ویانا Viânâ|دیانا Diânâ|نیلا Nilâ|آیلین Âylin|آتنا Âtenâ|کیانا Kiânâ|پرنیان Parniân|ماهان Mâhân|سامیار Sâmyâr|کسری Kasrâ|باربد Bârbod|بردیا Bardiâ|هیراد Hirâd|آروین Ârvin|رایان Râyân|ایلیا Ilyâ|آدرین Âdrin')
+ .split('|').map(e=>{const a=e.split(' ');return {fa:a[0],tr:a[1],nl:'naam',alt:a[2]?a[2].split(','):[]};});
+const EXTRA=[['برادر','barâdar','broer'],['خواهر','khâhar','zus'],['بابابزرگ','bâbâbozorg','opa'],['مامان‌بزرگ','mâmânbozorg','oma'],['دایی','dâyi','oom (broer van moeder)'],['عمه','amme','tante (zus van vader)'],
+ ['خانواده','khânevâde','familie, gezin'],['سلام','salâm','hallo'],['خداحافظ','khodâhâfez','tot ziens'],['دوستت دارم','dustet dâram','ik hou van je','dooset daram,duset daram,dooset dâram'],
+ ['جون','jun','lieverd (spreektaal)','joon'],['اسم','esm','naam'],['من','man','ik'],['تو','to','jij'],['ما','mâ','wij'],['هلند','Holand','Nederland','holland'],['آمستردام','Âmsterdâm','Amsterdam'],
+ ['اصفهان','Esfahân','Isfahan','isfahan'],['تبریز','Tabriz','Tabriz'],['مشهد','Mashhad','Mashhad'],['خوشگل','khoshgel','knap, mooi'],['مهربان','mehrabân','lief, aardig'],['عشقم','eshgham','mijn liefde'],
+ ['سلامتی','salâmati','gezondheid, proost'],['نوروز','Noruz','Perzisch nieuwjaar','nowruz'],['شب بخیر','shab bekheyr','goedenacht','shab bekheir'],['صبح بخیر','sobh bekheyr','goedemorgen','sobh bekheir'],['قربونت','ghorbunet','(uit liefde) ik offer me voor je op','ghorboonet'],['آره','âre','ja (spreektaal)'],['نه','na','nee'],['دوستت','dustet','je vriend; in dustet dâram: van je','dooset,duset'],['دارم','dâram','ik heb'],['داری','dâri','jij hebt'],['هستم','hastam','ik ben'],['هستی','hasti','jij bent'],['است','ast','is'],['این','in','dit'],['آن','ân','dat'],['اینجا','injâ','hier'],['کتاب','ketâb','boek'],['خوشحال','khoshhâl','blij'],['خسته','khaste','moe'],['بیا','biâ','kom'],['برو','boro','ga'],['باشه','bâshe','oké'],['چطوری','chetori','hoe gaat het (met je)'],['خوبم','khubam','het gaat goed met mij'],['مرسی','mersi','bedankt','merci'],['تولدت مبارک','tavallodet mobârak','gefeliciteerd met je verjaardag','tavalodet mobarak'],['عید مبارک','eyd mobârak','fijne feestdagen','eid mobarak']
+].map(w=>({fa:w[0],tr:w[1],nl:w[2],alt:w[3]?w[3].split(','):[]}));
+function norm(t){
+  t=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'').replace(/(i?yeh?|ieh)$/,'IE');
+  [['tsj','ch'],['sj','sh'],['dj','j'],['oe','u'],['ou','u'],['oo','u'],['ee','i'],['ie','i'],['aa','a'],['y','i'],['q','gh'],['ph','f'],['w','v']].forEach(r=>{t=t.split(r[0]).join(r[1]);});
+  return t.replace(/eh$/,'e').replace(/(.)\1+/g,'$1');
+}
+const DICT={};
+EXTRA.concat(NAMES,LWORDS,WORDS).forEach(w=>[w.tr].concat(w.alt||[]).forEach(k=>{k=norm(k);if(k&&!DICT[k])DICT[k]=w;}));
+
+// Which sounds a letter can stand for, to line a reading up with its spelling.
+const SND={'ا':['â'],'آ':['â'],'ب':['b'],'پ':['p'],'ت':['t'],'ث':['s'],'ج':['j'],'چ':['ch'],'ح':['h'],'خ':['kh'],'د':['d'],'ذ':['z'],'ر':['r'],'ز':['z'],'ژ':['zh'],'س':['s'],'ش':['sh'],'ص':['s'],'ض':['z'],'ط':['t'],'ظ':['z'],'ع':["'"],'غ':['gh'],'ف':['f'],'ق':['gh'],'ک':['k'],'گ':['g'],'ل':['l'],'م':['m'],'ن':['n'],'و':['v','u','o','ow'],'ه':['h'],'ی':['y','i','ey']};
+const SHORTV=new Set(['a','e','o']);
+function latTokens(tr){
+  const t=tr.toLowerCase().replace(/[’ʼ`]/g,"'"),out=[];
+  for(let i=0;i<t.length;){
+    const two=t.substr(i,2);
+    if(['kh','sh','ch','gh','zh','ey','ow'].includes(two)){out.push(two);i+=2;continue;}
+    if(/[a-zâ']/.test(t[i]))out.push(t[i]);
+    i++;
+  }
+  return out;
+}
+// Returns pairs {c: letter or '', t: sound}; '' means the sound is not written. null when it does not fit.
+function align(fa,tr){
+  const cs=[...fa],t=latTokens(tr),n=cs.length,m=t.length;let budget=4000;
+  const edge=c=>c===undefined||!SND[c];
+  function rec(i,j){
+    if(--budget<0)return null;
+    if(i===n)return j===m?[]:null;
+    const L=cs[i];
+    if(!SND[L])return rec(i+1,j);
+    const tok=t[j],first=edge(cs[i-1]),last=edge(cs[i+1]);
+    const put=(c,s,r)=>r&&[{c,t:s}].concat(r);
+    let ok=tok!==undefined&&(SND[L].includes(tok)||(L==='ا'&&first&&SHORTV.has(tok))||(L==='ه'&&last&&(tok==='e'||tok==='a'))||(L==='ی'&&last&&tok==='â'));
+    let r;
+    if(ok&&(r=put(L,tok,rec(i+1,j+1))))return r;
+    if(L==='ا'&&first&&(cs[i+1]==='ی'||cs[i+1]==='و')&&['i','u','ey','ow','o'].includes(tok)&&(r=put(L,'',rec(i+1,j))))return r;
+    if(L==='ع'&&!(SHORTV.has(tok)&&t[j+1]==="'")&&(r=put(L,'ʼ',rec(i+1,j))))return r;
+    if(SHORTV.has(tok)&&(r=put('','('+tok+')',rec(i,j+1))))return r;
+    if(tok==='y'&&t[j-1]==='i'&&(r=rec(i,j+1)))return r;
+    if(tok!==undefined&&j>0&&tok===t[j-1]&&!SHORTV.has(tok)&&tok!=='â'&&(r=rec(i,j+1)))return r;
+    if(L==='و'&&cs[i-1]==='خ'&&(r=put(L,'',rec(i+1,j))))return r;
+    if(tok==='â'&&(r=put('','(â)',rec(i,j+1))))return r;
+    return null;
+  }
+  const r=rec(0,0);
+  return r;
+}
+function hasDbl(t){return t.some((x,i)=>i>0&&x===t[i-1]&&!SHORTV.has(x)&&x!=='â');}
+
+// Write an unknown word by its sound. Every sound becomes a segment with one or more possible spellings.
+const GCONS={b:['ب'],p:['پ'],t:['ت','ط'],s:['س','ص','ث'],j:['ج','ی','ژ'],ch:['چ','خ','ش'],h:['ه','ح'],kh:['خ'],d:['د'],z:['ز','ذ','ض','ظ'],r:['ر'],zh:['ژ'],sh:['ش'],f:['ف'],gh:['ق','غ'],k:['ک'],g:['گ','خ'],l:['ل'],m:['م'],n:['ن'],v:['و'],y:['ی'],"'":['ع']};
+const GWHY={'ط':'de t in Arabische woorden','ص':'een s in Arabische woorden','ث':'een zeldzame s','ح':'een h in Arabische woorden','ذ':'een z in Arabische woorden','ض':'een z in Arabische woorden','ظ':'een z in Arabische woorden','غ':'dezelfde klank als ق','ق':'de keel-g'};
+function guessSegs(word){
+  const t=word.toLowerCase().replace(/[’ʼ`]/g,"'").replace(/[áàā]/g,'â');
+  const T=[['tsj','ch'],['dj','j'],['sj','sh'],['kh','kh'],['sh','sh'],['ch','ch'],['gh','gh'],['zh','zh'],['ph','f'],['th','t'],['ck','k'],['oe','u'],['ou','u'],['oo','u'],['uu','u'],['ee','i'],['ie','i'],['aa','â'],['ey','ey'],['ei','ey'],['ij','ey'],['ây','ai'],['âi','ai'],['ay','ai'],['ai','ai'],['au','ow'],['ow','ow']];
+  let k=[];
+  for(let i=0;i<t.length;){
+    const hit=T.find(r=>t.startsWith(r[0],i));
+    if(hit){k.push({k:hit[1],lat:hit[0]});i+=hit[0].length;continue;}
+    const c=t[i];i++;
+    if(c==='x')k.push({k:'k',lat:'x'},{k:'s',lat:'x'});
+    else if(c==='q')k.push({k:'gh',lat:'q'});
+    else if(c==='w')k.push({k:'v',lat:'w'});
+    else if(c==='c')k.push({k:/[eiy]/.test(t[i]||'')?'s':'k',lat:'c'});
+    else if(/[a-zâ']/.test(c))k.push({k:c,lat:c});
+  }
+  const isV=x=>!!x&&['a','e','o','u','i','â','ey','ai','ow'].includes(x.k);
+  k.forEach((x,i)=>{if(x.k==='y'&&!isV(k[i+1]))x.k='i';});
+  const n0=k.length;
+  if(n0>2&&k[n0-1].k==='h'&&k[n0-2].k==='e'){k.pop();k[n0-2].lat='eh';}
+  let dbl=false;
+  k=k.filter((x,i)=>{const d=i>0&&!isV(x)&&k[i-1].k===x.k&&x.lat!=='x';if(d)dbl=true;return !d;});
+  const n=k.length;
+  const segs=k.map((x,i)=>{
+    const first=i===0,last=i===n-1,afterV=isV(k[i-1]);
+    const o=(fa,why)=>({fa,why});
+    let opts;
+    switch(x.k){
+      case 'â':opts=first?[o('آ','lange â aan het begin: alef met hoedje')]:[o('ا','lange â: alef')];break;
+      case 'a':opts=first?[o('ا','een klinker aan het begin krijgt een alef'),o('آ','als het de lange â is'),o('ع','als het woord met eyn begint')]
+        :last?[o('ا','een a aan het eind is bijna altijd de lange â'),o('ه','als het de korte slot-klank is, zoals in khâne')]
+        :afterV?[o('ا','lange â: alef'),o('','korte a: schrijf je niet')]
+        :[o('','korte a: schrijf je niet'),o('ا','als het de lange â is: alef')];break;
+      case 'e':opts=first?[o('ا','een klinker aan het begin krijgt een alef'),o('ای','als je de lange ie-klank bedoelt'),o('ع','als het woord met eyn begint')]
+        :last?[o('ه','een e aan het eind is de stille he'),o('ی','als je de lange ie-klank bedoelt'),o('','als de e niet geschreven wordt')]
+        :[o('','korte e: schrijf je niet'),o('ی','als je de lange ie-klank bedoelt')];break;
+      case 'o':opts=first?[o('ا','een klinker aan het begin krijgt een alef'),o('او','als het een lange oe- of oo-klank is')]
+        :last?[o('و','een o aan het eind is een vâv')]
+        :afterV?[o('و','vâv'),o('','korte o: schrijf je niet')]
+        :[o('','korte o: schrijf je niet'),o('و','als de o toch geschreven wordt, met vâv')];break;
+      case 'u':case 'ow':opts=first?[o('او','alef als drager, dan vâv')]:[o('و','de lange klinker is een vâv')];break;
+      case 'i':case 'ey':opts=first?[o('ای','alef als drager, dan ye')]:[o('ی','de lange klinker is een ye')];break;
+      case 'ai':opts=first?[o('آی','lange â en dan ye')]:[o('ای','lange â en dan ye')];break;
+      default:{
+        const g=GCONS[x.k];
+        opts=g?g.map((c,gi)=>o(c,GWHY[c]||(gi===0?BYCH[c].name:x.k==='j'&&c==='ی'?'als je de Nederlandse j van ja bedoelt':x.k==='j'?'als je de zh van garage bedoelt':x.k==='ch'&&c==='خ'?'als je de Nederlandse ch bedoelt, de harde g':x.k==='ch'?'als je sj bedoelt':x.k==='g'?'als je de Nederlandse harde g bedoelt':BYCH[c].name))):[o('','deze klank bestaat niet in het Farsi')];
+      }
+    }
+    return {lat:x.lat,k:x.k,opts,sel:0};
+  });
+  segs.dbl=dbl;
+  return segs;
+}
+const segPairs=segs=>segs.map(g=>{const f=g.opts[g.sel].fa;return {c:f,t:f?(g.k==="'"?'ʼ':g.k==='ai'?'ây':g.k):'('+g.k+')'};});
+const spOf=pairs=>pairs.filter(p=>p.t).map(p=>p.t).join('-');
+// The reasons behind a spelling, as short Dutch notes.
+function whyNotes(fa,pairs,dbl,guessed){
+  const out=[],f=c=>'<span class="fa">'+c+'</span>',words=fa.split(/[ \u200c]/).filter(Boolean);
+  const has=(c,ts)=>pairs&&pairs.some(p=>p.c===c&&ts.includes(p.t));
+  if(pairs&&pairs.some(p=>!p.c&&p.t[0]==='('))out.push('Wat tussen haakjes staat, hoor je wel maar schrijf je niet. Korte klinkers (a, e, o) krijgen in het Farsi geen eigen letter.');
+  if(words.some(w=>w[0]==='آ'))out.push('De lange â aan het begin van een woord schrijf je als '+f('آ')+' (alef met een hoedje).');
+  if(words.some(w=>w[0]==='ا'))out.push('Een klinker kan niet los aan het begin staan. Hij krijgt een '+f('ا')+' (alef) als drager.');
+  if(words.some(w=>w[0]==='ع'))out.push('Dit begint met een '+f('ع')+' (eyn). Die hoor je nauwelijks. Dat hier een eyn staat en geen alef, moet je per woord onthouden.');
+  else if(fa.includes('ع'))out.push('De '+f('ع')+' (eyn) is een korte hapering in de keel. Je hoort hem bijna niet, maar hij wordt wel geschreven.');
+  if(words.some(w=>[...w].slice(1).includes('ا')))out.push('De lange â is altijd een '+f('ا')+' (alef).');
+  if(has('و',['u','ow']))out.push('De lange oe-klank (u) schrijf je met een '+f('و')+' (vâv).');
+  if(has('و',['o']))out.push('Hier wordt de o met een '+f('و')+' (vâv) geschreven. Meestal blijft een korte o ongeschreven.');
+  if(has('ی',['i','ey']))out.push('De lange ie-klank (i) schrijf je met een '+f('ی')+' (ye).');
+  if(has('ی',['â']))out.push('De '+f('ی')+' (ye) aan het eind klinkt hier als â. Dat komt uit het Arabisch.');
+  if(has('ه',['e','a']))out.push('De e aan het eind is een stille '+f('ه')+' (he).');
+  if(fa.includes('خوا'))out.push('Na de '+f('خ')+' staat hier een '+f('و')+' die je niet uitspreekt.');
+  if(dbl)out.push('Een dubbele medeklinker schrijf je maar één keer.');
+  const same={'ص':'س','ث':'س','ط':'ت','ح':'ه','ذ':'ز','ض':'ز','ظ':'ز','غ':'ق'};
+  [...new Set([...fa].filter(c=>same[c]))].forEach(c=>out.push('Hier staat '+f(c)+' ('+BYCH[c].name+'). Die klinkt precies als de gewone '+f(same[c])+' ('+BYCH[same[c]].name+'). Welke van de twee het is, hoor je niet: dat moet je per woord onthouden.'));
+  const nj=[...new Set(words.flatMap(w=>[...w].filter((c,i,a)=>NONJOIN.has(c)&&i<a.length-1&&BYCH[a[i+1]])))];
+  if(nj.length)out.push(nj.map(f).join(' en ')+(nj.length>1?' plakken':' plakt')+' nooit vast aan de letter erna. Daarom zit daar een opening in het woord.');
+  if(guessed)out.push('Dit woord ken ik niet, dus ik heb het op de klank geschreven. Klinkers en letters die hetzelfde klinken kunnen anders zijn. Met de knop Wissel probeer je een andere schrijfwijze.');
+  return out;
+}
+// Text typed by the user becomes one entry per word.
+function toFarsi(text){
+  text=text.trim().replace(/\s+/g,' ');
+  if(!text)return null;
+  if(/[\u0600-\u06ff]/.test(text))return {typed:text,words:text.split(' ').map(w=>({fa:w,tr:'',pairs:null}))};
+  const whole=DICT[norm(text)];
+  const one=(w,src)=>{const pairs=align(w.fa,w.tr);return {fa:w.fa,tr:w.tr,nl:w.nl,known:true,pairs,dbl:hasDbl(latTokens(w.tr)),src};};
+  if(whole)return {typed:text,words:[one(whole,text)]};
+  const ps=text.split(' '),words=[];
+  for(let i=0;i<ps.length;){
+    let hit=null,n=Math.min(3,ps.length-i);
+    for(;n>0&&!hit;n--)hit=DICT[norm(ps.slice(i,i+n).join(' '))]||null;
+    if(hit){const src=ps.slice(i,i+n+1).join(' ');words.push(one(hit,src));i+=n+1;continue;}
+    const segs=guessSegs(ps[i]);if(segs.length)words.push({tr:ps[i],segs,src:ps[i]});i++;
+  }
+  return {typed:text,words};
+}
+const partFa=p=>p.segs?p.segs.map(g=>g.opts[g.sel].fa).join(''):p.fa;
+
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -372,16 +602,17 @@ function forms(l){
 function wordHTML(word,hi){
   const cs=[...word];
   return cs.map((c,i)=>{
-    const jp=i>0&&!NONJOIN.has(cs[i-1]), jn=i<cs.length-1&&!NONJOIN.has(c);
+    const L=x=>!!BYCH[x],jp=i>0&&L(c)&&L(cs[i-1])&&!NONJOIN.has(cs[i-1]), jn=i<cs.length-1&&L(c)&&L(cs[i+1])&&!NONJOIN.has(c);
     return '<span data-ch="'+c+'"'+(c===hi?' class="hi"':'')+'>'+(jp?ZWJ:'')+c+(jn?ZWJ:'')+'</span>';
   }).join('');
 }
 
 /* ---------- state ---------- */
 const KEY='khat-v1';
-function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{}};}
+function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{},zdone:{},own:[]};}
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw));}catch(e){}
+if(!Array.isArray(S.own))S.own=[];if(!S.zdone)S.zdone={};
 function applyTheme(){const r=document.documentElement;if(S.theme==='light'||S.theme==='dark')r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme');}
 applyTheme();
 function save(){
@@ -441,6 +672,13 @@ function makeQ(id,type){
 function makeWQ(w,type){
   const len=x=>[...x.fa].length;
   const others=shuffle(shuffle(LWORDS.filter(x=>x.fa!==w.fa)).sort((a,b)=>Math.abs(len(a)-len(w))-Math.abs(len(b)-len(w))).slice(0,7)).slice(0,3);
+  if(type==='wonly'){
+    const pool=readPool().filter(x=>x.nl&&x.fa!==w.fa&&x.nl!==w.nl);
+    const oth=shuffle(shuffle(pool).sort((a,b)=>Math.abs(len(a)-len(w))-Math.abs(len(b)-len(w))).slice(0,9)).slice(0,3);
+    return {id:null,ask:'Wat betekent dit woord?',bigWord:w.fa,one:true,
+      opts:shuffle([{t:w.nl,ok:true}].concat(oth.map(o=>({t:o.nl})))),
+      why:'Hier staat <b>'+esc(w.tr)+'</b> ('+esc(w.nl)+').'+(w.sp?' Zo lees je het: '+w.sp+'.':'')};
+  }
   if(type==='wread')return {id:null,ask:'Welk woord staat hier?',bigWord:w.fa,one:true,
     opts:shuffle([{t:w.tr+', '+w.nl,ok:true}].concat(others.map(o=>({t:o.tr+', '+o.nl})))),
     why:'Hier staat <b>'+w.tr+'</b> ('+w.nl+'). Zo lees je het: '+w.sp+'.'};
@@ -590,7 +828,7 @@ function Tracer(host,text,guide){
     setGuide(v){guide=v;draw();},
     setText(t){text=t;strokes=[];frozen=false;if(W)geo=layoutGlyph(text,W);draw();},
     freeze(){frozen=true;},
-    check,redraw:draw,destroy(){if(ro)ro.disconnect();},
+    check,redraw:draw,destroy(){if(ro)ro.disconnect();},strokes:()=>strokes,
     _geo:()=>geo,_w:()=>W
   };
 }
@@ -622,7 +860,7 @@ function step(){
   const st=ses.steps[ses.i];
   BAR.firstElementChild.style.width=Math.round(100*ses.i/(ses.steps.length-1||1))+'%';
   B.scrollTop=0;
-  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro})[st.t](st);
+  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,build:stepBuild,flash:stepFlash})[st.t](st);
 }
 function introHTML(l){
   return '<div class="card-letter"><div class="tile big fa">'+l.ch+'</div><h2>'+l.name+'</h2><p class="snd">klinkt als <b>'+l.snd+'</b></p>'
@@ -641,7 +879,7 @@ function stepNote(st){
 }
 function spellHTML(w){
   const short=l=>!l?'':l.id==='amad'?'â':(l.id==='he'||l.id==='hej')?'he':l.name;
-  return '<div class="spell">'+[...w.fa].map(c=>'<div><span class="fa">'+c+'</span><small>'+short(BYCH[c])+'</small></div>').join('')+'</div>';
+  return '<div class="spell">'+[...w.fa].filter(c=>BYCH[c]).map(c=>'<div><span class="fa">'+c+'</span><small>'+short(BYCH[c])+'</small></div>').join('')+'</div>';
 }
 function stepWIntro(st){
   const w=st.w;
@@ -682,7 +920,8 @@ function stepQ(st){
   const q=st.q||(st.q=makeQ(st.id,st.type));
   B.innerHTML='<p class="ask">'+q.ask+'</p>'+(q.big?'<div class="tile big fa">'+q.big+'</div>':'')
     +(q.bigWord?'<div class="example"><div class="word wbig">'+wordHTML(q.bigWord,null)+'</div></div>':'')
-    +'<div class="opts'+(q.one?' one':'')+'">'+q.opts.map((o,i)=>'<button class="opt'+(o.fa?' fa':o.faw?' faw':'')+'" data-i="'+i+'">'+o.t+'</button>').join('')+'</div><div class="why" hidden></div>';
+    +(q.bigText?'<div class="example"><div class="fa sent">'+q.bigText+'</div>'+(q.sub?'<p class="muted">'+q.sub+'</p>':'')+'</div>':'')
+    +'<div class="opts'+(q.one?' one':'')+'">'+q.opts.map((o,i)=>'<button class="opt'+(o.fa?' fa':o.faws?' faw faws':o.faw?' faw':'')+'" data-i="'+i+'">'+o.t+'</button>').join('')+'</div><div class="why" hidden></div>';
   foot([]);
   B.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
     const o=q.opts[+btn.dataset.i],ok=!!o.ok;
@@ -730,7 +969,12 @@ function stepDone(){
     key=wkey(ses.wl);S.wdone[key]=true;
     title=ses.wl===NW?'De cijfers zijn af':'Woorden '+(ses.wl+1)+' is af';
     if(ses.wl<NW)got='<p class="fa got">'+WLESSONS[ses.wl].words.map(w=>w.fa).join(' ')+'</p>';
-  }else if(ses.kind==='review'){title='Herhaling gedaan';}
+  }else if(ses.kind==='slesson'){
+    key='Z'+ses.sl;S.zdone[key]=true;title='Zinnen '+(ses.sl+1)+' is af';
+    got='<p class="fa got sm">'+SLESSONS[ses.sl].s.map(x=>x.fa).join('<br>')+'</p>';
+  }else if(ses.kind==='zin'){title='Zinnen gebouwd';}
+  else if(ses.kind==='lees'){title='Gelezen zonder hulp';}
+  else if(ses.kind==='review'){title='Herhaling gedaan';}
   else if(ses.kind==='find'){title='Alle woorden gehad';}
   else if(ses.kind==='weak'){title='Lastige letters geoefend';const left=weakIds().length;got='<p>'+(left?'Er staan er nog '+left+' op je lijst.':'Je lijst is leeg.')+'</p>';}
   const pct=ses.max?Math.round(100*ses.pts/ses.max):0;
@@ -832,7 +1076,7 @@ function startBlitz(){
 function openWrite(startId,mode){
   const words=mode==='word';
   let ids;
-  if(words)ids=LWORDS.map(w=>w.fa);
+  if(words){ids=[...new Set(S.own.map(w=>w.fa).concat(LWORDS.map(w=>w.fa)))];if(startId&&!ids.includes(startId))ids.unshift(startId);}
   else{
     const known=learnedIds();
     ids=(known.length?LETTERS.filter(l=>known.includes(l.id)):LETTERS).map(l=>l.id);
@@ -847,10 +1091,11 @@ function openWrite(startId,mode){
   seg.hidden=words;
   tog.onclick=()=>{guide=!guide;reset();};
   const txt=()=>words?cur:forms(BY[cur]).find(f=>f.k===form).t;
-  const info=()=>words?WBY[cur].tr+', '+WBY[cur].nl:BY[cur].name+', klinkt als '+BY[cur].snd;
+  const WL=fa=>WBY[fa]||S.own.find(w=>w.fa===fa)||WORDS.find(w=>w.fa===fa)||{tr:'',nl:''};
+  const info=()=>words?[WL(cur).tr,WL(cur).nl].filter(Boolean).join(', '):BY[cur].name+', klinkt als '+BY[cur].snd;
   const t=setTracer(B.querySelector('.trace-wrap'),txt(),guide);
   function ui(){
-    chips.innerHTML=ids.map(id=>'<button class="chip'+(words?' wide':'')+'" data-id="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+(words?WBY[id].tr:BY[id].name)+'">'+(words?id:BY[id].ch)+'</button>').join('');
+    chips.innerHTML=ids.map(id=>'<button class="chip'+(words?' wide':'')+'" data-id="'+id+'" aria-pressed="'+(id===cur)+'" aria-label="'+(words?esc(WL(id).tr):BY[id].name)+'">'+(words?id:BY[id].ch)+'</button>').join('');
     if(!words)seg.innerHTML=forms(BY[cur]).map(f=>'<button data-k="'+f.k+'" aria-pressed="'+(f.k===form)+'">'+f.label+'</button>').join('');
     tog.textContent=guide?'Voorbeeld verbergen en uit je hoofd schrijven':'Voorbeeld weer tonen';
     chips.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{cur=c.dataset.id;form='iso';reset();});
@@ -872,6 +1117,230 @@ function openWrite(startId,mode){
     }}]);
   }
   reset();
+}
+/* ---------- sentences ---------- */
+function stepSIntro(st){
+  const s=st.s;
+  B.innerHTML='<div class="card-letter"><div class="fa sent">'+s.fa+'</div><h2>'+s.tr+'</h2><p class="snd">'+s.nl+'</p></div>'
+    +'<div class="spell sw">'+s.w.map(w=>'<div><span class="fa">'+w.fa+'</span><small><b>'+w.tr+'</b></small><small>'+w.nl+'</small></div>').join('')+'</div>';
+  foot([{label:'Nu zelf bouwen',cls:'primary',fn:next}]);
+}
+function stepBuild(st){
+  const s=st.s,need=s.w.map(w=>w.fa);
+  const extra=shuffle([...new Set(SENTS.flatMap(x=>x.w.map(w=>w.fa)))].filter(f=>!need.includes(f))).slice(0,2);
+  const pool=shuffle(need.concat(extra)).map((fa,i)=>({fa,i}));
+  let ans=[],done=false;
+  B.innerHTML='<p class="ask">Bouw de zin: '+(st.cue==='tr'?'<b>'+s.tr+'</b>':'‘'+s.nl+'’')+'</p><p class="muted" style="margin:-10px 0 14px">Tik de woorden aan in de goede volgorde. De zin begint rechts.</p>'
+    +'<div class="bline" id="bAns" aria-label="Jouw zin"></div><div class="bpool" id="bPool" aria-label="Woorden"></div><div class="why" hidden></div>';
+  const A=$('#bAns'),P=$('#bPool');
+  function draw(){
+    A.innerHTML=ans.map(t=>'<button class="wt" data-i="'+t.i+'">'+t.fa+'</button>').join('')+(s.q&&ans.length?'<span class="fa qm">؟</span>':'');
+    P.innerHTML=pool.map(t=>'<button class="wt" data-i="'+t.i+'"'+(ans.includes(t)?' disabled':'')+'>'+t.fa+'</button>').join('');
+    if(done)return;
+    A.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{ans=ans.filter(t=>t.i!==+b.dataset.i);draw();});
+    P.querySelectorAll('.wt:not(:disabled)').forEach(b=>b.onclick=()=>{ans.push(pool.find(t=>t.i===+b.dataset.i));draw();});
+    foot([{label:'Wis',cls:'slim',fn:()=>{ans=[];draw();}},{label:'Controleer',cls:'primary',fn:check}]);
+    F.lastChild.disabled=!ans.length;
+  }
+  function check(){
+    done=true;draw();
+    const ok=ans.length===need.length&&ans.every((t,i)=>t.fa===need[i]);
+    A.querySelectorAll('.wt').forEach((b,i)=>{b.disabled=true;b.classList.add(ans[i].fa===need[i]?'ok':'bad');});
+    P.querySelectorAll('.wt').forEach(b=>b.disabled=true);
+    ses.asked++;if(ok)ses.right++;addPts(ok?1:0);
+    const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
+    why.innerHTML=(ok?'<b>Goed.</b> ':'<b>Net niet.</b> Het moet zijn: <span class="fa" style="font-size:1.35rem">'+s.fa+'</span><br>')+'<b>'+s.tr+'</b><br>'+s.nl;
+    foot([{label:'Verder',cls:'primary',fn:next}]);
+    why.scrollIntoView({block:'nearest'});
+  }
+  draw();
+}
+function makeSQ(s,type){
+  const les=SLESSONS.find(l=>l.s.includes(s));
+  const others=shuffle(les.s.filter(x=>x!==s)).concat(shuffle(SENTS.filter(x=>!les.s.includes(x)))).filter(x=>x.nl!==s.nl&&x.fa!==s.fa).slice(0,3);
+  const read='Hier staat <b>'+s.tr+'</b> Dat betekent: '+s.nl;
+  if(type==='sread')return {id:null,ask:'Wat staat hier?',bigText:s.fa,one:true,
+    opts:shuffle([{t:s.nl,ok:true}].concat(others.map(o=>({t:o.nl})))),why:read};
+  if(type==='spick')return {id:null,ask:'Welke zin is: '+s.tr,one:true,
+    opts:shuffle([{t:s.fa,faws:true,ok:true}].concat(others.map(o=>({t:o.fa,faws:true})))),why:'<span class="fa">'+s.fa+'</span><br>'+s.nl};
+  const gi=rnd(s.w.length),miss=s.w[gi];
+  const ws=shuffle([...new Set(SENTS.flatMap(x=>x.w.map(w=>w.fa)))].filter(f=>!s.w.some(w=>w.fa===f))).slice(0,3);
+  return {id:null,ask:'Welk woord ontbreekt?',bigText:s.w.map((w,i)=>i===gi?'ــــــ':w.fa).join(' ')+(s.q?'؟':''),sub:'‘'+s.nl+'’',
+    opts:shuffle([{t:miss.fa,faw:true,ok:true}].concat(ws.map(f=>({t:f,faw:true})))),
+    why:'Het ontbrekende woord is <span class="fa">'+miss.fa+'</span> ('+miss.tr+', '+miss.nl+'). '+read};
+}
+function startSLesson(k){
+  const les=SLESSONS[k],steps=[{t:'note',title:les.title,text:les.note}];
+  les.s.forEach(s=>steps.push({t:'sintro',s},{t:'build',s}));
+  const qs=[];
+  les.s.forEach((s,i)=>qs.push({t:'q',q:makeSQ(s,i%2?'spick':'sread')}));
+  shuffle(les.s).slice(0,3).forEach(s=>qs.push({t:'q',q:makeSQ(s,'sgap')}));
+  shuffle(les.s).slice(0,2).forEach(s=>qs.push({t:'build',s,cue:'tr'}));
+  steps.push(...shuffle(qs),{t:'done'});
+  start('slesson',steps,{sl:k});
+}
+function startSGame(){
+  const ss=shuffle(SENTS).slice(0,8);
+  const steps=ss.map((s,i)=>i<4?{t:'build',s,cue:i%2?'tr':'nl'}:{t:'q',q:makeSQ(s,['sread','sread','spick','sgap'][i-4])});
+  start('zin',shuffle(steps).concat([{t:'done'}]));
+}
+
+/* ---------- reading with nothing but the Farsi ---------- */
+function readPool(){
+  const seen=new Set();
+  return S.own.concat(LWORDS,WORDS).filter(w=>!seen.has(w.fa)&&seen.add(w.fa));
+}
+function stepFlash(st){
+  const w=st.w;
+  B.innerHTML='<p class="ask">Lees dit woord. Weet je wat er staat?</p><div class="example"><div class="word wbig">'+wordHTML(w.fa,null)+'</div><p id="flAns" hidden><b>'+esc(w.tr)+'</b>'+(w.nl?', '+esc(w.nl):'')+'</p></div><div id="flSp" hidden>'+spellHTML(w)+'</div>';
+  const go=ok=>{ses.asked++;if(ok)ses.right++;addPts(ok?1:0);next();};
+  foot([{label:'Toon antwoord',cls:'primary',fn:()=>{
+    $('#flAns').hidden=false;$('#flSp').hidden=false;
+    foot([{label:'Nog niet',fn:()=>go(false)},{label:'Wist ik',cls:'primary',fn:()=>go(true)}]);
+  }}]);
+}
+function startRead(){
+  const ws=shuffle(readPool()).slice(0,10);
+  const steps=ws.map((w,i)=>(i<6&&w.nl&&w.nl!=='naam')?{t:'q',q:makeWQ(w,'wonly')}:{t:'flash',w});
+  start('lees',shuffle(steps).concat([{t:'done'}]));
+}
+
+/* ---------- your own word ---------- */
+function openOwn(pre){
+  ses={kind:'own',right:0,asked:0,pts:0,max:0,steps:[]};
+  openSes();BAR.hidden=true;
+  B.innerHTML='<p class="ask">Wat wil je schrijven?</p><p class="muted" style="margin-top:-10px">Typ het zoals je het zegt, in gewone letters. Bijvoorbeeld je naam, of een woord als khoshgel.</p>'
+    +'<input class="inp" id="ownIn" type="text" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Wat wil je schrijven?" placeholder="Amir, Mandy, salâm …">'
+    +'<div id="ownOut"></div><div id="ownList"></div>';
+  const inp=$('#ownIn'),out=$('#ownOut'),list=$('#ownList');
+  let res=null;
+  const fa=()=>res.words.map(partFa).join(' ');
+  const saved=()=>S.own.some(w=>w.fa===fa());
+  function keep(){
+    if(!res||saved()||!fa().trim())return;
+    const tr=res.words.map(p=>p.tr).filter(Boolean).join(' ')||'';
+    const nl=res.words.length===1&&res.words[0].nl?res.words[0].nl:'';
+    S.own.unshift({fa:fa(),tr,nl});if(S.own.length>40)S.own.length=40;save();
+  }
+  function drawList(){
+    list.innerHTML=S.own.length?'<h3 class="sech">Mijn woorden</h3><div class="chips ltr">'+S.own.map((w,i)=>'<button class="chip wide" data-i="'+i+'" aria-label="'+esc(w.tr)+'">'+esc(w.fa)+'</button>').join('')+'</div>':'';
+    list.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const w=S.own[+c.dataset.i];inp.value=w.tr||w.fa;
+      res={typed:inp.value,words:[{fa:w.fa,tr:w.tr,nl:w.nl,known:true,pairs:w.tr?align(w.fa,w.tr):null,dbl:false}]};draw();B.scrollTop=0;});
+  }
+  function draw(){
+    if(!res||!res.words.length||!fa().trim()){out.innerHTML=res?'<div class="why miss">Daar kan ik geen woord van maken. Typ het in gewone letters, zoals je het uitspreekt.</div>':'';buttons();return;}
+    const word=fa(),guessed=res.words.some(p=>p.segs);
+    let pairs=[],full=true,dbl=false;
+    res.words.forEach(p=>{const pp=p.segs?segPairs(p.segs):p.pairs;if(pp)pairs=pairs.concat(pp);else full=false;if(p.dbl||(p.segs&&p.segs.dbl))dbl=true;});
+    const tr=res.words.map(p=>p.tr).filter(Boolean).join(' ');
+    const nl=res.words.length===1&&res.words[0].nl&&res.words[0].nl!=='naam'?res.words[0].nl:'';
+    let h='<div class="example" style="margin-top:16px"><div class="word wbig">'+wordHTML(word,null)+'</div>'+(tr?'<p><b>'+esc(tr)+'</b>'+(nl?', '+esc(nl):'')+'</p>':'')+'</div>'
+      +spellHTML({fa:word});
+    if(full&&pairs.length)h+='<p class="nj">Zo lees je het: <b>'+res.words.map(p=>spOf(p.segs?segPairs(p.segs):p.pairs)).join(' &nbsp; ')+'</b></p>';
+    res.words.forEach((p,wi)=>{
+      if(!p.segs)return;
+      h+='<div class="segs">'+p.segs.map((g,gi)=>{const o=g.opts[g.sel];
+        return '<div><b>'+esc(g.lat)+'</b><span class="fa">'+(o.fa||'–')+'</span><small>'+o.why+'</small>'+(g.opts.length>1?'<button data-w="'+wi+'" data-g="'+gi+'">Wissel</button>':'<span></span>')+'</div>';}).join('')+'</div>';
+    });
+    const notes=whyNotes(word,full?pairs:null,dbl,guessed);
+    if(notes.length)h+='<h3 class="sech">Waarom zo?</h3><ul class="notes">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>';
+    if(!guessed&&res.words.some(p=>p.known&&p.src))h+='<button class="link plain" id="ownSound">Klopt dit niet? Schrijf het op de klank</button>';
+    if(saved())h+='<button class="link" id="ownDel" style="display:block;margin:6px auto 0">Verwijder uit mijn woorden</button>';
+    out.innerHTML=h;
+    out.querySelectorAll('.segs button').forEach(b=>b.onclick=()=>{const g=res.words[+b.dataset.w].segs[+b.dataset.g];g.sel=(g.sel+1)%g.opts.length;draw();});
+    const snd=$('#ownSound');if(snd)snd.onclick=()=>{res.words=res.words.map(p=>{if(!p.known||!p.src)return p;const segs=guessSegs(p.src);return segs.length?{tr:p.src,segs,src:p.src}:p;});draw();};
+    const del=$('#ownDel');if(del)del.onclick=()=>{S.own=S.own.filter(w=>w.fa!==word);save();draw();drawList();};
+    buttons();
+  }
+  function show(){res=toFarsi(inp.value)||{words:[]};draw();inp.blur();}
+  function buttons(){
+    const ok=res&&res.words.length&&fa().trim();
+    if(!ok){foot([{label:'Laat zien',cls:'primary',fn:show}]);return;}
+    foot([{label:saved()?'Bewaard':'Bewaar',cls:'slim',fn:()=>{keep();draw();drawList();}},{label:'Schrijven oefenen',cls:'primary',fn:()=>{keep();openWrite(fa(),'word');}}]);
+    if(saved())F.firstChild.disabled=true;
+  }
+  inp.oninput=()=>{if(res){res=null;out.innerHTML='';buttons();}};
+  inp.onkeydown=e=>{if(e.key==='Enter')show();};
+  drawList();buttons();
+  if(pre){inp.value=pre;show();}
+}
+
+/* ---------- free writing: which word is this? ---------- */
+const RM=64,RP=5;
+function rctx(){const c=document.createElement('canvas');c.width=c.height=RM;const x=c.getContext('2d',{willReadFrequently:true});x.lineCap='round';x.lineJoin='round';x.fillStyle=x.strokeStyle='#000';return x;}
+// Ink pixels plus, for every pixel, the distance to the nearest ink.
+function rmask(x){
+  const d=x.getImageData(0,0,RM,RM).data,m=new Uint8Array(RM*RM),dt=new Float32Array(RM*RM);let n=0;
+  for(let i=0;i<RM*RM;i++){if(d[i*4+3]>90){m[i]=1;n++;dt[i]=0;}else dt[i]=1e4;}
+  const at=(x,y)=>x<0||y<0||x>=RM||y>=RM?1e4:dt[y*RM+x];
+  for(let y=0;y<RM;y++)for(let x=0;x<RM;x++){const i=y*RM+x;dt[i]=Math.min(dt[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.4,at(x+1,y-1)+1.4);}
+  for(let y=RM-1;y>=0;y--)for(let x=RM-1;x>=0;x--){const i=y*RM+x;dt[i]=Math.min(dt[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.4,at(x-1,y+1)+1.4);}
+  return {m,n,dt};
+}
+const rcache=new Map();
+// A letter or word in a thin weight, scaled to fill a small square.
+function glyphMask(text){
+  if(rcache.has(text))return rcache.get(text);
+  const font=px=>'300 '+px+'px '+FA;
+  mctx.font=font(100);mctx.textAlign='left';mctx.textBaseline='alphabetic';
+  const t=mctx.measureText(text),bw=t.actualBoundingBoxLeft+t.actualBoundingBoxRight,bh=t.actualBoundingBoxAscent+t.actualBoundingBoxDescent;
+  const sc=(RM-2*RP)/Math.max(bw,bh,1),ox=(RM-bw*sc)/2+t.actualBoundingBoxLeft*sc,oy=(RM-bh*sc)/2+t.actualBoundingBoxAscent*sc;
+  const x=rctx();x.font=font(100*sc);x.textAlign='left';x.textBaseline='alphabetic';x.fillText(text,ox,oy);
+  const r=Object.assign(rmask(x),{ar:Math.max(bw,0.12*bh)/Math.max(bh,0.12*bw)});
+  rcache.set(text,r);return r;
+}
+function inkMask(strokes){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  strokes.forEach(s=>s.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}));
+  const bw=x1-x0,bh=y1-y0,sc=(RM-2*RP)/Math.max(bw,bh,12),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const x=rctx();x.lineWidth=2.2;
+  strokes.forEach(s=>{x.beginPath();s.forEach((p,i)=>{const X=(p.x-cx)*sc+RM/2,Y=(p.y-cy)*sc+RM/2;if(i)x.lineTo(X,Y);else{x.moveTo(X,Y);x.lineTo(X+0.01,Y);}});x.stroke();});
+  return Object.assign(rmask(x),{ar:Math.max(bw,0.12*bh,1)/Math.max(bh,0.12*bw,1)});
+}
+function recogCands(){
+  const seen=new Set(),out=[];
+  const add=(text,label,sub,word)=>{if(!seen.has(text)){seen.add(text);out.push({text,label,sub,word});}};
+  S.own.forEach(w=>add(w.fa,w.tr,w.nl,true));
+  LETTERS.forEach(l=>add(l.ch,'de letter '+l.name,'klinkt als '+l.snd));
+  DIGITS.forEach(d=>add(d.ch,'het cijfer '+d.n,d.name));
+  LWORDS.concat(WORDS).forEach(w=>add(w.fa,w.tr,w.nl,true));
+  return out;
+}
+function recognise(strokes){
+  const U=inkMask(strokes);if(!U.n)return [];
+  return recogCands().map(c=>{
+    const G=glyphMask(c.text);let a=0,b=0;
+    for(let i=0;i<RM*RM;i++){if(U.m[i])a+=G.dt[i]*G.dt[i];if(G.m[i])b+=U.dt[i]*U.dt[i];}
+    const d=(Math.sqrt(a/U.n)+Math.sqrt(G.n?b/G.n:1e4))/2;
+    const score=Math.exp(-d/3)*Math.exp(-0.5*Math.abs(Math.log(U.ar/G.ar)));
+    return Object.assign({score},c);
+  }).sort((x,y)=>y.score-x.score);
+}
+function openGuess(){
+  ses={kind:'guess',right:0,asked:0,pts:0,max:0,steps:[]};
+  openSes();BAR.hidden=true;
+  B.innerHTML='<p class="ask">Schrijf een letter of een woord</p><div class="trace-wrap"></div><div class="result muted"></div><button class="link plain" id="gHelp">Ik kom er niet uit: laat zien hoe ik het schrijf</button>';
+  const t=setTracer(B.querySelector('.trace-wrap'),'',false),res=B.querySelector('.result');
+  const idle='Ik vergelijk het met de letters, cijfers en woorden uit de app en met je eigen woorden.';
+  $('#gHelp').onclick=()=>openOwn();
+  function ask(){
+    res.className='result muted';res.textContent=idle;
+    foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},{label:'Wat schreef ik?',cls:'primary',fn:()=>{
+      const st=t.strokes();
+      if(!st.length){res.textContent='Schrijf eerst iets.';return;}
+      const r=recognise(st),top=r[0];
+      if(!top){res.textContent='Schrijf eerst iets.';return;}
+      t.freeze();touchDay();save();
+      const sure=top.score>=0.5,alt=r.slice(1,3).filter(x=>x.score>top.score*0.85);
+      res.className='result';
+      res.innerHTML='<div class="muted">'+(sure?'Dit lijkt het meest op':'Ik twijfel. Mijn beste gok is')+'</div><div class="fa gbig">'+esc(top.text)+'</div><div><b>'+esc(top.label)+'</b>'+(top.sub?', '+esc(top.sub):'')+'</div>'
+        +(alt.length?'<div class="alt">Of misschien: '+alt.map(x=>'<span class="fa">'+esc(x.text)+'</span> '+esc(x.label)).join(', ')+'</div>':'');
+      const btns=[{label:'Opnieuw',cls:top.word?'slim':'primary',fn:()=>{t.clear();ask();}}];
+      if(top.word)btns.push({label:'Oefen dit woord',cls:'primary',fn:()=>openWrite(top.text,'word')});
+      foot(btns);res.scrollIntoView({block:'nearest'});
+    }}]);
+  }
+  ask();
 }
 function openDetail(id){
   ses={kind:'detail',right:0,asked:0,steps:[]};
@@ -896,6 +1365,7 @@ function viewToday(known){
   const nextW=[...Array(NW+1).keys()].find(i=>!S.wdone[wkey(i)]);
   const wname=i=>i===NW?'Cijfers':'Woorden '+(i+1);
   const wshow=i=>i===NW?'۱۲۳':WLESSONS[i].words[0].fa;
+  const nextZ=SLESSONS.findIndex((l,i)=>!S.zdone['Z'+i]);
   const pts=key=>{const b=bestOf(key);return b===null?'':'<small class="sc">'+b+' punten</small>';};
   let h='<h1 class="lead">'+(all?'Je kent het hele alfabet':k?'Verder met les '+(k+1):'Je spreekt het al. Nu nog lezen en schrijven.')+'</h1>'
     +'<p class="sub">'+(doneToday?'Vandaag heb je al geoefend. Meer doen mag altijd.':all?'Ga door met woorden, en houd de letters bij met een korte herhaling.':'Eén les per dag is genoeg: ongeveer vijf minuten.')+'</p>';
@@ -908,6 +1378,10 @@ function viewToday(known){
     h+='<div class="now"><div class="fa letters">'+wshow(nextW)+'</div><h2>'+wname(nextW)+(nextW<NW?': '+WLESSONS[nextW].title:'')+'</h2>'
       +'<p>'+(nextW<NW?'Vijf woorden lezen, overschrijven en daarna een korte quiz.':'De tien cijfers lezen en schrijven.')+'</p>'
       +'<button class="btn primary" id="goW">Start '+wname(nextW).toLowerCase()+'</button></div>';
+  }
+  else if(nextZ>=0){
+    h+='<div class="now"><div class="fa letters sm">'+SLESSONS[nextZ].s[0].fa+'</div><h2>Zinnen '+(nextZ+1)+': '+SLESSONS[nextZ].title+'</h2>'
+      +'<p>Vijf zinnen lezen, zelf bouwen en herkennen.</p><button class="btn primary" id="goZ">Start zinnen '+(nextZ+1)+'</button></div>';
   }
   const weak=weakIds();
   if(weak.length){
@@ -923,7 +1397,11 @@ function viewToday(known){
     '<button data-les="'+i+'" '+(i>k?'disabled':'')+' aria-label="Les '+(i+1)+(i<k?', afgerond':i===k?', volgende':', nog dicht')+'"><div class="tile '+(i<k?'done':i===k?'next':'')+'"><span class="fa">'+l.ids.map(id=>BY[id].ch).join(' ')+'</span></div><small>Les '+(i+1)+'</small>'+pts('L'+i)+'</button>').join('')+'</div>';
   h+='<h3 class="sec">Woorden en cijfers</h3><p class="muted secnote">Alles staat meteen open, ook als je nog niet alle letters kent.</p><div class="frieze">'
     +[...Array(NW+1).keys()].map(i=>'<button data-wles="'+i+'" aria-label="'+wname(i)+(S.wdone[wkey(i)]?', afgerond':'')+'"><div class="tile wt '+(S.wdone[wkey(i)]?'done':'')+'"><span class="fa">'+wshow(i)+'</span></div><small>'+wname(i)+'</small>'+pts(wkey(i))+'</button>').join('')+'</div>';
+  h+='<h3 class="sec">Zinnen</h3><p class="muted secnote">Hele zinnen lezen en zelf bouwen. Ook deze staan meteen open.</p><div class="frieze">'
+    +SLESSONS.map((l,i)=>'<button data-sles="'+i+'" aria-label="Zinnen '+(i+1)+(S.zdone['Z'+i]?', afgerond':'')+'"><div class="tile wt '+(S.zdone['Z'+i]?'done':'')+'"><span class="fa">'+l.ic+'</span></div><small>Zinnen '+(i+1)+'</small>'+pts('Z'+i)+'</button>').join('')+'</div>';
   V.innerHTML=h;
+  const gz=$('#goZ');if(gz)gz.onclick=()=>startSLesson(nextZ);
+  V.querySelectorAll('[data-sles]').forEach(b=>b.onclick=()=>startSLesson(+b.dataset.sles));
   const g=$('#goLesson');if(g)g.onclick=()=>startLesson(k);
   const gw=$('#goW');if(gw)gw.onclick=()=>startWLesson(nextW);
   const r=$('#goReview');if(r)r.onclick=startReview;
@@ -935,13 +1413,22 @@ function viewToday(known){
 function viewGames(known){
   const has=known.length>0,dis=has?'':' disabled',need=has?'':' Doe eerst les 1.';
   const fb=bestOf('find');
-  const nw=Object.values(S.ws).filter(x=>x>=2).length,nl=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=2).length;
-  V.innerHTML='<h1 class="lead">Spelletjes</h1><p class="sub">'+(has?'Met de '+known.length+' letters die je nu kent.':'Schrijven kan meteen. De andere spelletjes gaan open na les 1.')+'</p>'
-    +'<button class="row" id="gBlitz"'+dis+'><span class="fa">تند</span><span><b>Start bliksemronde</b><small>45 seconden, zo veel mogelijk goed. Record: '+S.best+'.'+need+'</small></span></button>'
-    +'<button class="row" id="gFind"'+dis+'><span class="fa">کو؟</span><span><b>Start letterjacht</b><small>Vind de letter in woorden die je al kent van horen.'+(fb===null?'':' Beste score: '+fb+'.')+need+'</small></span></button>'
-    +'<button class="row" id="gWrite"><span class="fa">قلم</span><span><b>Start letters schrijven</b><small>Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met twee sterren of meer.</small></span></button>'
-    +'<button class="row" id="gWords"><span class="fa">کلمه</span><span><b>Start woorden schrijven</b><small>Dertig hele woorden, met of zonder voorbeeld. '+nw+' van de 30 met twee sterren of meer.</small></span></button>';
+  const nw=LWORDS.filter(w=>S.ws[w.fa]>=2).length,nl=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=2).length;
+  const lb=bestOf('lees'),zb=bestOf('zin');
+  const row=(id,fa,t,d,off)=>'<button class="row" id="'+id+'"'+(off?dis:'')+'><span class="fa">'+fa+'</span><span><b>'+t+'</b><small>'+d+(off?need:'')+'</small></span></button>';
+  V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
+    +'<h3 class="sec">Lezen</h3>'
+    +row('gRead','بخوان','Start lezen zonder hulp','Alleen het woord in het Farsi: geen vertaling en geen klanken erbij.'+(lb===null?'':' Beste score: '+lb+'.'))
+    +row('gSent','جمله','Start zinnen bouwen','Zet de woorden in de goede volgorde en lees hele zinnen.'+(zb===null?'':' Beste score: '+zb+'.'))
+    +row('gBlitz','تند','Start bliksemronde','45 seconden, zo veel mogelijk goed. Record: '+S.best+'.',true)
+    +row('gFind','کو؟','Start letterjacht','Vind de letter in woorden die je al kent van horen.'+(fb===null?'':' Beste score: '+fb+'.'),true)
+    +'<h3 class="sec">Schrijven</h3>'
+    +row('gOwn','اسم','Schrijf je eigen woord','Typ je naam of een woord zoals je het zegt. Je ziet het in het Farsi, met uitleg waarom het zo geschreven wordt.'+(S.own.length?' Bewaard: '+S.own.length+'.':''))
+    +row('gGuess','چی؟','Start vrij schrijven','Schrijf wat je wilt. De app zegt welk woord of welke letter hij erin herkent.')
+    +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met twee sterren of meer.')
+    +row('gWords','کلمه','Start woorden schrijven','Dertig hele woorden en je eigen woorden, met of zonder voorbeeld. '+nw+' van de 30 met twee sterren of meer.');
   $('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>openWrite(null,'word');
+  $('#gRead').onclick=startRead;$('#gSent').onclick=startSGame;$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
 }
 function viewLetters(known){
   const set=new Set(known);
@@ -964,7 +1451,7 @@ function viewSettings(){
       +seg('setStrict',[['soepel','Soepel'],['normaal','Normaal'],['streng','Streng']],S.strict)+'</section>'
     +'<section class="set"><h3>Updates</h3><p id="setVer">Je gebruikt versie '+VERSION+'.</p><button class="btn" id="setUpd">Controleer op updates</button></section>'
     +'<section class="set"><h3>Feedback</h3><p class="muted">Loop je ergens tegenaan of mis je iets? Laat het weten.</p><button class="btn" id="setFb">Feedback geven</button></section>'
-    +'<section class="set"><h3>Voortgang</h3><p class="muted">Wist je lessen, scores, reeks en lastige letters. Je naam en instellingen blijven staan.</p><button class="btn danger" id="reset">Voortgang wissen</button></section>';
+    +'<section class="set"><h3>Voortgang</h3><p class="muted">Wist je lessen, scores, reeks en lastige letters. Je naam, instellingen en eigen woorden blijven staan.</p><button class="btn danger" id="reset">Voortgang wissen</button></section>';
   $('#setName').textContent=S.name?S.name:'Nog geen naam ingevuld.';
   $('#setNameBtn').onclick=()=>popup(namePopup);
   const bind=(id,fn)=>V.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{fn(b.dataset.v);save();render();});
@@ -982,7 +1469,7 @@ function viewSettings(){
   const rs=$('#reset');let armed=false;
   rs.onclick=()=>{
     if(!armed){armed=true;rs.textContent='Tik nog een keer om alles te wissen';setTimeout(()=>{if(rs.isConnected){armed=false;rs.textContent='Voortgang wissen';}},4000);return;}
-    const keep={name:S.name,asked:S.asked,love:S.love,notes:S.notes,theme:S.theme,strict:S.strict};S=Object.assign(blank(),keep);save();render();
+    const keep={name:S.name,asked:S.asked,love:S.love,notes:S.notes,theme:S.theme,strict:S.strict,own:S.own};S=Object.assign(blank(),keep);save();render();
   };
 }
 window.addEventListener('hashchange',()=>{if(!ses)render();window.scrollTo(0,0);});
@@ -1023,6 +1510,10 @@ const NOTES={
   djanan:'<p class="for">Voor Djanan</p><p class="love-tr">yadet nare baraye baradare bozorghet pool berizi har mah</p>',
   amir:'<p class="for">Voor Amir</p><p class="love-tr">ezkatka bro</p>'
 };
+// Parents: the same note under the spellings they might type.
+const parentNote=n=>'<p class="for">Voor '+n+' <span class="heart" aria-hidden="true">♥</span></p><p class="love-tr">My dear parents <span class="heart" aria-hidden="true">♥</span></p>';
+['shohreh','shohre','shohré'].forEach(k=>NOTES[k]=parentNote('Shohreh'));
+['saied','saeid','saeed','said','sa\'id','sa’id'].forEach(k=>NOTES[k]=parentNote('Saied'));
 function notePopup(force){
   return (card,close)=>{
     const note=NOTES[(S.name||'').trim().toLowerCase()];
