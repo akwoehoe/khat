@@ -233,6 +233,14 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .result .alt{margin-top:8px;font-size:.92rem;color:var(--muted)}
 .result .alt .fa{font-size:1.3rem;color:var(--ink)}
 
+.fex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fex>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 6px 8px;text-align:center}
+.fex .word{font-size:2.1rem}
+.fex small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
+.fex small b{color:var(--ink);font-weight:600}
+.why .spell{margin-top:10px}
+.bline .wt,.bpool .wt{min-width:52px}
+
 /* settings */
 .set{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
 .set h3{font-size:1.05rem;font-weight:650}
@@ -295,9 +303,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='1.8';
+const VERSION='1.9';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: zinnen bouwen en lezen, lezen zonder vertaling of klanken erbij, je eigen woord of naam laten omzetten naar het Farsi met uitleg, en vrij schrijven waarbij de app zegt wat hij herkent.';
+const WHATSNEW='Nieuw: Vormen in een woord. Zeven lessen en een oefenspel over hoe letters eruitzien aan het begin, in het midden en aan het eind van een woord.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -599,20 +607,20 @@ function forms(l){
   return [{k:'iso',label:'los',t:l.ch},{k:'ini',label:'begin',t:l.ch+TAT},{k:'med',label:'midden',t:TAT+l.ch+TAT},{k:'fin',label:'eind',t:TAT+l.ch}];
 }
 // One span per letter. Zero-width joiners keep every letter in its connected shape.
-function wordHTML(word,hi){
+function wordHTML(word,hi,hiIdx){
   const cs=[...word];
   return cs.map((c,i)=>{
     const L=x=>!!BYCH[x],jp=i>0&&L(c)&&L(cs[i-1])&&!NONJOIN.has(cs[i-1]), jn=i<cs.length-1&&L(c)&&L(cs[i+1])&&!NONJOIN.has(c);
-    return '<span data-ch="'+c+'"'+(c===hi?' class="hi"':'')+'>'+(jp?ZWJ:'')+c+(jn?ZWJ:'')+'</span>';
+    return '<span data-ch="'+c+'"'+((c===hi||i===hiIdx)?' class="hi"':'')+'>'+(jp?ZWJ:'')+c+(jn?ZWJ:'')+'</span>';
   }).join('');
 }
 
 /* ---------- state ---------- */
 const KEY='khat-v1';
-function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{},zdone:{},own:[]};}
+function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{},zdone:{},own:[],fdone:{},fw:{}};}
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw));}catch(e){}
-if(!Array.isArray(S.own))S.own=[];if(!S.zdone)S.zdone={};
+if(!Array.isArray(S.own))S.own=[];if(!S.zdone)S.zdone={};if(!S.fdone)S.fdone={};if(!S.fw)S.fw={};
 function applyTheme(){const r=document.documentElement;if(S.theme==='light'||S.theme==='dark')r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme');}
 applyTheme();
 function save(){
@@ -860,7 +868,7 @@ function step(){
   const st=ses.steps[ses.i];
   BAR.firstElementChild.style.width=Math.round(100*ses.i/(ses.steps.length-1||1))+'%';
   B.scrollTop=0;
-  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,build:stepBuild,flash:stepFlash})[st.t](st);
+  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash})[st.t](st);
 }
 function introHTML(l){
   return '<div class="card-letter"><div class="tile big fa">'+l.ch+'</div><h2>'+l.name+'</h2><p class="snd">klinkt als <b>'+l.snd+'</b></p>'
@@ -919,7 +927,7 @@ function stepTrace(st){
 function stepQ(st){
   const q=st.q||(st.q=makeQ(st.id,st.type));
   B.innerHTML='<p class="ask">'+q.ask+'</p>'+(q.big?'<div class="tile big fa">'+q.big+'</div>':'')
-    +(q.bigWord?'<div class="example"><div class="word wbig">'+wordHTML(q.bigWord,null)+'</div></div>':'')
+    +(q.bigWord?'<div class="example"><div class="word wbig">'+wordHTML(q.bigWord,null,q.hiIdx)+'</div></div>':'')
     +(q.bigText?'<div class="example"><div class="fa sent">'+q.bigText+'</div>'+(q.sub?'<p class="muted">'+q.sub+'</p>':'')+'</div>':'')
     +'<div class="opts'+(q.one?' one':'')+'">'+q.opts.map((o,i)=>'<button class="opt'+(o.fa?' fa':o.faws?' faw faws':o.faw?' faw':'')+'" data-i="'+i+'">'+o.t+'</button>').join('')+'</div><div class="why" hidden></div>';
   foot([]);
@@ -927,7 +935,7 @@ function stepQ(st){
     const o=q.opts[+btn.dataset.i],ok=!!o.ok;
     B.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(q.opts[i].ok)b.classList.add('ok');});
     if(!ok)btn.classList.add('bad');
-    mark(q.id,ok);ses.asked++;if(ok)ses.right++;addPts(ok?1:0);
+    mark(q.id,ok);if(q.fid)markForm(q.fid,ok);ses.asked++;if(ok)ses.right++;addPts(ok?1:0);
     const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
     why.innerHTML=(ok?'<b>Goed.</b> ':'<b>Net niet.</b> ')+q.why;
     foot([{label:'Verder',cls:'primary',fn:next}]);
@@ -972,7 +980,11 @@ function stepDone(){
   }else if(ses.kind==='slesson'){
     key='Z'+ses.sl;S.zdone[key]=true;title='Zinnen '+(ses.sl+1)+' is af';
     got='<p class="fa got sm">'+SLESSONS[ses.sl].s.map(x=>x.fa).join('<br>')+'</p>';
-  }else if(ses.kind==='zin'){title='Zinnen gebouwd';}
+  }else if(ses.kind==='flesson'){
+    key='F'+ses.fl;S.fdone[key]=true;title='Vormen '+(ses.fl+1)+' is af';
+    got='<p class="fa got">'+FLESSONS[ses.fl].ids.map(id=>BY[id].ch).join(' ')+'</p>';
+  }else if(ses.kind==='vorm'){title='Vormen geoefend';}
+  else if(ses.kind==='zin'){title='Zinnen gebouwd';}
   else if(ses.kind==='lees'){title='Gelezen zonder hulp';}
   else if(ses.kind==='review'){title='Herhaling gedaan';}
   else if(ses.kind==='find'){title='Alle woorden gehad';}
@@ -1118,6 +1130,138 @@ function openWrite(startId,mode){
   }
   reset();
 }
+/* ---------- shapes inside a word ---------- */
+const FLESSONS=[
+ {title:'Het schuitje wordt een tandje',ic:'ـبـ ـنـ',ids:['be','pe','te','se','nun','ye'],note:'Los en aan het eind zie je het hele schuitje. Aan het begin en in het midden blijft er alleen een klein tandje over. Het enige verschil zit dan in de puntjes. Let op <span class="fa">ن</span> en <span class="fa">ی</span>: los zien ze er anders uit, maar in een woord zijn het precies zulke tandjes.'},
+ {title:'De buik valt weg',ic:'ـجـ ـخـ',ids:['jim','che','hej','khe'],note:'Los en aan het eind hebben deze letters een grote buik onder de regel. Aan het begin en in het midden blijft alleen het haakje bovenaan over. De puntjes blijven waar ze waren: in of onder het haakje, of erboven.'},
+ {title:'De staart valt weg',ic:'ـسـ ـصـ',ids:['sin','shin','sad','zad'],note:'Los en aan het eind eindigen deze letters in een diepe kom onder de regel. Aan het begin en in het midden valt die kom weg en blijven alleen de tandjes of de lus over, plat op de regel.'},
+ {title:'Open en dicht',ic:'ـعـ ـقـ',ids:['eyn','gheyn','fe','ghaf'],note:'De <span class="fa">ع</span> en <span class="fa">غ</span> zijn aan het begin open, als een mondje. In het midden en aan het eind is het een dicht, plat lusje. De <span class="fa">ف</span> en <span class="fa">ق</span> zijn aan het begin en in het midden allebei een rondje op de regel: alleen het aantal puntjes verschilt.'},
+ {title:'Lange halen',ic:'ـکـ ـلـ',ids:['kaf','gaf','lam','mim'],note:'De <span class="fa">ک</span> en <span class="fa">گ</span> verliezen aan het begin en in het midden hun brede voet: er blijft een schuine haal over. De <span class="fa">ل</span> wordt een rechte stok die op een alef lijkt, maar wél aan de volgende letter plakt. De <span class="fa">م</span> is een klein bolletje, met alleen los en aan het eind een staart.'},
+ {title:'Vier gezichten en twee vaste',ic:'ـهـ ـطـ',ids:['he','ta','za'],note:'De <span class="fa">ه</span> verandert het meest: los een druppel, aan het begin twee oogjes, in het midden een strikje, aan het eind een lusje aan de lijn. De <span class="fa">ط</span> en <span class="fa">ظ</span> doen het omgekeerde: die zien er op elke plek hetzelfde uit.'},
+ {title:'De niet-plakkers',ic:'ـد ـر ـو',ids:['alef','dal','zal','re','ze','zhe','vav'],note:'Deze letters plakken wel aan de letter ervoor, maar nooit aan de letter erna. Ze hebben daarom maar twee vormen. Na zo’n letter begint de volgende letter opnieuw, ook midden in een woord. Daardoor zie je midden in een woord soms een beginvorm of een losse letter.'}
+];
+// Extra words so that every letter can be shown in every position it has.
+const FWORDS=[['تپه','tappe','heuvel'],['چپ','chap','links'],['مثل','mesl','zoals'],['بحث','bahs','discussie'],['بچه','bachche','kind'],['هیچ','hich','niets'],['تخت','takht','bed'],['تلخ','talkh','bitter'],['یخ','yakh','ijs'],['پس','pas','dus, dan'],['شش','shesh','zes'],['قصه','ghesse','verhaal'],['شخص','shakhs','persoon'],['فضا','fazâ','ruimte'],['بعضی','ba’zi','sommige'],['مریض','mariz','ziek'],['خط','khat','lijn, handschrift'],['فقط','faghat','alleen, slechts'],['نظر','nazar','mening'],['حفظ','hefz','bewaren, uit het hoofd'],['بعد','ba’d','daarna'],['شمع','sham’','kaars'],['شغل','shoghl','beroep'],['تیغ','tigh','scheermes, doorn'],['کیف','kif','tas'],['شکر','shekar','suiker'],['جنگل','jangal','bos'],['نگاه','negâh','blik']].map(w=>({fa:w[0],tr:w[1],nl:w[2]}));
+const POSNAME={iso:'los',ini:'aan het begin',med:'in het midden',fin:'aan het eind'};
+// Where a letter stands decides its shape: joined to the letter before, to the one after, both or neither.
+function posOf(cs,i){
+  const jp=i>0&&BYCH[cs[i-1]]&&!NONJOIN.has(cs[i-1]),jn=i<cs.length-1&&BYCH[cs[i+1]]&&!NONJOIN.has(cs[i]);
+  return jp&&jn?'med':jp?'fin':jn?'ini':'iso';
+}
+const formText=(l,pos)=>(pos==='med'||pos==='fin'?TAT:'')+l.ch+(pos==='med'||pos==='ini'?TAT:'');
+let FPOOL=null;
+function formPool(){
+  if(FPOOL)return FPOOL;
+  const seen=new Set();
+  FPOOL=LWORDS.concat(WORDS,FWORDS,SENTS.flatMap(s=>s.w)).filter(w=>{const cs=[...w.fa];return !seen.has(w.fa)&&seen.add(w.fa)&&cs.length>=2&&cs.length<=6&&cs.every(c=>BYCH[c]);})
+    .map(w=>({fa:w.fa,tr:w.tr.replace(/-y?e$/,''),nl:w.nl.replace(/ van$/,''),cs:[...w.fa]}));
+  return FPOOL;
+}
+// Real words in which this letter stands in this position.
+function formExamples(l,pos){
+  const out=[];
+  formPool().forEach(w=>w.cs.forEach((c,i)=>{if(c===l.ch&&posOf(w.cs,i)===pos)out.push({w,i});}));
+  return out;
+}
+function markForm(id,ok){S.fw[id]=ok?Math.max(0,(S.fw[id]||0)-1):Math.min(6,(S.fw[id]||0)+2);}
+function stepFIntro(st){
+  const l=BY[st.id];
+  const rows=['ini','med','fin','iso'].map(pos=>{const ex=shuffle(formExamples(l,pos)).sort((a,b)=>a.w.cs.length-b.w.cs.length)[0];
+    return ex?'<div><div class="word">'+wordHTML(ex.w.fa,null,ex.i)+'</div><small><b>'+POSNAME[pos]+'</b><br>'+ex.w.tr+', '+ex.w.nl+'</small></div>':'';}).join('');
+  B.innerHTML='<div class="card-letter"><div class="tile big fa">'+l.ch+'</div><h2>'+l.name+'</h2><p class="snd">klinkt als <b>'+l.snd+'</b></p></div>'
+    +'<div class="forms">'+forms(l).map(f=>'<div><span class="fa">'+f.t+'</span><small>'+f.label+'</small></div>').join('')+'</div>'
+    +(l.nj?'<p class="nj">Plakt nooit vast aan de letter die erna komt.</p>':'')
+    +(rows?'<p class="nj" style="margin-top:18px">Zo zie je hem in echte woorden:</p><div class="fex">'+rows+'</div>':'');
+  foot([{label:'Verder',cls:'primary',fn:next}]);
+}
+function makeFQ(id,type){
+  const l=BY[id],joins=!l.nj&&l.id!=='amad';
+  if(type==='pickform'&&!joins)type='inword';
+  if(type==='inword'){
+    const all=['ini','med','fin'].flatMap(pos=>formExamples(l,pos).map(e=>Object.assign({pos},e)));
+    if(!all.length){const q=makeQ(id,'form');q.fid=id;return q;}
+    const ex=pick(all),ds=distractors(l,3,()=>true);
+    return {id,fid:id,ask:'Welke letter is gekleurd?',bigWord:ex.w.fa,hiIdx:ex.i,
+      opts:shuffle([{t:l.ch,fa:true,ok:true}].concat(ds.map(d=>({t:d.ch,fa:true})))),
+      why:'Dat is de '+l.name+' <span class="fa">'+l.ch+'</span>, '+POSNAME[ex.pos]+' van het woord. Hier staat <b>'+ex.w.tr+'</b> ('+ex.w.nl+').'};
+  }
+  if(type==='pickform'){
+    const pos=pick(['ini','med','med','fin']);
+    const fam=shuffle(LETTERS.filter(x=>x.fam===l.fam&&x.id!==l.id&&!x.nj&&x.id!=='amad'));
+    const rest=shuffle(LETTERS.filter(x=>x.fam!==l.fam&&!x.nj&&x.id!=='amad'));
+    const others=fam.concat(rest).slice(0,2).map(x=>formText(x,pos));
+    others.push(formText(l,pick(['ini','med','fin'].filter(p=>p!==pos&&formText(l,p)!==formText(l,pos)))));
+    return {id,fid:id,ask:'Hoe ziet de '+l.name+' ('+l.snd+') eruit '+POSNAME[pos]+' van een woord?',
+      opts:shuffle([{t:formText(l,pos),fa:true,ok:true}].concat(others.map(t=>({t,fa:true})))),
+      why:'De '+l.name+' <span class="fa">'+l.ch+'</span> schrijf je '+POSNAME[pos]+' als <span class="fa">'+formText(l,pos)+'</span>'+(l.note?'<br>'+l.note:'')};
+  }
+  // join: loose letters, which written word do they make?
+  const w=st_word(l);
+  const swap=()=>{const cs=w.cs.slice(),i=rnd(cs.length),c=BYCH[cs[i]];const alt=shuffle(LETTERS.filter(x=>x.fam===c.fam&&x.ch!==c.ch&&x.id!=='amad'))[0];if(alt)cs[i]=alt.ch;return cs.join('');};
+  const set=new Set([w.fa]);for(let k=0;k<30&&set.size<4;k++)set.add(swap());
+  return {id:null,fid:id,ask:'Plak deze letters aan elkaar. Welk woord krijg je?',bigText:w.cs.join(' '),one:true,
+    opts:shuffle([...set].map(t=>({t,faw:true,ok:t===w.fa}))),
+    why:'<span class="fa">'+w.fa+'</span> is <b>'+w.tr+'</b> ('+w.nl+'). Kijk goed naar de puntjes: die blijven hetzelfde, ook als de vorm verandert.'};
+}
+// A word of three to five letters that contains this letter, or any such word.
+function st_word(l){
+  const ok=formPool().filter(w=>w.cs.length>=3&&w.cs.length<=5);
+  const own=ok.filter(w=>w.cs.includes(l.ch));
+  return pick(own.length?own:ok);
+}
+function stepSplit(st){
+  const w=st.w,need=w.cs;
+  const extra=shuffle(LETTERS.filter(x=>!need.includes(x.ch)&&need.some(c=>BYCH[c].fam===x.fam)&&x.id!=='amad')).slice(0,3).map(x=>x.ch);
+  const pool=shuffle(need.concat(extra)).map((ch,i)=>({ch,i}));
+  let ans=[],done=false;
+  B.innerHTML='<p class="ask">Uit welke losse letters bestaat dit woord?</p><div class="example"><div class="word wbig">'+wordHTML(w.fa,null)+'</div></div>'
+    +'<p class="muted" style="margin:12px 0">Tik de letters aan in de goede volgorde. Het woord begint rechts.</p>'
+    +'<div class="bline" id="bAns" aria-label="Jouw letters"></div><div class="bpool" id="bPool" aria-label="Letters"></div><div class="why" hidden></div>';
+  const A=$('#bAns'),P=$('#bPool');
+  function draw(){
+    A.innerHTML=ans.map(t=>'<button class="wt" data-i="'+t.i+'">'+t.ch+'</button>').join('');
+    P.innerHTML=pool.map(t=>'<button class="wt" data-i="'+t.i+'"'+(ans.includes(t)?' disabled':'')+'>'+t.ch+'</button>').join('');
+    if(done)return;
+    A.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{ans=ans.filter(t=>t.i!==+b.dataset.i);draw();});
+    P.querySelectorAll('.wt:not(:disabled)').forEach(b=>b.onclick=()=>{ans.push(pool.find(t=>t.i===+b.dataset.i));draw();});
+    foot([{label:'Wis',cls:'slim',fn:()=>{ans=[];draw();}},{label:'Controleer',cls:'primary',fn:check}]);
+    F.lastChild.disabled=!ans.length;
+  }
+  function check(){
+    done=true;draw();
+    const ok=ans.length===need.length&&ans.every((t,i)=>t.ch===need[i]);
+    A.querySelectorAll('.wt').forEach((b,i)=>{b.disabled=true;b.classList.add(ans[i].ch===need[i]?'ok':'bad');});
+    P.querySelectorAll('.wt').forEach(b=>b.disabled=true);
+    need.forEach((c,i)=>{const hit=ans[i]&&ans[i].ch===c;if(!hit||ok)markForm(BYCH[c].id,hit);});
+    ses.asked++;if(ok)ses.right++;addPts(ok?1:0);
+    const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
+    why.innerHTML=(ok?'<b>Goed.</b> ':'<b>Net niet.</b> ')+'Dit is <b>'+w.tr+'</b> ('+w.nl+'). Zo is het opgebouwd:'+spellHTML(w);
+    foot([{label:'Verder',cls:'primary',fn:next}]);
+    why.scrollIntoView({block:'nearest'});
+  }
+  draw();
+}
+function startFLesson(k){
+  const les=FLESSONS[k],steps=[{t:'note',title:les.title,text:les.note}];
+  les.ids.forEach(id=>steps.push({t:'fintro',id}));
+  let qs=[];
+  les.ids.forEach(id=>qs.push({t:'q',q:makeFQ(id,'inword')},{t:'q',q:makeFQ(id,'pickform')}));
+  qs=shuffle(qs).slice(0,9);
+  shuffle(les.ids).slice(0,2).forEach(id=>qs.push({t:'q',q:makeFQ(id,'join')}));
+  shuffle(les.ids).slice(0,3).forEach(id=>qs.push({t:'split',w:st_word(BY[id])}));
+  steps.push(...shuffle(qs));
+  const j=BY[pick(les.ids)];
+  steps.push({t:'trace',text:formText(j,j.nj?'fin':'med'),label:'de '+j.name+' zoals hij '+(j.nj?'aan het eind':'in het midden')+' van een woord staat',hint:'Het streepje is de verbinding met de letter ernaast.'},{t:'done'});
+  start('flesson',steps,{fl:k});
+}
+// Mixed practice over all letters; shapes you got wrong come back more often.
+function startForms(){
+  const bag=LETTERS.filter(l=>l.id!=='amad').flatMap(l=>Array(1+2*(S.fw[l.id]||0)).fill(l.id));
+  const ids=[];while(ids.length<10){const id=pick(bag);if(!ids.includes(id))ids.push(id);}
+  const steps=ids.map((id,i)=>i<4?{t:'q',q:makeFQ(id,'inword')}:i<7?{t:'q',q:makeFQ(id,'pickform')}:i<9?{t:'split',w:st_word(BY[id])}:{t:'q',q:makeFQ(id,'join')});
+  start('vorm',shuffle(steps).concat([{t:'done'}]));
+}
+
 /* ---------- sentences ---------- */
 function stepSIntro(st){
   const s=st.s;
@@ -1366,6 +1510,7 @@ function viewToday(known){
   const wname=i=>i===NW?'Cijfers':'Woorden '+(i+1);
   const wshow=i=>i===NW?'۱۲۳':WLESSONS[i].words[0].fa;
   const nextZ=SLESSONS.findIndex((l,i)=>!S.zdone['Z'+i]);
+  const nextF=FLESSONS.findIndex((l,i)=>!S.fdone['F'+i]);
   const pts=key=>{const b=bestOf(key);return b===null?'':'<small class="sc">'+b+' punten</small>';};
   let h='<h1 class="lead">'+(all?'Je kent het hele alfabet':k?'Verder met les '+(k+1):'Je spreekt het al. Nu nog lezen en schrijven.')+'</h1>'
     +'<p class="sub">'+(doneToday?'Vandaag heb je al geoefend. Meer doen mag altijd.':all?'Ga door met woorden, en houd de letters bij met een korte herhaling.':'Eén les per dag is genoeg: ongeveer vijf minuten.')+'</p>';
@@ -1374,6 +1519,9 @@ function viewToday(known){
     h+='<div class="now"><div class="fa letters">'+les.ids.map(id=>BY[id].ch).join(' ')+'</div><h2>Les '+(k+1)+': '+les.title+'</h2>'
       +'<p>'+les.ids.length+' nieuwe letters leren, overschrijven en daarna een korte quiz.</p>'
       +'<button class="btn primary" id="goLesson">Start les '+(k+1)+'</button></div>';
+  }else if(nextF>=0){
+    h+='<div class="now"><div class="fa letters sm">'+FLESSONS[nextF].ic+'</div><h2>Vormen '+(nextF+1)+': '+FLESSONS[nextF].title+'</h2>'
+      +'<p>Hoe deze letters eruitzien aan het begin, in het midden en aan het eind van een woord.</p><button class="btn primary" id="goF">Start vormen '+(nextF+1)+'</button></div>';
   }else if(nextW!==undefined){
     h+='<div class="now"><div class="fa letters">'+wshow(nextW)+'</div><h2>'+wname(nextW)+(nextW<NW?': '+WLESSONS[nextW].title:'')+'</h2>'
       +'<p>'+(nextW<NW?'Vijf woorden lezen, overschrijven en daarna een korte quiz.':'De tien cijfers lezen en schrijven.')+'</p>'
@@ -1395,12 +1543,16 @@ function viewToday(known){
   }
   h+='<h3 class="sec">Letters</h3><div class="frieze">'+LESSONS.map((l,i)=>
     '<button data-les="'+i+'" '+(i>k?'disabled':'')+' aria-label="Les '+(i+1)+(i<k?', afgerond':i===k?', volgende':', nog dicht')+'"><div class="tile '+(i<k?'done':i===k?'next':'')+'"><span class="fa">'+l.ids.map(id=>BY[id].ch).join(' ')+'</span></div><small>Les '+(i+1)+'</small>'+pts('L'+i)+'</button>').join('')+'</div>';
+  h+='<h3 class="sec">Vormen in een woord</h3><p class="muted secnote">Hoe letters veranderen aan het begin, in het midden en aan het eind. Alles staat meteen open.</p><div class="frieze">'
+    +FLESSONS.map((l,i)=>'<button data-fles="'+i+'" aria-label="Vormen '+(i+1)+(S.fdone['F'+i]?', afgerond':'')+'"><div class="tile wt '+(S.fdone['F'+i]?'done':'')+'"><span class="fa">'+l.ic+'</span></div><small>Vormen '+(i+1)+'</small>'+pts('F'+i)+'</button>').join('')+'</div>';
   h+='<h3 class="sec">Woorden en cijfers</h3><p class="muted secnote">Alles staat meteen open, ook als je nog niet alle letters kent.</p><div class="frieze">'
     +[...Array(NW+1).keys()].map(i=>'<button data-wles="'+i+'" aria-label="'+wname(i)+(S.wdone[wkey(i)]?', afgerond':'')+'"><div class="tile wt '+(S.wdone[wkey(i)]?'done':'')+'"><span class="fa">'+wshow(i)+'</span></div><small>'+wname(i)+'</small>'+pts(wkey(i))+'</button>').join('')+'</div>';
   h+='<h3 class="sec">Zinnen</h3><p class="muted secnote">Hele zinnen lezen en zelf bouwen. Ook deze staan meteen open.</p><div class="frieze">'
     +SLESSONS.map((l,i)=>'<button data-sles="'+i+'" aria-label="Zinnen '+(i+1)+(S.zdone['Z'+i]?', afgerond':'')+'"><div class="tile wt '+(S.zdone['Z'+i]?'done':'')+'"><span class="fa">'+l.ic+'</span></div><small>Zinnen '+(i+1)+'</small>'+pts('Z'+i)+'</button>').join('')+'</div>';
   V.innerHTML=h;
   const gz=$('#goZ');if(gz)gz.onclick=()=>startSLesson(nextZ);
+  const gf=$('#goF');if(gf)gf.onclick=()=>startFLesson(nextF);
+  V.querySelectorAll('[data-fles]').forEach(b=>b.onclick=()=>startFLesson(+b.dataset.fles));
   V.querySelectorAll('[data-sles]').forEach(b=>b.onclick=()=>startSLesson(+b.dataset.sles));
   const g=$('#goLesson');if(g)g.onclick=()=>startLesson(k);
   const gw=$('#goW');if(gw)gw.onclick=()=>startWLesson(nextW);
@@ -1418,6 +1570,7 @@ function viewGames(known){
   const row=(id,fa,t,d,off)=>'<button class="row" id="'+id+'"'+(off?dis:'')+'><span class="fa">'+fa+'</span><span><b>'+t+'</b><small>'+d+(off?need:'')+'</small></span></button>';
   V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
     +'<h3 class="sec">Lezen</h3>'
+    +row('gForms','شکل','Start vormen oefenen','Herken letters aan het begin, in het midden en aan het eind van een woord. Wat je fout had, komt vaker terug.'+(bestOf('vorm')===null?'':' Beste score: '+bestOf('vorm')+'.'))
     +row('gRead','بخوان','Start lezen zonder hulp','Alleen het woord in het Farsi: geen vertaling en geen klanken erbij.'+(lb===null?'':' Beste score: '+lb+'.'))
     +row('gSent','جمله','Start zinnen bouwen','Zet de woorden in de goede volgorde en lees hele zinnen.'+(zb===null?'':' Beste score: '+zb+'.'))
     +row('gBlitz','تند','Start bliksemronde','45 seconden, zo veel mogelijk goed. Record: '+S.best+'.',true)
@@ -1428,7 +1581,7 @@ function viewGames(known){
     +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met twee sterren of meer.')
     +row('gWords','کلمه','Start woorden schrijven','Dertig hele woorden en je eigen woorden, met of zonder voorbeeld. '+nw+' van de 30 met twee sterren of meer.');
   $('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>openWrite(null,'word');
-  $('#gRead').onclick=startRead;$('#gSent').onclick=startSGame;$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
+  $('#gForms').onclick=startForms;$('#gRead').onclick=startRead;$('#gSent').onclick=startSGame;$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
 }
 function viewLetters(known){
   const set=new Set(known);

@@ -21,6 +21,7 @@ Daarna open je Khat via het icoon op je startscherm. Na de eerste keer werkt de 
 ## Wat je kunt doen
 
 - **Vandaag:** acht letterlessen met telkens vier of vijf nieuwe letters, en daarnaast lessen met woorden, cijfers en zinnen die meteen open staan. Je ziet de uitleg, schrijft met je vinger over en sluit af met een korte quiz. Elke les geeft een score van 0 tot 100.
+- **Vormen in een woord:** zeven lessen over hoe letters veranderen aan het begin, in het midden en aan het eind van een woord, met voorbeelden uit echte woorden. Onder Oefenen staat een bijbehorend spel dat de vormen die je fout had vaker terug laat komen.
 - **Zinnen:** vijf lessen waarin je hele zinnen leest, zelf bouwt door de woorden in de goede volgorde te tikken, en herkent.
 - **Lastige letters:** letters die je fout had, verschijnen op het startscherm. Na drie keer goed verdwijnen ze weer.
 - **Oefenen, lezen:** lezen zonder hulp (alleen het woord in het Farsi, zonder vertaling of klanken), zinnen bouwen, een bliksemronde van 45 seconden en een letterjacht in bestaande woorden.
