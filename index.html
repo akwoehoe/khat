@@ -277,6 +277,19 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
 .opt.ok,.fin .huge{animation:pop .28s ease-out}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.dsearch{margin-top:6px}
+.dth{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.dth::-webkit-scrollbar{display:none}
+.dth button{flex:0 0 auto;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:.9rem;font-weight:600;padding:7px 14px;min-height:38px;white-space:nowrap}
+.dth button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.drow .fa{font-size:1.45rem;min-width:3.2em;max-width:40%;overflow-wrap:anywhere;line-height:1.5}
+.drow.sent .fa{font-size:1.05rem}
+.drow .dlv{margin-left:auto;font-size:.7rem;letter-spacing:1px;color:var(--muted);white-space:nowrap;text-align:right}
+.drow .dlv i{font-style:normal;color:var(--glaze);display:block;font-size:.8rem}
+.dnone{margin-top:18px;color:var(--muted)}
+.dcount{margin-top:10px;color:var(--muted);font-size:.9rem}
+.dmeta{color:var(--muted);font-size:.9rem;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -291,6 +304,7 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
   <a href="#vandaag" data-tab="vandaag"><span class="fa">امروز</span><small>Vandaag</small></a>
   <a href="#oefenen" data-tab="oefenen"><span class="fa">بازی</span><small>Oefenen</small></a>
   <a href="#letters" data-tab="letters"><span class="fa">الفبا</span><small>Letters</small></a>
+  <a href="#woordenboek" data-tab="woordenboek"><span class="fa">لغت</span><small>Woorden</small></a>
   <a href="#instellingen" data-tab="instellingen"><span class="fa">تنظیمات</span><small>Instellingen</small></a>
 </nav>
 
@@ -307,9 +321,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='2.0';
+const VERSION='2.1';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: een grote herhaling waarvan je zelf de lengte en de inhoud kiest, een dunnere pen met drie diktes, een schrijfscore van 0 tot 100 en een knop om je laatste lijn terug te nemen.';
+const WHATSNEW='Nieuw: een woordenboek waarin je zoekt op Farsi, op klank of op Nederlands, meer dan 450 nieuwe woorden, twee nieuwe zinnenlessen en drie niveaus (makkelijk, gemiddeld, moeilijk) bij lezen, zinnen, vormen, woorden schrijven en de herhaling.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -383,6 +397,437 @@ const WORDS=[
 ].concat(LETTERS.filter(l=>[...l.w].length>=3).map(l=>[l.w,l.tr,l.nl])).map(w=>({fa:w[0],tr:w[1],nl:w[2]}));
 
 
+const VOCAB=(function(){let th='';return `
+# Eten en drinken
+موز|moz|banaan
+پرتقال|porteghâl|sinaasappel
+انگور|angur|druiven
+هلو|holu|perzik
+گیلاس|gilâs|kers
+هندوانه|hendevâne|watermeloen
+خربزه|kharboze|meloen
+انار|anâr|granaatappel
+توت|tut|bes, moerbei
+لیمو|limu|citroen
+گلابی|gelâbi|peer
+زردآلو|zardâlu|abrikoos
+میوه|mive|fruit
+سبزی|sabzi|groente, verse kruiden
+پیاز|piyâz|ui
+سیر|sir|knoflook
+هویج|havij|wortel
+خیار|khiyâr|komkommer
+کدو|kadu|courgette, pompoen
+بادمجان|bâdemjân|aubergine
+فلفل|felfel|peper
+عسل|asal|honing
+کره|kare|boter
+تخم|tokhm|ei
+قهوه|ghahve|koffie
+نوشابه|nushâbe|frisdrank
+غذا|ghazâ|eten, gerecht
+صبحانه|sobhâne|ontbijt
+ناهار|nâhâr|lunch
+شام|shâm|avondeten
+کباب|kabâb|kebab
+سوپ|sup|soep
+سالاد|sâlâd|salade
+کیک|keyk|cake
+شیرینی|shirini|gebak, snoep
+بستنی|bastani|ijs
+آش|âsh|dikke soep
+سرکه|serke|azijn
+روغن|roghan|olie
+ماکارونی|mâkâroni|macaroni
+لیوان|livân|glas
+قاشق|ghâshogh|lepel
+چنگال|changâl|vork
+چاقو|châghu|mes
+بشقاب|boshghâb|bord
+فنجان|fenjân|kopje
+قوری|ghuri|theepot
+خوشمزه|khoshmaze|lekker
+# Dieren
+اسب|asb|paard
+گاو|gâv|koe
+گوسفند|gusfand|schaap
+بز|boz|geit
+خرس|khers|beer
+گرگ|gorg|wolf
+روباه|rubâh|vos
+خرگوش|khargush|konijn
+موش|mush|muis
+پرنده|parande|vogel
+کبوتر|kabutar|duif
+عقاب|oghâb|adelaar
+خروس|khorus|haan
+اردک|ordak|eend
+مار|mâr|slang
+مورچه|murche|mier
+پروانه|parvâne|vlinder
+مگس|magas|vlieg
+الاغ|olâgh|ezel
+شتر|shotor|kameel
+فیل|fil|olifant
+میمون|meymun|aap
+ببر|babr|tijger
+پلنگ|palang|panter
+قورباغه|ghurbâghe|kikker
+عنکبوت|ankabut|spin
+زنبور|zanbur|bij
+# Lichaam
+سر|sar|hoofd
+دست|dast|hand
+پا|pâ|voet, been
+گوش|gush|oor
+بینی|bini|neus
+دهان|dahân|mond
+دندان|dandân|tand
+زبان|zabân|tong, taal
+مو|mu|haar
+صورت|surat|gezicht
+گردن|gardan|nek
+شانه|shâne|schouder, kam
+شکم|shekam|buik
+پشت|posht|rug
+زانو|zânu|knie
+انگشت|angosht|vinger
+ناخن|nâkhon|nagel
+لب|lab|lip
+پوست|pust|huid
+استخوان|ostokhân|bot
+خون|khun|bloed
+بازو|bâzu|arm
+ابرو|abru|wenkbrauw
+# Kleuren
+سیاه|siyâh|zwart
+نارنجی|nârenji|oranje
+بنفش|banafsh|paars
+صورتی|surati|roze
+خاکستری|khâkestari|grijs
+رنگ|rang|kleur
+طلایی|talâyi|goudkleurig
+# Tijd
+دقیقه|daghighe|minuut
+ثانیه|sâniye|seconde
+هفته|hafte|week
+ماه|mâh|maand, maan
+سال|sâl|jaar
+صبح|sobh|ochtend
+ظهر|zohr|middag
+عصر|asr|late middag
+حالا|hâlâ|nu
+قبل|ghabl|eerder, voor
+زود|zud|vroeg
+دیر|dir|laat
+گاهی|gâhi|soms
+هرگز|hargez|nooit
+بهار|bahâr|lente
+تابستان|tâbestân|zomer
+پاییز|pâyiz|herfst
+زمستان|zemestân|winter
+شنبه|shanbe|zaterdag
+یکشنبه|yekshanbe|zondag
+دوشنبه|doshanbe|maandag
+سه‌شنبه|seshanbe|dinsdag
+چهارشنبه|chahârshanbe|woensdag
+پنج‌شنبه|panjshanbe|donderdag
+جمعه|jom’e|vrijdag
+فروردین|Farvardin|eerste maand van het Perzische jaar
+اردیبهشت|Ordibehesht|tweede maand van het Perzische jaar
+خرداد|Khordâd|derde maand van het Perzische jaar
+تیر|Tir|vierde maand van het Perzische jaar
+مرداد|Mordâd|vijfde maand van het Perzische jaar
+شهریور|Shahrivar|zesde maand van het Perzische jaar
+مهر|Mehr|zevende maand van het Perzische jaar
+آبان|Âbân|achtste maand van het Perzische jaar
+آذر|Âzar|negende maand van het Perzische jaar
+دی|Dey|tiende maand van het Perzische jaar
+بهمن|Bahman|elfde maand van het Perzische jaar
+اسفند|Esfand|twaalfde maand van het Perzische jaar
+# Natuur en weer
+آسمان|âsemân|hemel, lucht
+زمین|zamin|aarde, grond
+باران|bârân|regen
+برف|barf|sneeuw
+باد|bâd|wind
+ابر|abr|wolk
+رود|rud|rivier
+رودخانه|rudkhâne|rivier
+دریاچه|daryâche|meer
+بیابان|biyâbân|woestijn
+علف|alaf|gras
+سنگ|sang|steen
+آتش|âtash|vuur
+خاک|khâk|aarde, stof
+هوا|havâ|lucht, weer
+طوفان|tufân|storm
+# Huis
+در|dar|deur, in
+پنجره|panjare|raam
+اتاق|otâgh|kamer
+آشپزخانه|âshpazkhâne|keuken
+حمام|hammâm|badkamer
+میز|miz|tafel
+فرش|farsh|tapijt
+چراغ|cherâgh|lamp
+کلید|kelid|sleutel
+دیوار|divâr|muur
+سقف|saghf|plafond
+حیاط|hayât|binnenplaats
+پله|pelle|trap
+آینه|âyene|spiegel
+تلفن|telefon|telefoon
+کتابخانه|ketâbkhâne|boekenkast, bibliotheek
+# Kleding
+لباس|lebâs|kleding
+پیراهن|pirâhan|overhemd
+شلوار|shalvâr|broek
+کفش|kafsh|schoen
+کلاه|kolâh|hoed, muts
+کت|kot|jasje
+عینک|einak|bril
+جوراب|jurâb|sok
+دستکش|dastkesh|handschoen
+روسری|rusari|hoofddoek
+شال|shâl|sjaal
+# Mensen en werk
+معلم|mo’alem|leraar
+دانشجو|dâneshju|student
+دکتر|doktor|dokter
+پرستار|parastâr|verpleegkundige
+مهندس|mohandes|ingenieur
+پلیس|polis|politie
+راننده|rânande|bestuurder
+نانوا|nânvâ|bakker
+کشاورز|keshâvarz|boer
+نویسنده|nevisande|schrijver
+خواننده|khânande|zanger
+پزشک|pezeshk|arts
+آقا|âghâ|meneer
+خانم|khânom|mevrouw
+مرد|mard|man
+زن|zan|vrouw
+کودک|kudak|kind
+پیر|pir|oud (van mensen)
+جوان|javân|jong
+مهمان|mehmân|gast
+همسایه|hamsâye|buur
+کار|kâr|werk
+همسر|hamsar|echtgenoot, echtgenote
+نوه|navâde|kleinkind
+مادربزرگ|mâdarbozorg|oma
+پدربزرگ|pedarbozorg|opa
+# Plaatsen en reizen
+شهر|shahr|stad
+روستا|rustâ|dorp
+کشور|keshvar|land
+خیابان|khiyâbân|straat
+کوچه|kuche|steeg
+مدرسه|madrese|school
+دانشگاه|dâneshgâh|universiteit
+بیمارستان|bimârestân|ziekenhuis
+فرودگاه|forudgâh|luchthaven
+ایستگاه|istgâh|station
+قطار|ghatâr|trein
+اتوبوس|otobus|bus
+هواپیما|havâpeymâ|vliegtuig
+دوچرخه|docharkhe|fiets
+بازار|bâzâr|markt
+مسجد|masjed|moskee
+پارک|pârk|park
+فروشگاه|forushgâh|winkel
+رستوران|resturân|restaurant
+هتل|hotel|hotel
+سفر|safar|reis
+پل|pol|brug
+راه|râh|weg
+بلیط|bilit|kaartje
+پاسپورت|pâspurt|paspoort
+تهران|Tehrân|Teheran
+کرمان|Kermân|Kerman
+یزد|Yazd|Yazd
+شمال|shomâl|noorden
+جنوب|jonub|zuiden
+شرق|shargh|oosten
+غرب|gharb|westen
+# Werkwoorden
+رفتن|raftan|gaan
+آمدن|âmadan|komen
+خوردن|khordan|eten, drinken
+نوشیدن|nushidan|drinken
+خواندن|khândan|lezen, zingen
+نوشتن|neveshtan|schrijven
+دیدن|didan|zien
+شنیدن|shenidan|horen
+گفتن|goftan|zeggen
+کردن|kardan|doen
+داشتن|dâshtan|hebben
+بودن|budan|zijn
+خریدن|kharidan|kopen
+فروختن|forukhtan|verkopen
+خوابیدن|khâbidan|slapen
+نشستن|neshastan|zitten
+ایستادن|istâdan|staan
+دویدن|davidan|rennen
+زدن|zadan|slaan
+دادن|dâdan|geven
+گرفتن|gereftan|nemen, pakken
+شدن|shodan|worden
+ماندن|mândan|blijven
+پختن|pokhtan|koken
+شستن|shostan|wassen
+ساختن|sâkhtan|maken, bouwen
+خواستن|khâstan|willen
+دانستن|dânestan|weten
+فهمیدن|fahmidan|begrijpen
+پرسیدن|porsidan|vragen
+خندیدن|khandidan|lachen
+رقصیدن|raghsidan|dansen
+کشیدن|keshidan|trekken, tekenen
+بستن|bastan|sluiten
+آوردن|âvardan|brengen
+بردن|bordan|wegbrengen
+# Eigenschappen
+بد|bad|slecht
+زیبا|zibâ|mooi
+زشت|zesht|lelijk
+تازه|tâze|vers
+جدید|jadid|nieuw
+قدیمی|ghadimi|oud (van dingen)
+سرد|sard|koud
+داغ|dâgh|heet
+شیرین|shirin|zoet
+ترش|torsh|zuur
+شور|shur|zout (van smaak)
+سریع|sari’|snel
+آهسته|âheste|langzaam
+بلند|boland|hoog, luid
+کوتاه|kutâh|kort
+دراز|derâz|lang
+پهن|pahn|breed
+باریک|bârik|smal, dun
+سنگین|sangin|zwaar
+سبک|sabok|licht (gewicht)
+آسان|âsân|makkelijk
+سخت|sakht|moeilijk, hard
+گران|gerân|duur
+ارزان|arzân|goedkoop
+پر|por|vol
+خالی|khâli|leeg
+تمیز|tamiz|schoon
+کثیف|kasif|vuil
+خوشحال|khoshhâl|blij
+غمگین|ghamgin|verdrietig
+خسته|khaste|moe
+گرسنه|gorosne|hongerig
+تشنه|teshne|dorstig
+سالم|sâlem|gezond
+فقیر|faghir|arm
+دور|dur|ver
+نزدیک|nazdik|dichtbij
+راست|râst|rechts, waar
+درست|dorost|juist, goed
+غلط|ghalat|fout
+مهم|mohem|belangrijk
+ممکن|momken|mogelijk
+# Kleine woorden
+به|be|naar, aan
+از|az|van, uit
+با|bâ|met
+بدون|bedun|zonder
+برای|barâye|voor
+تا|tâ|tot
+روی|ruy|op
+زیر|zir|onder
+بالا|bâlâ|boven
+پایین|pâyin|beneden
+کنار|kenâr|naast
+جلو|jelo|voor
+عقب|aghab|achter
+بین|beyn|tussen
+اینجا|injâ|hier
+آنجا|ânjâ|daar
+هر|har|elk
+همه|hame|allemaal
+کم|kam|weinig
+زیاد|ziyâd|veel
+هم|ham|ook
+ولی|vali|maar
+اما|ammâ|maar
+و|va|en
+یا|yâ|of
+اگر|agar|als (voorwaarde)
+چون|chon|omdat
+که|ke|dat, die
+چه|che|wat
+کی|ki|wie, wanneer
+چند|chand|hoeveel
+کدام|kodâm|welke
+چی|chi|wat (spreektaal)
+لطفا|lotfan|alstublieft
+ببخشید|bebakhshid|pardon, sorry
+متشکرم|moteshakeram|dank u wel
+# Getallen
+یک|yek|een
+دو|do|twee
+سه|se|drie
+چهار|chahâr|vier
+پنج|panj|vijf
+شش|shesh|zes
+هفت|haft|zeven
+هشت|hasht|acht
+نه|noh|negen
+ده|dah|tien
+یازده|yâzdah|elf
+دوازده|davâzdah|twaalf
+بیست|bist|twintig
+سی|si|dertig
+چهل|chehel|veertig
+پنجاه|panjâh|vijftig
+صد|sad|honderd
+هزار|hezâr|duizend
+# Gevoel en taal
+دوستی|dusti|vriendschap
+خوشی|khoshi|geluk
+شادی|shâdi|blijdschap
+غم|gham|verdriet
+امید|omid|hoop
+آرزو|ârezu|wens
+رویا|royâ|droom
+خواب|khâb|slaap, droom
+ترس|tars|angst
+خنده|khande|lach
+گریه|gerye|huilen
+صلح|solh|vrede
+جنگ|jang|oorlog
+آزادی|âzâdi|vrijheid
+مرگ|marg|dood
+جان|jân|leven, lieverd
+دل|del|hart (gevoel)
+فکر|fekr|gedachte
+سخن|sokhan|woord, uitspraak
+شعر|she’r|gedicht
+داستان|dâstân|verhaal
+نام|nâm|naam
+فارسی|fârsi|Perzisch
+هلندی|holandi|Nederlands
+انگلیسی|engelisi|Engels
+پول|pul|geld
+قیمت|gheymat|prijs
+هدیه|hedye|cadeau
+جشن|jashn|feest
+تولد|tavallod|verjaardag, geboorte
+عروسی|arusi|bruiloft
+موسیقی|musighi|muziek
+فیلم|film|film
+عکس|aks|foto
+نقاشی|naghâshi|schilderij, tekening
+سوال|soâl|vraag
+جواب|javâb|antwoord
+مشکل|moshkel|probleem
+`.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(l=>{if(l[0]==='#'){th=l.slice(1).trim();return [];}const a=l.split('|');return [{fa:a[0],tr:a[1],nl:a[2],th}];});})();
+
 // Word lessons: [word, transliteration, Dutch, how to read it; unwritten vowels in brackets]
 const WLESSONS=[
  {title:'Alles staat er',note:'In deze woorden staat elke klank geschreven. De lange klinkers â, u en i hebben een eigen letter.',words:[['بابا','bâbâ','papa','b-â-b-â'],['نان','nân','brood','n-â-n'],['آب','âb','water','â-b'],['چای','châi','thee','ch-â-y'],['ماست','mâst','yoghurt','m-â-s-t']]},
@@ -394,6 +839,48 @@ const WLESSONS=[
 ].map(l=>({title:l.title,note:l.note,words:l.words.map(w=>({fa:w[0],tr:w[1],nl:w[2],sp:w[3]}))}));
 const LWORDS=WLESSONS.flatMap(l=>l.words);
 const WBY={}; LWORDS.forEach(w=>WBY[w.fa]=w);
+
+/* ---------- levels ---------- */
+const flen=w=>[...w.fa.replace(/[‌\s]/g,'')].length;
+const inLv=(w,lv)=>{const n=flen(w);return lv===1?n<=4:lv===2?(n>=3&&n<=5):n>=5;};
+const LVN={1:'Makkelijk',2:'Gemiddeld',3:'Moeilijk'};
+const LV=k=>(S.lv&&S.lv[k])||2;
+let FLEVEL=0;
+let ALLW=null;
+function allWords(){
+  if(ALLW)return ALLW;
+  const seen=new Set();
+  ALLW=LWORDS.concat(WORDS,VOCAB,FWORDS,EXTRA).filter(w=>!seen.has(w.fa)&&seen.add(w.fa));
+  return ALLW;
+}
+function wordInfo(fa){
+  return WBY[fa]||S.own.find(w=>w.fa===fa)||allWords().find(w=>w.fa===fa)||(typeof dictIndex==='function'?dictIndex().find(e=>e.fa===fa):null)||null;
+}
+function shapeSim(a,b){
+  const A=[...a.fa],B=[...b.fa],bs=new Set(B);let m=0;A.forEach(c=>{if(bs.has(c))m++;});
+  return m/Math.max(A.length,B.length)-0.15*Math.abs(A.length-B.length)+(A[0]===B[0]?0.2:0)+(A[A.length-1]===B[B.length-1]?0.2:0);
+}
+// Wrong answers that look like the right one (hard) or are about as long (easier).
+function lookalikes(w,pool,n,hard){
+  const c=pool.filter(x=>x.fa!==w.fa&&x.nl&&x.nl!==w.nl&&x.tr!==w.tr);
+  if(hard)return c.map(x=>({x,s:shapeSim(w,x)+Math.random()*0.15})).sort((a,b)=>b.s-a.s).slice(0,n).map(o=>o.x);
+  return shuffle(shuffle(c).sort((a,b)=>Math.abs(flen(a)-flen(w))-Math.abs(flen(b)-flen(w))).slice(0,Math.max(n,9))).slice(0,n);
+}
+function makeLQ(w,type,lv,pool){
+  const oth=lookalikes(w,pool,8,lv===3);
+  const uniq=(arr,key)=>{const seen=new Set([key]);return arr.filter(x=>{if(seen.has(x.t))return false;seen.add(x.t);return true;}).slice(0,3);};
+  const sp=w.sp?' Zo lees je het: '+w.sp+'.':'';
+  if(type==='tr')return {id:null,ask:'Hoe lees je dit woord?',bigWord:w.fa,one:true,
+    opts:shuffle([{t:w.tr,ok:true}].concat(uniq(oth.map(o=>({t:o.tr})),w.tr))),
+    why:'Hier staat <b>'+esc(w.tr)+'</b> ('+esc(w.nl)+').'+sp};
+  if(type==='write')return {id:null,ask:'Hoe schrijf je '+esc(w.tr)+' ('+esc(w.nl)+')?',
+    opts:shuffle([{t:w.fa,faw:true,ok:true}].concat(uniq(oth.map(o=>({t:o.fa,faw:true})),w.fa))),
+    why:'<span class="fa">'+w.fa+'</span> is <b>'+esc(w.tr)+'</b>.'+sp};
+  return {id:null,ask:'Wat betekent dit woord?',bigWord:w.fa,one:true,
+    opts:shuffle([{t:w.nl,ok:true}].concat(uniq(oth.map(o=>({t:o.nl})),w.nl))),
+    why:'Hier staat <b>'+esc(w.tr)+'</b> ('+esc(w.nl)+').'+sp};
+}
+
 const NW=WLESSONS.length; // the lesson after the word lessons is the digits lesson
 const wkey=k=>k===NW?'D':'W'+k;
 const DIGITS=[['۰',0,'sefr'],['۱',1,'yek'],['۲',2,'do'],['۳',3,'se'],['۴',4,'chahâr'],['۵',5,'panj'],['۶',6,'shesh'],['۷',7,'haft'],['۸',8,'hasht'],['۹',9,'noh']].map(d=>({ch:d[0],n:d[1],name:d[2]}));
@@ -430,7 +917,19 @@ const SLESSONS=[
   ['تو:to:jij کجا:kojâ:waar هستی:hasti:bent','Waar ben jij?'],
   ['اسم:esm-e:naam_van تو:to:jou چیست:chist:wat_is','Hoe heet je?'],
   ['حال:hâl-e:toestand_van شما:shomâ:u چطور:chetor:hoe است:ast:is','Hoe gaat het met u?'],
-  ['خانه:khâne-ye:huis_van شما:shomâ:u کجاست:kojâst:waar_is','Waar is uw huis?']]}
+  ['خانه:khâne-ye:huis_van شما:shomâ:u کجاست:kojâst:waar_is','Waar is uw huis?']]},
+ {title:'Eten en drinken',ic:'غذا',note:'Een Perzische zin eindigt op het werkwoord. Bij een vraag blijft de volgorde gelijk. Alleen je stem gaat omhoog en je schrijft <span class="fa">؟</span>.',s:[
+  ['من:man:ik سیب:sib:appel دوست:dust:lief دارم:dâram:heb','Ik hou van appels.'],
+  ['صبحانه:sobhâne:ontbijt حاضر:hâzer:klaar است:ast:is','Het ontbijt is klaar.'],
+  ['تو:to:jij چای:châi:thee می‌خوری:mikhori:drinkt','Drink jij thee?'],
+  ['غذا:ghazâ:eten خیلی:kheyli:erg خوشمزه:khoshmaze:lekker است:ast:is','Het eten is erg lekker.'],
+  ['ما:mâ:wij میوه:mive:fruit می‌خریم:mikharim:kopen','Wij kopen fruit.']]},
+ {title:'Onderweg',ic:'سفر',note:'Met <span class="fa">به</span> (be) zeg je naar: be madrese, naar school. Het werkwoord staat weer aan het eind van de zin.',s:[
+  ['من:man:ik به:be:naar مدرسه:madrese:school می‌روم:miravam:ga','Ik ga naar school.'],
+  ['قطار:ghatâr:trein دیر:dir:laat است:ast:is','De trein is laat.'],
+  ['ایستگاه:istgâh:station کجاست:kojâst:waar_is','Waar is het station?'],
+  ['فردا:fardâ:morgen ما:mâ:wij به:be:naar ایران:Irân:Iran می‌رویم:miravim:gaan','Morgen gaan wij naar Iran.'],
+  ['هوا:havâ:het_weer امروز:emruz:vandaag سرد:sard:koud است:ast:is','Het weer is vandaag koud.']]}
 ].map(l=>({title:l.title,ic:l.ic,note:l.note,s:l.s.map(x=>{
   const w=x[0].split(' ').map(p=>{const a=p.split(':');return {fa:a[0],tr:a[1],nl:a[2].replace(/_/g,' ')};}),q=x[1].endsWith('?');
   return {w,nl:x[1],q,fa:w.map(y=>y.fa).join(' ')+(q?'؟':''),tr:w.map(y=>y.tr).join(' ')+(q?'?':'')};
@@ -454,7 +953,7 @@ function norm(t){
   return t.replace(/eh$/,'e').replace(/(.)\1+/g,'$1');
 }
 const DICT={};
-EXTRA.concat(NAMES,LWORDS,WORDS).forEach(w=>[w.tr].concat(w.alt||[]).forEach(k=>{k=norm(k);if(k&&!DICT[k])DICT[k]=w;}));
+EXTRA.concat(NAMES,LWORDS,WORDS,VOCAB).forEach(w=>[w.tr].concat(w.alt||[]).forEach(k=>{k=norm(k);if(k&&!DICT[k])DICT[k]=w;}));
 
 // Which sounds a letter can stand for, to line a reading up with its spelling.
 const SND={'ا':['â'],'آ':['â'],'ب':['b'],'پ':['p'],'ت':['t'],'ث':['s'],'ج':['j'],'چ':['ch'],'ح':['h'],'خ':['kh'],'د':['d'],'ذ':['z'],'ر':['r'],'ز':['z'],'ژ':['zh'],'س':['s'],'ش':['sh'],'ص':['s'],'ض':['z'],'ط':['t'],'ظ':['z'],'ع':["'"],'غ':['gh'],'ف':['f'],'ق':['gh'],'ک':['k'],'گ':['g'],'ل':['l'],'م':['m'],'ن':['n'],'و':['v','u','o','ow'],'ه':['h'],'ی':['y','i','ey']};
@@ -1015,8 +1514,9 @@ function stepDone(){
   else if(ses.kind==='review'){title='Herhaling gedaan';key=ses.rvKey||'review';}
   else if(ses.kind==='find'){title='Alle woorden gehad';}
   else if(ses.kind==='weak'){title='Lastige letters geoefend';const left=weakIds().length;got='<p>'+(left?'Er staan er nog '+left+' op je lijst.':'Je lijst is leeg.')+'</p>';}
+  if(ses.lv&&['vorm','zin','lees'].includes(ses.kind))title+=' ('+LVN[ses.lv].toLowerCase()+')';
   const pct=ses.max?Math.round(100*ses.pts/ses.max):0;
-  const sc=recordScore(key,pct);
+  const sc=recordScore(ses.key||key,pct);
   save();
   BAR.firstElementChild.style.width='100%';
   B.innerHTML='<div class="fin"><div class="fa huge">آفرین</div><h2>'+title+'</h2><p class="pts"><b>'+pct+'</b> van de 100 punten</p>'
@@ -1036,32 +1536,36 @@ function startLesson(k){
   steps.push(...shuffle(qs),{t:'done'});
   start('lesson',steps,{lesson:k});
 }
-// One review over everything: letters, shapes, words, sentences and writing. The user picks length and content.
-function reviewStep(kind){
+// One review over everything: letters, shapes, words, sentences and writing. The user picks length, content and level.
+function reviewStep(kind,lv){
+  lv=lv||2;
   const known=learnedIds(),ids=known.length?known:LETTERS.map(l=>l.id);
   const joiners=ids.filter(id=>id!=='amad');
   const fid=()=>{const bag=joiners.flatMap(id=>Array(1+2*(S.fw[id]||0)).fill(id));return pick(bag);};
   const lid=()=>weighted(ids,1)[0];
-  const words=readPool().filter(w=>w.nl&&w.nl!=='naam');
+  const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
+  let words=pool.filter(w=>inLv(w,lv));if(words.length<12)words=pool;
+  let sents=SENTS.filter(x=>lv===1?x.w.length<=4:lv===3?x.w.length>=4:true);if(sents.length<4)sents=SENTS;
   const done=LWORDS.filter(w=>S.ws[w.fa]>0).concat(S.own.filter(w=>S.ws[w.fa]>0));
   const lab=w=>'<b>'+esc(w.tr)+'</b>'+(w.nl?' ('+esc(w.nl)+')':'');
+  const letterTypes=lv===1?['sound','pick']:lv===3?['form','form','pick','sound']:['sound','pick','form'];
   const R={
-    letter:()=>({t:'q',id:lid(),type:pick(['sound','pick','form'])}),
+    letter:()=>({t:'q',id:lid(),type:pick(letterTypes)}),
     find:()=>findStep(ids),
     inword:()=>({t:'q',q:makeFQ(fid(),'inword')}),
     pickform:()=>({t:'q',q:makeFQ(fid(),'pickform')}),
     join:()=>({t:'q',q:makeFQ(fid(),'join')}),
     split:()=>({t:'split',w:st_word(BY[fid()])}),
-    wonly:()=>({t:'q',q:makeWQ(pick(words),'wonly')}),
-    wpick:()=>({t:'q',q:makeWQ(pick(LWORDS),'wpick')}),
-    flash:()=>({t:'flash',w:pick(readPool())}),
-    sread:()=>({t:'q',q:makeSQ(pick(SENTS),pick(['sread','spick','sgap']))}),
-    build:()=>({t:'build',s:pick(SENTS),cue:pick(['nl','tr'])}),
+    wonly:()=>({t:'q',q:makeLQ(pick(words),pick(lv===3?['read','tr']:lv===2?['read','read','tr']:['read']),lv,pool)}),
+    wpick:()=>({t:'q',q:makeLQ(pick(words),'write',lv,pool)}),
+    flash:()=>({t:'flash',w:pick(words)}),
+    sread:()=>({t:'q',q:makeSQ(pick(sents),pick(['sread','spick','sgap']))}),
+    build:()=>({t:'build',s:pick(sents),cue:lv===3?'nl':pick(['nl','tr']),extra:lv===1?1:lv===3?4:2}),
     // writing
     wletter:()=>({t:'trace',id:lid(),memory:true}),
     wform:()=>{const l=BY[fid()],pos=l.nj?'fin':pick(['ini','med','fin']);return {t:'trace',id:l.id,text:formText(l,pos),memory:true,label:'de '+l.name+' ('+l.snd+') zoals hij '+POSNAME[pos]+' van een woord staat'};},
-    // a word you wrote before: from memory once you scored 70 or more on it, otherwise with the example
-    wword:()=>{const w=pick(done.length?done:LWORDS);return {t:'trace',text:w.fa,word:w,memory:(S.ws[w.fa]||0)>=70,label:lab(w)};}
+    // a word you wrote before: from memory once you scored 70 or more on it (always on the hard level), otherwise with the example
+    wword:()=>{const w=pick(done.length?done:LWORDS);return {t:'trace',text:w.fa,word:w,memory:(lv===3&&done.length>0)||(S.ws[w.fa]||0)>=70,label:lab(w)};}
   };
   return R[kind]();
 }
@@ -1069,34 +1573,60 @@ const RV_KINDS={
   lezen:['letter','letter','find','inword','inword','pickform','pickform','join','split','wonly','wonly','wpick','flash','sread','sread','build'],
   schrijven:['wletter','wform','wform','wword','wword']
 };
-function startReview(n,mode){
-  n=n||S.rv.n;mode=mode||S.rv.m;
-  const read=RV_KINDS.lezen,write=RV_KINDS.schrijven,steps=[];
-  let lastKey='';
-  for(let guard=0;steps.length<n&&guard<n*8;guard++){
-    const kinds=mode==='lezen'?read:mode==='schrijven'?write:(steps.length%3===2?write:read);
-    const st=reviewStep(pick(kinds));if(!st)continue;
-    const key=st.t+(st.id||'')+(st.text||'')+(st.w?st.w.fa:'')+(st.s?st.s.fa:'')+(st.q?st.q.ask+(st.q.bigWord||st.q.bigText||st.q.big||''):'');
-    if(key===lastKey)continue;
-    lastKey=key;steps.push(st);
-  }
-  steps.push({t:'done'});
-  start('review',steps,{rvKey:'review-'+mode+'-'+n});
+function startReview(n,mode,lv){
+  n=n||S.rv.n;mode=mode||S.rv.m;lv=lv||S.rv.l||2;FLEVEL=lv;
+  try{
+    const read=RV_KINDS.lezen,write=RV_KINDS.schrijven,steps=[];
+    let lastKey='';
+    for(let guard=0;steps.length<n&&guard<n*8;guard++){
+      const kinds=mode==='lezen'?read:mode==='schrijven'?write:(steps.length%3===2?write:read);
+      const st=reviewStep(pick(kinds),lv);if(!st)continue;
+      const key=st.t+(st.id||'')+(st.text||'')+(st.w?st.w.fa:'')+(st.s?st.s.fa:'')+(st.q?st.q.ask+(st.q.bigWord||st.q.bigText||st.q.big||''):'');
+      if(key===lastKey)continue;
+      lastKey=key;steps.push(st);
+    }
+    steps.push({t:'done'});
+    start('review',steps,{rvKey:'review-'+mode+'-'+n+'-'+lv,lv});
+  }finally{FLEVEL=0;}
 }
+const segHTML=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
+const LVSEG=[[1,'Makkelijk'],[2,'Gemiddeld'],[3,'Moeilijk']];
 function reviewPopup(card,close){
-  const seg=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
-  const info={alles:'Lezen en schrijven door elkaar: letters, vormen in een woord, woorden, zinnen, en schrijven uit je hoofd.',lezen:'Alleen herkennen en lezen: letters, vormen in een woord, woorden en zinnen.',schrijven:'Alleen schrijven: losse letters, letters in hun begin-, midden- en eindvorm, en woorden die je al eens geschreven hebt.'};
+  const info={alles:'Lezen en schrijven door elkaar: letters, vormen in een woord, woorden, zinnen, en schrijven uit je hoofd.',lezen:'Alleen herkennen en lezen: letters, vormen in een woord, woorden en zinnen.',schrijven:'Alleen schrijven: losse letters, letters in hun begin-, midden- en eindvorm, en woorden die je al eens schreef.'};
+  const lvInfo=['Korte woorden en korte zinnen. Meer keuzes en minder strikken.','Een gemengd niveau: gemiddelde woorden en zinnen.','Lange woorden en zinnen, antwoorden die sterk op elkaar lijken en bij het schrijven vooral uit je hoofd.'];
   function draw(){
-    const b=bestOf('review-'+S.rv.m+'-'+S.rv.n);
-    card.innerHTML='<h2>Herhaling</h2><p class="muted" style="text-align:left;margin-top:14px">Hoeveel opdrachten?</p>'+seg('rvN',[[10,'10'],[20,'20'],[40,'40'],[80,'80']],S.rv.n)
-      +'<p class="muted" style="text-align:left;margin-top:14px">Wat wil je oefenen?</p>'+seg('rvM',[['alles','Alles'],['lezen','Lezen'],['schrijven','Schrijven']],S.rv.m)
-      +'<p style="font-size:.95rem">'+info[S.rv.m]+(b===null?'':' Beste score: '+b+'.')+'</p>'
+    const lv=S.rv.l||2,b=bestOf('review-'+S.rv.m+'-'+S.rv.n+'-'+lv);
+    card.innerHTML='<h2>Herhaling</h2><p class="muted" style="text-align:left;margin-top:14px">Hoeveel opdrachten?</p>'+segHTML('rvN',[[10,'10'],[20,'20'],[40,'40'],[80,'80']],S.rv.n)
+      +'<p class="muted" style="text-align:left;margin-top:14px">Wat wil je oefenen?</p>'+segHTML('rvM',[['alles','Alles'],['lezen','Lezen'],['schrijven','Schrijven']],S.rv.m)
+      +'<p class="muted" style="text-align:left;margin-top:14px">Welk niveau?</p>'+segHTML('rvL',LVSEG,lv)
+      +'<p style="font-size:.95rem">'+info[S.rv.m]+' '+lvInfo[lv-1]+(b===null?'':' Beste score: '+b+'.')+'</p>'
       +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
     card.querySelectorAll('#rvN button').forEach(x=>x.onclick=()=>{S.rv.n=+x.dataset.v;save();draw();});
     card.querySelectorAll('#rvM button').forEach(x=>x.onclick=()=>{S.rv.m=x.dataset.v;save();draw();});
+    card.querySelectorAll('#rvL button').forEach(x=>x.onclick=()=>{S.rv.l=+x.dataset.v;save();draw();});
     const bt=card.querySelectorAll('.pop-btns .btn');bt[0].onclick=close;bt[1].onclick=()=>{close();startReview();};
   }
   draw();
+}
+// A small window to choose the level before a practice round.
+const LVTXT={
+  lees:['Korte woorden, tot 4 letters. Je kiest meestal uit antwoorden en een paar woorden lees je zonder hulp.','Woorden van 3 tot 5 letters. Kiezen, de klank herkennen en een paar woorden zonder hulp.','Lange woorden van 5 letters of meer. De antwoorden lijken sterk op elkaar, je leest ook hele zinnen en vaker zonder hulp.'],
+  zin:['Korte zinnen. Je bouwt ze met één woord te veel erbij en kiest daarna uit antwoorden.','Zinnen van 3 tot 5 woorden, met twee woorden te veel in de bouwopdracht.','Langere zinnen. Je krijgt bij het bouwen vaker alleen de klank, met vier woorden te veel, en vult ontbrekende woorden aan.'],
+  woord:['Korte woorden van maximaal 4 letters. Je ziet het voorbeeld terwijl je schrijft.','Woorden van gemiddelde lengte, met voorbeeld.','Lange woorden. Je begint uit je hoofd; het voorbeeld kun je er zo nodig bij halen.'],
+  vorm:['Korte woorden tot 4 letters. Alleen herkennen en kiezen.','Gemengd: herkennen, kiezen, letters uit elkaar halen en aan elkaar plakken.','Woorden van 5 of 6 letters, met veel uit elkaar halen en aan elkaar plakken.']
+};
+function levelPopup(kind,title,fn,hasBest){
+  return (card,close)=>{
+    function draw(){
+      const lv=LV(kind),b=hasBest?bestOf(kind+'-'+lv):null;
+      card.innerHTML='<h2>'+title+'</h2><p class="muted" style="text-align:left;margin-top:14px">Welk niveau?</p>'+segHTML('lvS',LVSEG,lv)
+        +'<p style="font-size:.95rem">'+LVTXT[kind][lv-1]+(b===null?'':' Beste score: '+b+'.')+'</p>'
+        +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
+      card.querySelectorAll('#lvS button').forEach(x=>x.onclick=()=>{S.lv=S.lv||{};S.lv[kind]=+x.dataset.v;save();draw();});
+      const bt=card.querySelectorAll('.pop-btns .btn');bt[0].onclick=close;bt[1].onclick=()=>{close();fn(LV(kind));};
+    }
+    draw();
+  };
 }
 function startFind(){
   const ids=learnedIds();const steps=[];const used=new Set();
@@ -1164,16 +1694,21 @@ function startBlitz(){
     }
   },100);
 }
-function openWrite(startId,mode){
+function openWrite(startId,mode,lv){
   const words=mode==='word';
   let ids;
-  if(words){ids=[...new Set(S.own.map(w=>w.fa).concat(LWORDS.map(w=>w.fa)))];if(startId&&!ids.includes(startId))ids.unshift(startId);}
+  lv=lv||LV('woord');
+  if(words){
+    const pl=allWords().filter(w=>w.nl&&w.nl!=='naam'&&inLv(w,lv));
+    ids=[...new Set(S.own.map(w=>w.fa).concat(shuffle(pl).slice(0,30).map(w=>w.fa)))];
+    if(startId&&!ids.includes(startId))ids.unshift(startId);
+  }
   else{
     const known=learnedIds();
     ids=(known.length?LETTERS.filter(l=>known.includes(l.id)):LETTERS).map(l=>l.id);
     if(startId&&!ids.includes(startId))ids.unshift(startId);
   }
-  let cur=startId||ids[0],form='iso',guide=true;
+  let cur=startId||ids[0],form='iso',guide=!(words&&lv===3&&!startId);
   ses={kind:'write',right:0,asked:0,pts:0,max:0,steps:[]};
   openSes();BAR.hidden=true;
   B.innerHTML='<div class="chips" role="group" aria-label="'+(words?'Kies een woord':'Kies een letter')+'"></div><div class="seg" id="segForm" role="group" aria-label="Vorm"></div>'
@@ -1182,7 +1717,7 @@ function openWrite(startId,mode){
   seg.hidden=words;
   tog.onclick=()=>{guide=!guide;reset();};
   const txt=()=>words?cur:forms(BY[cur]).find(f=>f.k===form).t;
-  const WL=fa=>WBY[fa]||S.own.find(w=>w.fa===fa)||WORDS.find(w=>w.fa===fa)||{tr:'',nl:''};
+  const WL=fa=>wordInfo(fa)||{tr:'',nl:''};
   const info=()=>words?[WL(cur).tr,WL(cur).nl].filter(Boolean).join(', '):BY[cur].name+', klinkt als '+BY[cur].snd;
   const t=setTracer(B.querySelector('.trace-wrap'),txt(),guide);
   function ui(){
@@ -1232,7 +1767,7 @@ let FPOOL=null;
 function formPool(){
   if(FPOOL)return FPOOL;
   const seen=new Set();
-  FPOOL=LWORDS.concat(WORDS,FWORDS,SENTS.flatMap(s=>s.w)).filter(w=>{const cs=[...w.fa];return !seen.has(w.fa)&&seen.add(w.fa)&&cs.length>=2&&cs.length<=6&&cs.every(c=>BYCH[c]);})
+  FPOOL=LWORDS.concat(WORDS,VOCAB,FWORDS,SENTS.flatMap(s=>s.w)).filter(w=>{const cs=[...w.fa];return !seen.has(w.fa)&&seen.add(w.fa)&&cs.length>=2&&cs.length<=6&&cs.every(c=>BYCH[c]);})
     .map(w=>({fa:w.fa,tr:w.tr.replace(/-y?e$/,''),nl:w.nl.replace(/ van$/,''),cs:[...w.fa]}));
   return FPOOL;
 }
@@ -1240,6 +1775,7 @@ function formPool(){
 function formExamples(l,pos){
   const out=[];
   formPool().forEach(w=>w.cs.forEach((c,i)=>{if(c===l.ch&&posOf(w.cs,i)===pos)out.push({w,i});}));
+  if(FLEVEL){const f=out.filter(e=>FLEVEL===1?e.w.cs.length<=4:FLEVEL===3?e.w.cs.length>=5:true);if(f.length)return f;}
   return out;
 }
 function markForm(id,ok){S.fw[id]=ok?Math.max(0,(S.fw[id]||0)-1):Math.min(6,(S.fw[id]||0)+2);}
@@ -1284,7 +1820,9 @@ function makeFQ(id,type){
 }
 // A word of three to five letters that contains this letter, or any such word.
 function st_word(l){
-  const ok=formPool().filter(w=>w.cs.length>=3&&w.cs.length<=5);
+  const lo=FLEVEL===1?3:FLEVEL===3?5:3,hi=FLEVEL===1?4:FLEVEL===3?6:5;
+  let ok=formPool().filter(w=>w.cs.length>=lo&&w.cs.length<=hi);
+  if(!ok.length)ok=formPool().filter(w=>w.cs.length>=3&&w.cs.length<=5);
   const own=ok.filter(w=>w.cs.includes(l.ch));
   return pick(own.length?own:ok);
 }
@@ -1334,11 +1872,18 @@ function startFLesson(k){
   start('flesson',steps,{fl:k});
 }
 // Mixed practice over all letters; shapes you got wrong come back more often.
-function startForms(){
-  const bag=LETTERS.filter(l=>l.id!=='amad').flatMap(l=>Array(1+2*(S.fw[l.id]||0)).fill(l.id));
-  const ids=[];while(ids.length<10){const id=pick(bag);if(!ids.includes(id))ids.push(id);}
-  const steps=ids.map((id,i)=>i<4?{t:'q',q:makeFQ(id,'inword')}:i<7?{t:'q',q:makeFQ(id,'pickform')}:i<9?{t:'split',w:st_word(BY[id])}:{t:'q',q:makeFQ(id,'join')});
-  start('vorm',shuffle(steps).concat([{t:'done'}]));
+function startForms(lv){
+  lv=lv||LV('vorm');FLEVEL=lv;
+  try{
+    const n=[8,10,14][lv-1];
+    const bag=LETTERS.filter(l=>l.id!=='amad').flatMap(l=>Array(1+2*(S.fw[l.id]||0)).fill(l.id));
+    const ids=[];while(ids.length<n){const id=pick(bag);if(!ids.includes(id))ids.push(id);}
+    const seq=lv===1?['inword','inword','inword','inword','pickform','pickform','pickform','pickform']
+      :lv===2?['inword','inword','inword','inword','pickform','pickform','pickform','split','split','join']
+      :['inword','inword','pickform','pickform','split','split','split','join','join','join','pickform','inword','split','join'];
+    const steps=ids.map((id,i)=>{const ty=seq[i%seq.length];return ty==='split'?{t:'split',w:st_word(BY[id])}:{t:'q',q:makeFQ(id,ty)};});
+    start('vorm',shuffle(steps).concat([{t:'done'}]),{key:'vorm-'+lv,lv});
+  }finally{FLEVEL=0;}
 }
 
 /* ---------- sentences ---------- */
@@ -1350,7 +1895,7 @@ function stepSIntro(st){
 }
 function stepBuild(st){
   const s=st.s,need=s.w.map(w=>w.fa);
-  const extra=shuffle([...new Set(SENTS.flatMap(x=>x.w.map(w=>w.fa)))].filter(f=>!need.includes(f))).slice(0,2);
+  const extra=shuffle([...new Set(SENTS.flatMap(x=>x.w.map(w=>w.fa)))].filter(f=>!need.includes(f))).slice(0,st.extra===undefined?2:st.extra);
   const pool=shuffle(need.concat(extra)).map((fa,i)=>({fa,i}));
   let ans=[],done=false;
   B.innerHTML='<p class="ask">Bouw de zin: '+(st.cue==='tr'?'<b>'+s.tr+'</b>':'‘'+s.nl+'’')+'</p><p class="muted" style="margin:-10px 0 14px">Tik de woorden aan in de goede volgorde. De zin begint rechts.</p>'
@@ -1402,16 +1947,22 @@ function startSLesson(k){
   steps.push(...shuffle(qs),{t:'done'});
   start('slesson',steps,{sl:k});
 }
-function startSGame(){
-  const ss=shuffle(SENTS).slice(0,8);
-  const steps=ss.map((s,i)=>i<4?{t:'build',s,cue:i%2?'tr':'nl'}:{t:'q',q:makeSQ(s,['sread','sread','spick','sgap'][i-4])});
-  start('zin',shuffle(steps).concat([{t:'done'}]));
+function startSGame(lv){
+  lv=lv||LV('zin');
+  let base=SENTS.filter(x=>lv===1?x.w.length<=4:lv===2?(x.w.length>=3&&x.w.length<=5):x.w.length>=4);
+  if(base.length<8)base=SENTS;
+  const n=[8,10,12][lv-1],ss=shuffle(base).slice(0,n);
+  const nb=lv===1?5:lv===2?5:6;
+  const steps=ss.map((s,i)=>i<nb
+    ?{t:'build',s,cue:lv===3?(i%3?'tr':'nl'):(i%2?'tr':'nl'),extra:lv===1?1:lv===2?2:4}
+    :{t:'q',q:makeSQ(s,lv===1?['sread','sread','spick'][i%3]:lv===2?['sread','spick','sgap'][i%3]:['spick','sgap','sgap'][i%3])});
+  start('zin',shuffle(steps).concat([{t:'done'}]),{key:'zin-'+lv,lv});
 }
 
 /* ---------- reading with nothing but the Farsi ---------- */
 function readPool(){
   const seen=new Set();
-  return S.own.concat(LWORDS,WORDS).filter(w=>!seen.has(w.fa)&&seen.add(w.fa));
+  return S.own.concat(LWORDS,WORDS,VOCAB).filter(w=>!seen.has(w.fa)&&seen.add(w.fa));
 }
 function stepFlash(st){
   const w=st.w;
@@ -1422,10 +1973,18 @@ function stepFlash(st){
     foot([{label:'Nog niet',fn:()=>go(false)},{label:'Wist ik',cls:'primary',fn:()=>go(true)}]);
   }}]);
 }
-function startRead(){
-  const ws=shuffle(readPool()).slice(0,10);
-  const steps=ws.map((w,i)=>(i<6&&w.nl&&w.nl!=='naam')?{t:'q',q:makeWQ(w,'wonly')}:{t:'flash',w});
-  start('lees',shuffle(steps).concat([{t:'done'}]));
+function startRead(lv){
+  lv=lv||LV('lees');
+  const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
+  let base=pool.filter(w=>inLv(w,lv));if(base.length<14)base=pool;
+  const ws=shuffle(base).slice(0,[10,12,14][lv-1]);
+  const steps=ws.map((w,i)=>{
+    if(lv===1)return i<7?{t:'q',q:makeLQ(w,'read',1,pool)}:{t:'flash',w};
+    if(lv===2)return i<7?{t:'q',q:makeLQ(w,pick(['read','read','tr']),2,pool)}:{t:'flash',w};
+    return i<10?{t:'q',q:makeLQ(w,pick(['read','tr','write']),3,pool)}:{t:'flash',w};
+  });
+  if(lv===3)shuffle(SENTS.filter(x=>x.w.length>=4)).slice(0,2).forEach(x=>steps.push({t:'q',q:makeSQ(x,'sread')}));
+  start('lees',shuffle(steps).concat([{t:'done'}]),{key:'lees-'+lv,lv});
 }
 
 /* ---------- your own word ---------- */
@@ -1526,7 +2085,7 @@ function recogCands(){
   S.own.forEach(w=>add(w.fa,w.tr,w.nl,true));
   LETTERS.forEach(l=>add(l.ch,'de letter '+l.name,'klinkt als '+l.snd));
   DIGITS.forEach(d=>add(d.ch,'het cijfer '+d.n,d.name));
-  LWORDS.concat(WORDS).forEach(w=>add(w.fa,w.tr,w.nl,true));
+  LWORDS.concat(WORDS,VOCAB.filter(w=>flen(w)<=5)).forEach(w=>add(w.fa,w.tr,w.nl,true));
   return out;
 }
 function recognise(strokes){
@@ -1572,16 +2131,136 @@ function openDetail(id){
   foot([{label:'Sluiten',cls:'slim',fn:closeSes},{label:'Schrijven oefenen',cls:'primary',fn:()=>openWrite(id)}]);
 }
 
+/* ---------- dictionary ---------- */
+let DIX=null;
+const faNorm=t=>t.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌ـً-ٟ\s]/g,'');
+const laNorm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'');
+// e/i and o/u are easy to mix up when typing by sound (ketab, kitab)
+const loose=t=>t.replace(/e/g,'i').replace(/o/g,'u');
+function dictEntry(e,th,alt){
+  const t=norm(e.tr||'');
+  return {fa:e.fa,tr:e.tr||'',nl:e.nl||'',th:e.th||th,f:faNorm(e.fa),t,l:loose(t),a:(alt||e.alt||[]).map(norm),n:laNorm(e.nl||'')};
+}
+function dictIndex(){
+  if(DIX)return DIX;
+  const seen=new Set(),out=[];
+  const add=(e,th,alt)=>{const k=e.fa+'|'+(e.tr||'');if(seen.has(k))return;seen.add(k);out.push(dictEntry(e,th,alt));};
+  VOCAB.forEach(e=>add(e,'Overig'));
+  LWORDS.concat(WORDS,FWORDS,EXTRA).forEach(e=>add(e,'Basiswoorden'));
+  NAMES.forEach(e=>add({fa:e.fa,tr:e.tr,nl:'naam',alt:e.alt},'Namen'));
+  SENTS.forEach(e=>add({fa:e.fa,tr:e.tr,nl:e.nl},'Zinnen'));
+  SENTS.flatMap(x=>x.w).forEach(e=>add({fa:e.fa,tr:e.tr.replace(/-y?e$/,''),nl:e.nl},'Basiswoorden'));
+  LETTERS.forEach(l=>add({fa:l.ch,tr:l.name,nl:'letter, klinkt als '+l.snd},'Letters'));
+  DIX=out;return DIX;
+}
+const DS={q:'',th:'Alles'};
+function dictThemes(){
+  const c={};dictIndex().forEach(e=>{c[e.th]=(c[e.th]||0)+1;});
+  const first=['Eten en drinken','Dieren','Lichaam','Kleuren','Tijd','Natuur en weer','Huis','Kleding','Mensen en werk','Plaatsen en reizen','Werkwoorden','Eigenschappen','Kleine woorden','Getallen','Gevoel en taal'];
+  const names=first.filter(x=>c[x]).concat(['Basiswoorden','Namen','Zinnen','Letters'].filter(x=>c[x]));
+  return {names,c};
+}
+function dictSearch(q,theme){
+  const own=S.own.map(w=>dictEntry({fa:w.fa,tr:w.tr,nl:w.nl},'Mijn woorden'));
+  const items=dictIndex().concat(own);
+  q=q.trim();
+  if(!q){
+    if(theme==='Mijn woorden')return own;
+    return theme&&theme!=='Alles'?items.filter(e=>e.th===theme):[];
+  }
+  const res=[];
+  if(/[؀-ۿ]/.test(q)){
+    const f=faNorm(q);
+    items.forEach(e=>{const i=e.f.indexOf(f);if(i<0)return;res.push({e,s:(e.f===f?0:i===0?1:2)+e.f.length/100});});
+  }else{
+    const nq=norm(q),lq=laNorm(q).trim();
+    items.forEach(e=>{
+      let s=9;
+      if(nq){
+        if(e.t===nq||e.a.includes(nq))s=0;
+        else if(e.t.startsWith(nq)||e.a.some(x=>x.startsWith(nq)))s=1;
+        else if(nq.length>=3&&(e.t.includes(nq)||e.a.some(x=>x.includes(nq))))s=2;
+        if(s>0.6&&loose(nq)===e.l)s=0.6;
+        else if(s>1.6&&nq.length>=3&&e.l.startsWith(loose(nq)))s=1.6;
+      }
+      if(lq){
+        const ws=e.n.split(/ +/);
+        if(e.n===lq)s=Math.min(s,0.2);
+        else if(ws.includes(lq))s=Math.min(s,0.4);
+        else if(ws.some(w=>w.startsWith(lq)))s=Math.min(s,2);
+        else if(lq.length>=3&&e.n.includes(lq))s=Math.min(s,3);
+      }
+      if(s<9)res.push({e,s:s+e.t.length/100});
+    });
+  }
+  res.sort((a,b)=>a.s-b.s);
+  return res.slice(0,60).map(r=>r.e);
+}
+function dictDots(e){
+  if(e.th==='Zinnen'||e.th==='Letters')return '';
+  const lv=flen(e)<=3?1:flen(e)<=5?2:3;
+  return '●'.repeat(lv)+'○'.repeat(3-lv);
+}
+function dictPopup(e){
+  return (card,close)=>{
+    const isSent=e.th==='Zinnen',isLetter=e.th==='Letters';
+    const mine=()=>S.own.some(w=>w.fa===e.fa);
+    function draw(){
+      const spell=!isSent&&[...e.fa].some(c=>BYCH[c])?spellHTML(e):'';
+      card.innerHTML='<div class="card-letter">'+(isSent?'<div class="fa sent">'+e.fa+'</div>':'<div class="word wbig">'+wordHTML(e.fa,null)+'</div>')
+        +'<h2>'+esc(e.tr)+'</h2><p class="snd">'+esc(e.nl)+'</p></div>'+(isLetter?'':spell)
+        +'<p class="dmeta">'+esc(e.th)+(dictDots(e)?' · niveau '+LVN[flen(e)<=3?1:flen(e)<=5?2:3].toLowerCase():'')+(S.ws[e.fa]>=70?' · geschreven met '+S.ws[e.fa]:'')+'</p>'
+        +'<div class="pop-btns" style="flex-wrap:wrap">'+(isSent||isLetter?'':'<button class="btn" id="dWrite">Schrijven oefenen</button>')
+        +(isSent||isLetter||e.th==='Namen'?'':'<button class="btn" id="dKeep"'+(mine()?' disabled':'')+'>'+(mine()?'In mijn woorden':'Bewaar')+'</button>')
+        +'<button class="btn slim" id="dClose">Sluiten</button></div>';
+      const w=card.querySelector('#dWrite');if(w)w.onclick=()=>{close();openWrite(e.fa,'word');};
+      const k=card.querySelector('#dKeep');if(k)k.onclick=()=>{if(!mine()){S.own.unshift({fa:e.fa,tr:e.tr,nl:e.nl});if(S.own.length>40)S.own.length=40;save();}draw();};
+      card.querySelector('#dClose').onclick=close;
+    }
+    draw();
+  };
+}
+function viewDict(){
+  const T=dictThemes(),total=dictIndex().filter(e=>e.th!=='Letters'&&e.th!=='Zinnen').length;
+  const chips=['Alles'].concat(S.own.length?['Mijn woorden']:[],T.names);
+  V.innerHTML='<h1 class="lead">Woordenboek</h1><p class="sub">Zoek op Farsi, op de klank (zoals khoshgel) of op het Nederlandse woord. '+total+' woorden en namen.</p>'
+    +'<input class="inp dsearch" id="dq" type="search" dir="auto" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Zoek een woord" placeholder="Zoek: خانه, khâne of huis">'
+    +'<div class="dth" id="dth" role="group" aria-label="Thema"></div><div id="dout"></div>';
+  const inp=$('#dq'),out=$('#dout'),th=$('#dth');
+  inp.value=DS.q;
+  let list=[];
+  function drawChips(){
+    th.innerHTML=chips.map(c=>'<button data-t="'+esc(c)+'" aria-pressed="'+(c===DS.th)+'">'+esc(c)+'</button>').join('');
+    th.querySelectorAll('button').forEach(b=>b.onclick=()=>{DS.th=b.dataset.t;drawChips();drawList();});
+  }
+  function drawList(){
+    list=dictSearch(DS.q,DS.th);
+    const q=DS.q.trim();
+    if(!q&&DS.th==='Alles'){out.innerHTML='<p class="dnone">Typ hierboven om te zoeken, of kies een thema. Je vindt ook zinnen, namen en letters.</p>';return;}
+    if(!list.length){
+      out.innerHTML='<p class="dnone">Niets gevonden'+(q?' voor ‘'+esc(q)+'’':'')+'.</p>'+(q&&!/[؀-ۿ]/.test(q)?'<button class="btn primary" id="dOwn" style="margin-top:8px">Laat zien hoe ik ‘'+esc(q)+'’ schrijf</button>':'');
+      const o=$('#dOwn');if(o)o.onclick=()=>openOwn(q);
+      return;
+    }
+    out.innerHTML='<p class="dcount">'+list.length+(list.length===60&&q?' of meer':'')+' resultaten</p>'
+      +list.map((e,i)=>'<button class="row drow'+(e.th==='Zinnen'?' sent':'')+'" data-i="'+i+'"><span class="fa">'+e.fa+'</span><span><b>'+esc(e.tr)+'</b><small>'+esc(e.nl)+'</small></span><span class="dlv">'+(S.ws[e.fa]>=70?'<i>✓</i>':'')+dictDots(e)+'</span></button>').join('');
+    out.querySelectorAll('.drow').forEach(b=>b.onclick=()=>popup(dictPopup(list[+b.dataset.i])));
+  }
+  inp.oninput=()=>{DS.q=inp.value;drawList();};
+  inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};
+  drawChips();drawList();
+}
+
 /* ---------- tabs ---------- */
 const V=$('#view');
-function tabName(){const h=location.hash.replace('#','');return ['vandaag','oefenen','letters','instellingen'].includes(h)?h:'vandaag';}
+function tabName(){const h=location.hash.replace('#','');return ['vandaag','oefenen','letters','woordenboek','instellingen'].includes(h)?h:'vandaag';}
 function render(){
   const known=learnedIds();
   $('#stStreak').textContent=streakNow();$('#stDays').textContent=streakNow()===1?'dag':'dagen';
   $('#stLetters').textContent=known.length;
   const tab=tabName();
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  ({vandaag:viewToday,oefenen:viewGames,letters:viewLetters,instellingen:viewSettings})[tab](known);
+  ({vandaag:viewToday,oefenen:viewGames,letters:viewLetters,woordenboek:viewDict,instellingen:viewSettings})[tab](known);
 }
 function viewToday(known){
   const k=S.done,all=k>=LESSONS.length,doneToday=S.last===dayStr();
@@ -1618,7 +2297,7 @@ function viewToday(known){
   }
   if(known.length){
     const b=bestOf('review');
-    h+='<button class="row" id="goReview"><span class="fa">مرور</span><span><b>Start herhaling</b><small>Kies zelf hoe lang en wat: letters, vormen in een woord, woorden, zinnen en schrijven door elkaar. Nu: '+S.rv.n+' opdrachten, '+S.rv.m+'.</small></span></button>';
+    h+='<button class="row" id="goReview"><span class="fa">مرور</span><span><b>Start herhaling</b><small>Kies zelf hoe lang en wat: letters, vormen in een woord, woorden, zinnen en schrijven door elkaar. Nu: '+S.rv.n+' opdrachten, '+S.rv.m+', niveau '+LVN[S.rv.l||2].toLowerCase()+'.</small></span></button>';
   }
   h+='<h3 class="sec">Letters</h3><div class="frieze">'+LESSONS.map((l,i)=>
     '<button data-les="'+i+'" '+(i>k?'disabled':'')+' aria-label="Les '+(i+1)+(i<k?', afgerond':i===k?', volgende':', nog dicht')+'"><div class="tile '+(i<k?'done':i===k?'next':'')+'"><span class="fa">'+l.ids.map(id=>BY[id].ch).join(' ')+'</span></div><small>Les '+(i+1)+'</small>'+pts('L'+i)+'</button>').join('')+'</div>';
@@ -1644,23 +2323,23 @@ function viewToday(known){
 function viewGames(known){
   const has=known.length>0,dis=has?'':' disabled',need=has?'':' Doe eerst les 1.';
   const fb=bestOf('find');
-  const nw=LWORDS.filter(w=>S.ws[w.fa]>=70).length,nl=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=70).length;
-  const lb=bestOf('lees'),zb=bestOf('zin');
+  const nw=Object.keys(S.ws).filter(k=>S.ws[k]>=70).length,nl=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=70).length;
+  const lb=bestOf('lees-'+LV('lees')),zb=bestOf('zin-'+LV('zin'));
   const row=(id,fa,t,d,off)=>'<button class="row" id="'+id+'"'+(off?dis:'')+'><span class="fa">'+fa+'</span><span><b>'+t+'</b><small>'+d+(off?need:'')+'</small></span></button>';
   V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
     +'<h3 class="sec">Lezen</h3>'
-    +row('gForms','شکل','Start vormen oefenen','Herken letters aan het begin, in het midden en aan het eind van een woord. Wat je fout had, komt vaker terug.'+(bestOf('vorm')===null?'':' Beste score: '+bestOf('vorm')+'.'))
-    +row('gRead','بخوان','Start lezen zonder hulp','Alleen het woord in het Farsi: geen vertaling en geen klanken erbij.'+(lb===null?'':' Beste score: '+lb+'.'))
-    +row('gSent','جمله','Start zinnen bouwen','Zet de woorden in de goede volgorde en lees hele zinnen.'+(zb===null?'':' Beste score: '+zb+'.'))
+    +row('gForms','شکل','Start vormen oefenen','Herken letters aan het begin, in het midden en aan het eind van een woord. Wat je fout had, komt vaker terug. Niveau: '+LVN[LV('vorm')].toLowerCase()+'.'+(bestOf('vorm-'+LV('vorm'))===null?'':' Beste score: '+bestOf('vorm-'+LV('vorm'))+'.'))
+    +row('gRead','بخوان','Start lezen zonder hulp','Alleen het woord in het Farsi: geen vertaling en geen klanken erbij. Niveau: '+LVN[LV('lees')].toLowerCase()+'.'+(lb===null?'':' Beste score: '+lb+'.'))
+    +row('gSent','جمله','Start zinnen bouwen','Zet de woorden in de goede volgorde en lees hele zinnen. Niveau: '+LVN[LV('zin')].toLowerCase()+'.'+(zb===null?'':' Beste score: '+zb+'.'))
     +row('gBlitz','تند','Start bliksemronde','45 seconden, zo veel mogelijk goed. Record: '+S.best+'.',true)
     +row('gFind','کو؟','Start letterjacht','Vind de letter in woorden die je al kent van horen.'+(fb===null?'':' Beste score: '+fb+'.'),true)
     +'<h3 class="sec">Schrijven</h3>'
     +row('gOwn','اسم','Schrijf je eigen woord','Typ je naam of een woord zoals je het zegt. Je ziet het in het Farsi, met uitleg waarom het zo geschreven wordt.'+(S.own.length?' Bewaard: '+S.own.length+'.':''))
     +row('gGuess','چی؟','Start vrij schrijven','Schrijf wat je wilt. De app zegt welk woord of welke letter hij erin herkent.')
     +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met een score van 70 of hoger.')
-    +row('gWords','کلمه','Start woorden schrijven','Dertig hele woorden en je eigen woorden, met of zonder voorbeeld. '+nw+' van de 30 met een score van 70 of hoger.');
-  $('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>openWrite(null,'word');
-  $('#gForms').onclick=startForms;$('#gRead').onclick=startRead;$('#gSent').onclick=startSGame;$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
+    +row('gWords','کلمه','Start woorden schrijven','Hele woorden en je eigen woorden, met of zonder voorbeeld. Niveau: '+LVN[LV('woord')].toLowerCase()+'. Je hebt '+nw+' woorden met een score van 70 of hoger.');
+  $('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>popup(levelPopup('woord','Woorden schrijven',lv=>openWrite(null,'word',lv),false));
+  $('#gForms').onclick=()=>popup(levelPopup('vorm','Vormen oefenen',startForms,true));$('#gRead').onclick=()=>popup(levelPopup('lees','Lezen zonder hulp',startRead,true));$('#gSent').onclick=()=>popup(levelPopup('zin','Zinnen bouwen',startSGame,true));$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
 }
 function viewLetters(known){
   const set=new Set(known);
