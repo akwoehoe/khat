@@ -321,9 +321,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='2.1';
+const VERSION='2.2';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: een woordenboek waarin je zoekt op Farsi, op klank of op Nederlands, meer dan 450 nieuwe woorden, twee nieuwe zinnenlessen en drie niveaus (makkelijk, gemiddeld, moeilijk) bij lezen, zinnen, vormen, woorden schrijven en de herhaling.';
+const WHATSNEW='Nieuw: de terugknop van je telefoon sluit nu eerst het woord, de melding of de oefening die open staat, in plaats van een hele pagina terug te gaan. Daarvoor kwam er al een woordenboek, meer dan 400 nieuwe woorden en drie niveaus.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -1373,8 +1373,9 @@ function foot(btns){
   F.innerHTML='';
   btns.forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.cls||'');e.textContent=b.label;if(b.aria)e.setAttribute('aria-label',b.aria);e.onclick=b.fn;F.appendChild(e);});
 }
-function openSes(){SES.hidden=false;document.documentElement.classList.add('lock');BAR.className='bar';BAR.hidden=false;SCORE.hidden=true;BAR.firstElementChild.style.width='0%';B.scrollTop=0;}
+function openSes(){layerPush(closeSes);SES.hidden=false;document.documentElement.classList.add('lock');BAR.className='bar';BAR.hidden=false;SCORE.hidden=true;BAR.firstElementChild.style.width='0%';B.scrollTop=0;}
 function closeSes(){
+  layerPop(closeSes);
   if(timer){clearInterval(timer);timer=null;}
   if(tracer){tracer.destroy();tracer=null;}
   ses=null;SES.hidden=true;document.documentElement.classList.remove('lock');B.innerHTML='';F.innerHTML='';render();
@@ -2385,6 +2386,30 @@ function viewSettings(){
     const keep={name:S.name,asked:S.asked,love:S.love,notes:S.notes,theme:S.theme,strict:S.strict,own:S.own};S=Object.assign(blank(),keep);save();render();
   };
 }
+/* ---------- back button closes the top window ---------- */
+// Every open popup or practice session is a layer. One extra history entry makes the phone's back button close the top layer instead of leaving the page.
+const LAY=[];let sentinel=false,sentHash='',skipPop=0;
+function layerPush(fn){
+  if(LAY.includes(fn))return;
+  LAY.push(fn);
+  if(!sentinel){history.pushState({khat:1},'');sentinel=true;sentHash=location.hash;}
+}
+function layerPop(fn){
+  const i=LAY.lastIndexOf(fn);if(i<0)return;
+  LAY.splice(i,1);
+  setTimeout(()=>{
+    if(LAY.length||!sentinel)return;
+    sentinel=false;
+    if(location.hash===sentHash&&history.state&&history.state.khat){skipPop++;history.back();}
+  },0);
+}
+window.addEventListener('popstate',()=>{
+  if(skipPop>0){skipPop--;return;}
+  if(!LAY.length){sentinel=false;return;}
+  sentinel=false;
+  const fn=LAY.pop();fn();
+  if(LAY.length){history.pushState({khat:1},'');sentinel=true;sentHash=location.hash;}
+});
 window.addEventListener('hashchange',()=>{if(!ses)render();window.scrollTo(0,0);});
 if(window.matchMedia){const mq=window.matchMedia('(prefers-color-scheme: dark)');const rd=()=>{if(tracer)tracer.redraw();};if(mq.addEventListener)mq.addEventListener('change',rd);}
 new MutationObserver(()=>{if(tracer)tracer.redraw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -2397,9 +2422,9 @@ function pump(){
     const build=popQ.shift();
     const ov=document.createElement('div');ov.className='pop';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
     const card=document.createElement('div');card.className='pop-card';ov.appendChild(card);
-    const close=()=>{ov.remove();popOpen=false;pump();};
+    const close=()=>{ov.remove();popOpen=false;layerPop(close);pump();};
     if(build(card,close)===false)continue;
-    popOpen=true;document.body.appendChild(ov);
+    popOpen=true;document.body.appendChild(ov);layerPush(close);
     const f=card.querySelector('input,textarea')||card.querySelector('.btn.primary');if(f)f.focus();
   }
 }
