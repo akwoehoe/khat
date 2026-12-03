@@ -158,8 +158,11 @@ h3.sec{font-size:1rem;font-weight:650;margin:30px 0 12px}
 .trace-wrap{width:min(100%,340px);margin:0 auto}
 canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;background:var(--tile);border:1.5px solid var(--line);border-radius:7px;box-shadow:inset 0 0 0 5px var(--tile),inset 0 0 0 6px var(--line)}
 .result{min-height:3.2em;text-align:center;margin-top:12px}
-.stars{font-size:1.5rem;letter-spacing:.12em;color:var(--saffron)}
-.stars i{font-style:normal;color:var(--line)}
+.acc{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.acc b{font-size:2.2rem;font-weight:650;line-height:1.1;color:var(--glaze)}
+.acc.low b{color:var(--anar)}
+.acc small{color:var(--muted);font-size:.9rem}
+#sesFoot .btn.icon{padding-inline:18px;font-size:1.4rem;line-height:1}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;direction:rtl;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;min-width:48px;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-family:var(--fa);font-size:1.5rem;line-height:1}
@@ -257,6 +260,7 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .pop-card p{margin-top:8px}
 .pop-card input{display:block;width:100%;margin-top:16px;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font:inherit;font-size:1.1rem;padding:10px 16px;text-align:center}
 .pop-card textarea{display:block;width:100%;margin-top:16px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font:inherit;font-size:1.05rem;padding:12px 14px;resize:vertical;min-height:120px}
+.pop-card .seg{margin:8px 0 0}
 .pop-card .fb-msg{min-height:1.5em;font-size:.95rem}
 .pop-btns{display:flex;gap:10px;margin-top:20px}
 .pop-btns .btn{flex:1}
@@ -303,9 +307,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='1.9';
+const VERSION='2.0';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: Vormen in een woord. Zeven lessen en een oefenspel over hoe letters eruitzien aan het begin, in het midden en aan het eind van een woord.';
+const WHATSNEW='Nieuw: een grote herhaling waarvan je zelf de lengte en de inhoud kiest, een dunnere pen met drie diktes, een schrijfscore van 0 tot 100 en een knop om je laatste lijn terug te nemen.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -617,10 +621,14 @@ function wordHTML(word,hi,hiIdx){
 
 /* ---------- state ---------- */
 const KEY='khat-v1';
-function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{},zdone:{},own:[],fdone:{},fw:{}};}
+function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{},zdone:{},own:[],fdone:{},fw:{},pen:'normaal',rv:{n:20,m:'alles'},v2:true};}
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw));}catch(e){}
-if(!Array.isArray(S.own))S.own=[];if(!S.zdone)S.zdone={};if(!S.fdone)S.fdone={};if(!S.fw)S.fw={};
+if(!Array.isArray(S.own))S.own=[];if(!S.zdone)S.zdone={};if(!S.fdone)S.fdone={};if(!S.fw)S.fw={};if(!S.rv)S.rv={n:20,m:'alles'};if(!S.pen)S.pen='normaal';
+// Writing scores used to be 0 to 3 stars. They are now 0 to 100.
+let rawS={};try{rawS=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+if(!('v2' in rawS)){const up=x=>({0:0,1:50,2:70,3:90}[x]??x);Object.keys(S.ws).forEach(k=>S.ws[k]=up(S.ws[k]));Object.values(S.let).forEach(o=>{if(o.s!==undefined)o.s=up(o.s);});S.v2=true;}
+const penW=()=>({dun:0.026,normaal:0.04,dik:0.06}[S.pen]||0.04);
 function applyTheme(){const r=document.documentElement;if(S.theme==='light'||S.theme==='dark')r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme');}
 applyTheme();
 function save(){
@@ -632,7 +640,7 @@ const stat=id=>S.let[id]||(S.let[id]={b:0,r:0,w:0,s:0});
 // soft: a failed writing check does not put the letter on the list, because that check is only approximate.
 function mark(id,ok,soft){if(!id)return;const s=stat(id);if(ok){s.r++;s.b=Math.min(5,s.b+1);if(s.m>0)s.m--;}else{s.b=Math.max(0,s.b-2);if(!soft){s.w++;s.m=3;}}}
 const weakIds=()=>LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].m>0).sort((a,b)=>S.let[b.id].w-S.let[a.id].w).map(l=>l.id);
-// Scores: every question is one point, every written letter or word up to one point (stars / 3).
+// Scores: every question is one point, every written letter or word up to one point (accuracy / 100).
 function addPts(p){if(ses){ses.pts+=p;ses.max+=1;}}
 function recordScore(key,pct){const o=S.sc[key]||(S.sc[key]={b:0,l:0,n:0});const first=o.n===0,rec=!first&&pct>o.b;o.l=pct;o.n++;if(pct>o.b)o.b=pct;return {first,rec,best:o.b};}
 const bestOf=key=>S.sc[key]?S.sc[key].b:null;
@@ -773,7 +781,7 @@ function Tracer(host,text,guide){
     ctx.strokeStyle=css('--line');ctx.lineWidth=1.5;ctx.setLineDash([5,6]);
     ctx.beginPath();ctx.moveTo(W*0.08,geo.y);ctx.lineTo(W*0.92,geo.y);ctx.stroke();ctx.setLineDash([]);
     if(guide){ctx.font=faFont(geo.px);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=css('--guide');ctx.fillText(text,geo.x,geo.y);}
-    ctx.strokeStyle=css('--stroke');ctx.lineWidth=W*0.06;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle=css('--stroke');ctx.lineWidth=W*penW();ctx.lineCap='round';ctx.lineJoin='round';
     strokes.forEach(s=>path(ctx,s,1,0,0,1,0,0));
   }
   const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
@@ -804,7 +812,7 @@ function Tracer(host,text,guide){
       cx=(x0+x1)/2;cy=(y0+y1)/2;ox=geo.x-geo.b.l+gw/2;oy=geo.y-geo.b.a+gh/2;
     }
     const ink=lw=>mk(x=>{x.strokeStyle='#000';x.lineWidth=N*lw;strokes.forEach(s=>path(x,s,k,ox,oy,sc,cx,cy));});
-    const U=ink(0.06),U2=ink(fromMemory?0.11:0.10);
+    const U=ink(penW()),U2=ink(fromMemory?0.11:0.10); // U2 has a fixed width, so the score does not depend on the pen
     let g=0,gc=0,u=0,out=0;
     for(let i=0;i<N*N;i++){if(G[i]){g++;if(U2[i])gc++;}if(U[i]){u++;if(!D[i])out++;}}
     // Each separate part (body, dots, extra stroke) has to be touched.
@@ -821,18 +829,33 @@ function Tracer(host,text,guide){
     }
     const missedSmall=parts.some(p=>p.n<biggest*0.3&&p.c/p.n<0.3);
     const cov=g?gc/g:0,spill=u?out/u:1;
-    const adj={soepel:[-0.1,0.12],streng:[0.08,-0.1]}[S.strict]||[0,0];
-    const needCov=(fromMemory?0.5:0.62)+adj[0],maxSpill=(fromMemory?0.6:0.5)+adj[1];
-    const pass=cov>=needCov&&spill<=maxSpill&&!missedSmall;
-    let stars=0,msg='';
-    if(pass){stars=(cov>=0.85&&spill<=0.25)?3:(cov>=0.74&&spill<=0.38)?2:1;msg=stars===3?'Mooi geschreven.':stars===2?'Goed. Nog iets strakker en het is perfect.':'Herkenbaar. Probeer het nog een keer rustiger.';}
-    else if(missedSmall&&cov>=needCov*0.75)msg='Er mist nog een stukje: kijk naar de puntjes of het losse streepje.';
-    else if(cov<needCov||missedSmall)msg=fromMemory?'De vorm klopt nog niet helemaal. Vergelijk met het voorbeeld.':'Je hebt de vorm nog niet helemaal gevolgd.';
+    // Accuracy: how much of the shape is covered (60%) and how little ink falls outside it (40%).
+    const need={soepel:35,streng:65}[S.strict]||50;
+    // How far, on average, your line is from the shape and the shape from your line, as a share of the width.
+    const dist=m=>{const d=new Float32Array(N*N);for(let i=0;i<N*N;i++)d[i]=m[i]?0:1e4;
+      const at=(x,y)=>x<0||y<0||x>=N||y>=N?1e4:d[y*N+x];
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;d[i]=Math.min(d[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.4,at(x+1,y-1)+1.4);}
+      for(let y=N-1;y>=0;y--)for(let x=N-1;x>=0;x--){const i=y*N+x;d[i]=Math.min(d[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.4,at(x-1,y+1)+1.4);}
+      return d;};
+    // Measured against a hairline version of the shape, so that being a little off already shows.
+    const GT=mk(x=>{x.font='200 '+geo.px*k+'px '+FA;x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#000';x.fillText(text,geo.x*k,geo.y*k);});
+    const UF=ink(0.02),dG=dist(GT),dU=dist(UF);let a=0,an=0,b=0,bn=0;
+    for(let i=0;i<N*N;i++){if(UF[i]){a+=dG[i];an++;}if(GT[i]){b+=dU[i];bn++;}}
+    const err=((an?a/an:N)+(bn?b/bn:N))/2/N;
+    // Close to the shape scores high and drops off smoothly; parts you left out pull the score down.
+    let pct=Math.round(100*Math.exp(-Math.max(0,err-0.003)/0.04)*Math.min(1,cov/0.8));
+    if(missedSmall)pct=Math.min(pct,need-5);
+    const pass=pct>=need&&!missedSmall;
+    let msg='';
+    if(pass)msg=pct>=85?'Mooi geschreven.':pct>=68?'Goed. Nog iets strakker en het is perfect.':'Herkenbaar. Probeer het nog een keer rustiger.';
+    else if(missedSmall)msg='Er mist nog een stukje: kijk naar de puntjes of het losse streepje.';
+    else if(cov<0.6)msg=fromMemory?'De vorm klopt nog niet helemaal. Vergelijk met het voorbeeld.':'Je hebt de vorm nog niet helemaal gevolgd.';
     else msg='Blijf dichter bij de vorm.';
-    return {pass,stars,cov,spill,msg};
+    return {pass,pct,cov,spill,err,msg};
   }
   return {
     clear(){strokes=[];frozen=false;draw();},
+    undo(){if(frozen||!strokes.length)return;strokes.pop();cur=null;draw();},
     setGuide(v){guide=v;draw();},
     setText(t){text=t;strokes=[];frozen=false;if(W)geo=layoutGlyph(text,W);draw();},
     freeze(){frozen=true;},
@@ -840,14 +863,16 @@ function Tracer(host,text,guide){
     _geo:()=>geo,_w:()=>W
   };
 }
-function starsHTML(n){return '<div class="stars" aria-label="'+n+' van 3 sterren">'+'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i></div>';}
+function scoreHTML(r){return '<div class="acc'+(r.pass?'':' low')+'" aria-label="'+r.pct+' van de 100"><b>'+r.pct+'</b><small>van de 100</small></div>';}
+// The three buttons under every writing area.
+const UNDO={label:'↶',cls:'slim icon',aria:'Laatste lijn terugnemen'};
 
 /* ---------- session engine ---------- */
 const SES=$('#ses'),B=$('#sesBody'),F=$('#sesFoot'),BAR=$('#sesBar'),SCORE=$('#sesScore');
 let ses=null,tracer=null,timer=null;
 function foot(btns){
   F.innerHTML='';
-  btns.forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.cls||'');e.textContent=b.label;e.onclick=b.fn;F.appendChild(e);});
+  btns.forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.cls||'');e.textContent=b.label;if(b.aria)e.setAttribute('aria-label',b.aria);e.onclick=b.fn;F.appendChild(e);});
 }
 function openSes(){SES.hidden=false;document.documentElement.classList.add('lock');BAR.className='bar';BAR.hidden=false;SCORE.hidden=true;BAR.firstElementChild.style.width='0%';B.scrollTop=0;}
 function closeSes(){
@@ -909,17 +934,18 @@ function stepTrace(st){
     +'<div class="trace-wrap"></div><div class="result muted">'+(mem?'Grootte en plek maken niet uit.':st.hint||'Van rechts naar links. Eerst de vorm, dan de puntjes.')+'</div>';
   const t=setTracer(B.querySelector('.trace-wrap'),text,!mem);
   const res=B.querySelector('.result');
-  const go=()=>{addPts((st.best||0)/3);if(mem){ses.asked++;if(st.pass)ses.right++;}next();};
-  const ask=()=>foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},{label:'Controleer',cls:'primary',fn:()=>{
+  const go=()=>{addPts((st.best||0)/100);if(mem){ses.asked++;if(st.pass)ses.right++;}next();};
+  const ask=()=>foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},Object.assign({fn:()=>t.undo()},UNDO),{label:'Controleer',cls:'primary',fn:()=>{
     const r=t.check(mem);
     if(r.empty){res.textContent=r.msg;return;}
     if(mem)t.setGuide(true);
     t.freeze();
-    st.best=Math.max(st.best||0,r.stars);st.pass=st.pass||r.pass;
-    if(l){const s=stat(l.id);s.s=Math.max(s.s||0,r.stars);if(mem&&!st.marked){st.marked=true;mark(l.id,r.pass,true);}}
-    if(st.word)S.ws[st.word.fa]=Math.max(S.ws[st.word.fa]||0,r.stars);
+    st.best=Math.max(st.best||0,r.pct);st.pass=st.pass||r.pass;
+    if(l&&!st.text){const s=stat(l.id);s.s=Math.max(s.s||0,r.pct);if(mem&&!st.marked){st.marked=true;mark(l.id,r.pass,true);}}
+    if(l&&st.text&&!st.marked){st.marked=true;markForm(l.id,r.pass);}
+    if(st.word)S.ws[st.word.fa]=Math.max(S.ws[st.word.fa]||0,r.pct);
     res.classList.remove('muted');
-    res.innerHTML=starsHTML(r.stars)+'<div>'+r.msg+'</div>';
+    res.innerHTML=scoreHTML(r)+'<div>'+r.msg+'</div>';
     foot([{label:'Opnieuw',cls:r.pass?'slim':'',fn:()=>{t.clear();if(mem)t.setGuide(false);res.classList.add('muted');res.textContent='';ask();}},{label:'Verder',cls:r.pass?'primary':'',fn:go}]);
   }}]);
   ask();
@@ -986,7 +1012,7 @@ function stepDone(){
   }else if(ses.kind==='vorm'){title='Vormen geoefend';}
   else if(ses.kind==='zin'){title='Zinnen gebouwd';}
   else if(ses.kind==='lees'){title='Gelezen zonder hulp';}
-  else if(ses.kind==='review'){title='Herhaling gedaan';}
+  else if(ses.kind==='review'){title='Herhaling gedaan';key=ses.rvKey||'review';}
   else if(ses.kind==='find'){title='Alle woorden gehad';}
   else if(ses.kind==='weak'){title='Lastige letters geoefend';const left=weakIds().length;got='<p>'+(left?'Er staan er nog '+left+' op je lijst.':'Je lijst is leeg.')+'</p>';}
   const pct=ses.max?Math.round(100*ses.pts/ses.max):0;
@@ -1010,14 +1036,67 @@ function startLesson(k){
   steps.push(...shuffle(qs),{t:'done'});
   start('lesson',steps,{lesson:k});
 }
-function startReview(){
-  const ids=learnedIds();if(!ids.length)return;
-  let steps=weighted(ids,8).map(id=>({t:'q',id,type:pick(['sound','pick','form'])}));
-  for(let i=0;i<2;i++){const f=findStep(ids);if(f)steps.push(f);}
-  steps=shuffle(steps);
-  weighted(ids,2).forEach(id=>steps.push({t:'trace',id,memory:true}));
+// One review over everything: letters, shapes, words, sentences and writing. The user picks length and content.
+function reviewStep(kind){
+  const known=learnedIds(),ids=known.length?known:LETTERS.map(l=>l.id);
+  const joiners=ids.filter(id=>id!=='amad');
+  const fid=()=>{const bag=joiners.flatMap(id=>Array(1+2*(S.fw[id]||0)).fill(id));return pick(bag);};
+  const lid=()=>weighted(ids,1)[0];
+  const words=readPool().filter(w=>w.nl&&w.nl!=='naam');
+  const done=LWORDS.filter(w=>S.ws[w.fa]>0).concat(S.own.filter(w=>S.ws[w.fa]>0));
+  const lab=w=>'<b>'+esc(w.tr)+'</b>'+(w.nl?' ('+esc(w.nl)+')':'');
+  const R={
+    letter:()=>({t:'q',id:lid(),type:pick(['sound','pick','form'])}),
+    find:()=>findStep(ids),
+    inword:()=>({t:'q',q:makeFQ(fid(),'inword')}),
+    pickform:()=>({t:'q',q:makeFQ(fid(),'pickform')}),
+    join:()=>({t:'q',q:makeFQ(fid(),'join')}),
+    split:()=>({t:'split',w:st_word(BY[fid()])}),
+    wonly:()=>({t:'q',q:makeWQ(pick(words),'wonly')}),
+    wpick:()=>({t:'q',q:makeWQ(pick(LWORDS),'wpick')}),
+    flash:()=>({t:'flash',w:pick(readPool())}),
+    sread:()=>({t:'q',q:makeSQ(pick(SENTS),pick(['sread','spick','sgap']))}),
+    build:()=>({t:'build',s:pick(SENTS),cue:pick(['nl','tr'])}),
+    // writing
+    wletter:()=>({t:'trace',id:lid(),memory:true}),
+    wform:()=>{const l=BY[fid()],pos=l.nj?'fin':pick(['ini','med','fin']);return {t:'trace',id:l.id,text:formText(l,pos),memory:true,label:'de '+l.name+' ('+l.snd+') zoals hij '+POSNAME[pos]+' van een woord staat'};},
+    // a word you wrote before: from memory once you scored 70 or more on it, otherwise with the example
+    wword:()=>{const w=pick(done.length?done:LWORDS);return {t:'trace',text:w.fa,word:w,memory:(S.ws[w.fa]||0)>=70,label:lab(w)};}
+  };
+  return R[kind]();
+}
+const RV_KINDS={
+  lezen:['letter','letter','find','inword','inword','pickform','pickform','join','split','wonly','wonly','wpick','flash','sread','sread','build'],
+  schrijven:['wletter','wform','wform','wword','wword']
+};
+function startReview(n,mode){
+  n=n||S.rv.n;mode=mode||S.rv.m;
+  const read=RV_KINDS.lezen,write=RV_KINDS.schrijven,steps=[];
+  let lastKey='';
+  for(let guard=0;steps.length<n&&guard<n*8;guard++){
+    const kinds=mode==='lezen'?read:mode==='schrijven'?write:(steps.length%3===2?write:read);
+    const st=reviewStep(pick(kinds));if(!st)continue;
+    const key=st.t+(st.id||'')+(st.text||'')+(st.w?st.w.fa:'')+(st.s?st.s.fa:'')+(st.q?st.q.ask+(st.q.bigWord||st.q.bigText||st.q.big||''):'');
+    if(key===lastKey)continue;
+    lastKey=key;steps.push(st);
+  }
   steps.push({t:'done'});
-  start('review',steps);
+  start('review',steps,{rvKey:'review-'+mode+'-'+n});
+}
+function reviewPopup(card,close){
+  const seg=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
+  const info={alles:'Lezen en schrijven door elkaar: letters, vormen in een woord, woorden, zinnen, en schrijven uit je hoofd.',lezen:'Alleen herkennen en lezen: letters, vormen in een woord, woorden en zinnen.',schrijven:'Alleen schrijven: losse letters, letters in hun begin-, midden- en eindvorm, en woorden die je al eens geschreven hebt.'};
+  function draw(){
+    const b=bestOf('review-'+S.rv.m+'-'+S.rv.n);
+    card.innerHTML='<h2>Herhaling</h2><p class="muted" style="text-align:left;margin-top:14px">Hoeveel opdrachten?</p>'+seg('rvN',[[10,'10'],[20,'20'],[40,'40'],[80,'80']],S.rv.n)
+      +'<p class="muted" style="text-align:left;margin-top:14px">Wat wil je oefenen?</p>'+seg('rvM',[['alles','Alles'],['lezen','Lezen'],['schrijven','Schrijven']],S.rv.m)
+      +'<p style="font-size:.95rem">'+info[S.rv.m]+(b===null?'':' Beste score: '+b+'.')+'</p>'
+      +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
+    card.querySelectorAll('#rvN button').forEach(x=>x.onclick=()=>{S.rv.n=+x.dataset.v;save();draw();});
+    card.querySelectorAll('#rvM button').forEach(x=>x.onclick=()=>{S.rv.m=x.dataset.v;save();draw();});
+    const bt=card.querySelectorAll('.pop-btns .btn');bt[0].onclick=close;bt[1].onclick=()=>{close();startReview();};
+  }
+  draw();
 }
 function startFind(){
   const ids=learnedIds();const steps=[];const used=new Set();
@@ -1116,14 +1195,14 @@ function openWrite(startId,mode){
   }
   function reset(){t.setText(txt());t.setGuide(guide);res.className='result muted';res.textContent=info();ui();buttons();}
   function buttons(){
-    foot([{label:'Wis',cls:'slim',fn:()=>{t.clear();t.setGuide(guide);}},{label:'Controleer',cls:'primary',fn:()=>{
+    foot([{label:'Wis',cls:'slim',fn:()=>{t.clear();t.setGuide(guide);}},Object.assign({fn:()=>t.undo()},UNDO),{label:'Controleer',cls:'primary',fn:()=>{
       const r=t.check(!guide);
       if(r.empty){res.textContent=r.msg;return;}
       t.setGuide(true);t.freeze();
-      if(words)S.ws[cur]=Math.max(S.ws[cur]||0,r.stars);
-      else if(form==='iso'){const s=stat(cur);s.s=Math.max(s.s||0,r.stars);}
+      if(words)S.ws[cur]=Math.max(S.ws[cur]||0,r.pct);
+      else if(form==='iso'){const s=stat(cur);s.s=Math.max(s.s||0,r.pct);}
       touchDay();save();
-      res.className='result';res.innerHTML=starsHTML(r.stars)+'<div>'+r.msg+'</div>';
+      res.className='result';res.innerHTML=scoreHTML(r)+'<div>'+r.msg+'</div>';
       foot([{label:'Opnieuw',cls:'slim',fn:()=>{t.clear();t.setGuide(guide);res.className='result muted';res.textContent=info();buttons();}},
             {label:words?'Ander woord':'Andere letter',cls:'primary',fn:()=>{cur=pick(ids.filter(i=>i!==cur).concat(ids.length>1?[]:[cur]));form='iso';reset();}}]);
     }}]);
@@ -1437,7 +1516,7 @@ function inkMask(strokes){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   strokes.forEach(s=>s.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}));
   const bw=x1-x0,bh=y1-y0,sc=(RM-2*RP)/Math.max(bw,bh,12),cx=(x0+x1)/2,cy=(y0+y1)/2;
-  const x=rctx();x.lineWidth=2.2;
+  const x=rctx();x.lineWidth=2.2; // fixed, so recognition does not depend on the pen either
   strokes.forEach(s=>{x.beginPath();s.forEach((p,i)=>{const X=(p.x-cx)*sc+RM/2,Y=(p.y-cy)*sc+RM/2;if(i)x.lineTo(X,Y);else{x.moveTo(X,Y);x.lineTo(X+0.01,Y);}});x.stroke();});
   return Object.assign(rmask(x),{ar:Math.max(bw,0.12*bh,1)/Math.max(bh,0.12*bw,1)});
 }
@@ -1469,7 +1548,7 @@ function openGuess(){
   $('#gHelp').onclick=()=>openOwn();
   function ask(){
     res.className='result muted';res.textContent=idle;
-    foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},{label:'Wat schreef ik?',cls:'primary',fn:()=>{
+    foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},Object.assign({fn:()=>t.undo()},UNDO),{label:'Wat schreef ik?',cls:'primary',fn:()=>{
       const st=t.strokes();
       if(!st.length){res.textContent='Schrijf eerst iets.';return;}
       const r=recognise(st),top=r[0];
@@ -1539,7 +1618,7 @@ function viewToday(known){
   }
   if(known.length){
     const b=bestOf('review');
-    h+='<button class="row" id="goReview"><span class="fa">مرور</span><span><b>Start herhaling</b><small>Tien vragen over letters die je al kent, de lastigste het vaakst.'+(b===null?'':' Beste score: '+b+'.')+'</small></span></button>';
+    h+='<button class="row" id="goReview"><span class="fa">مرور</span><span><b>Start herhaling</b><small>Kies zelf hoe lang en wat: letters, vormen in een woord, woorden, zinnen en schrijven door elkaar. Nu: '+S.rv.n+' opdrachten, '+S.rv.m+'.</small></span></button>';
   }
   h+='<h3 class="sec">Letters</h3><div class="frieze">'+LESSONS.map((l,i)=>
     '<button data-les="'+i+'" '+(i>k?'disabled':'')+' aria-label="Les '+(i+1)+(i<k?', afgerond':i===k?', volgende':', nog dicht')+'"><div class="tile '+(i<k?'done':i===k?'next':'')+'"><span class="fa">'+l.ids.map(id=>BY[id].ch).join(' ')+'</span></div><small>Les '+(i+1)+'</small>'+pts('L'+i)+'</button>').join('')+'</div>';
@@ -1556,7 +1635,7 @@ function viewToday(known){
   V.querySelectorAll('[data-sles]').forEach(b=>b.onclick=()=>startSLesson(+b.dataset.sles));
   const g=$('#goLesson');if(g)g.onclick=()=>startLesson(k);
   const gw=$('#goW');if(gw)gw.onclick=()=>startWLesson(nextW);
-  const r=$('#goReview');if(r)r.onclick=startReview;
+  const r=$('#goReview');if(r)r.onclick=()=>popup(reviewPopup);
   const wk=$('#goWeak');if(wk)wk.onclick=startWeak;
   V.querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>startLesson(+b.dataset.les));
   V.querySelectorAll('[data-wles]').forEach(b=>b.onclick=()=>startWLesson(+b.dataset.wles));
@@ -1565,7 +1644,7 @@ function viewToday(known){
 function viewGames(known){
   const has=known.length>0,dis=has?'':' disabled',need=has?'':' Doe eerst les 1.';
   const fb=bestOf('find');
-  const nw=LWORDS.filter(w=>S.ws[w.fa]>=2).length,nl=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=2).length;
+  const nw=LWORDS.filter(w=>S.ws[w.fa]>=70).length,nl=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=70).length;
   const lb=bestOf('lees'),zb=bestOf('zin');
   const row=(id,fa,t,d,off)=>'<button class="row" id="'+id+'"'+(off?dis:'')+'><span class="fa">'+fa+'</span><span><b>'+t+'</b><small>'+d+(off?need:'')+'</small></span></button>';
   V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
@@ -1578,8 +1657,8 @@ function viewGames(known){
     +'<h3 class="sec">Schrijven</h3>'
     +row('gOwn','اسم','Schrijf je eigen woord','Typ je naam of een woord zoals je het zegt. Je ziet het in het Farsi, met uitleg waarom het zo geschreven wordt.'+(S.own.length?' Bewaard: '+S.own.length+'.':''))
     +row('gGuess','چی؟','Start vrij schrijven','Schrijf wat je wilt. De app zegt welk woord of welke letter hij erin herkent.')
-    +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met twee sterren of meer.')
-    +row('gWords','کلمه','Start woorden schrijven','Dertig hele woorden en je eigen woorden, met of zonder voorbeeld. '+nw+' van de 30 met twee sterren of meer.');
+    +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met een score van 70 of hoger.')
+    +row('gWords','کلمه','Start woorden schrijven','Dertig hele woorden en je eigen woorden, met of zonder voorbeeld. '+nw+' van de 30 met een score van 70 of hoger.');
   $('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>openWrite(null,'word');
   $('#gForms').onclick=startForms;$('#gRead').onclick=startRead;$('#gSent').onclick=startSGame;$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
 }
@@ -1600,7 +1679,8 @@ function viewSettings(){
       +seg('setNotes',[['aan','Aan'],['uit','Uit']],S.notes?'aan':'uit')
       +(hasNote?'<button class="btn" id="setShow">Toon mijn bericht nu</button>':'')+'</section>'
     +'<section class="set"><h3>Weergave</h3>'+seg('setTheme',[['auto','Automatisch'],['light','Licht'],['dark','Donker']],S.theme)+'</section>'
-    +'<section class="set"><h3>Schrijfcontrole</h3><p class="muted">Hoe precies je een letter moet volgen om hem goed te rekenen.</p>'
+    +'<section class="set"><h3>Pen</h3><p class="muted">Hoe dik je lijn is als je schrijft. De score hangt niet af van de dikte.</p>'+seg('setPen',[['dun','Dun'],['normaal','Normaal'],['dik','Dik']],S.pen)+'</section>'
+    +'<section class="set"><h3>Schrijfcontrole</h3><p class="muted">Vanaf welke score een geschreven letter goed telt: soepel 35, normaal 50, streng 65 van de 100.</p>'
       +seg('setStrict',[['soepel','Soepel'],['normaal','Normaal'],['streng','Streng']],S.strict)+'</section>'
     +'<section class="set"><h3>Updates</h3><p id="setVer">Je gebruikt versie '+VERSION+'.</p><button class="btn" id="setUpd">Controleer op updates</button></section>'
     +'<section class="set"><h3>Feedback</h3><p class="muted">Loop je ergens tegenaan of mis je iets? Laat het weten.</p><button class="btn" id="setFb">Feedback geven</button></section>'
@@ -1611,6 +1691,7 @@ function viewSettings(){
   bind('setNotes',v=>{S.notes=v==='aan';});
   bind('setTheme',v=>{S.theme=v;applyTheme();});
   bind('setStrict',v=>{S.strict=v;});
+  bind('setPen',v=>{S.pen=v;});
   const sh=$('#setShow');if(sh)sh.onclick=()=>popup(notePopup(true));
   $('#setFb').onclick=()=>popup(feedbackPopup);
   $('#setUpd').onclick=async()=>{
