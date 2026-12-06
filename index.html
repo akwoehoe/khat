@@ -348,9 +348,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='3.0';
+const VERSION='3.1';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: een schrijftrap (kijken, overschrijven, vager voorbeeld, uit je hoofd), een knop die laat zien hoe je schrijft, oranje en rode aanwijzingen na het schrijven, woorden herhalen op het juiste moment, luisteren en zelf inspreken, zes teksten om te lezen, typen op je toetsenbord, een voortgangsoverzicht met dagdoel en een back-up van je voortgang.';
+const WHATSNEW='Nieuw: in het woordenboek vind je woorden nu ook op Nederlands met bijna-gelijke vormen (herhalen en herhaling vinden elkaar), er zijn bijna 140 nieuwe woorden bij, en als je een woord mist kun je dat met één knop melden.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -853,6 +853,150 @@ const VOCAB=(function(){let th='';return `
 سوال|soâl|vraag
 جواب|javâb|antwoord
 مشکل|moshkel|probleem
+# Leren en school
+تکرار|tekrâr|herhaling
+تمرین|tamrin|oefening
+درس|dars|les
+یادگیری|yâdgiri|het leren
+آموختن|âmukhtan|leren
+یاد|yâd|herinnering, geheugen
+معنی|ma’ni|betekenis
+جمله|jomle|zin
+الفبا|alefbâ|alfabet
+نقطه|noghte|punt, stip
+شماره|shomâre|nummer
+امتحان|emtehân|toets, examen
+دانش|dânesh|kennis
+تکلیف|taklif|huiswerk
+کلاس|kelâs|klas, les
+دفتر|daftar|schrift, kantoor
+مداد|medâd|potlood
+خودکار|khodkâr|pen
+کاغذ|kâghaz|papier
+تخته|takhte|bord
+استاد|ostâd|professor, meester
+تمام|tamâm|klaar, helemaal
+شروع|shoru’|begin
+پایان|pâyân|einde
+ادامه|edâme|voortzetting
+# Dagelijks
+شاید|shâyad|misschien
+حتما|hatman|zeker
+البته|albatte|natuurlijk
+هنوز|hanuz|nog
+دوباره|dobâre|opnieuw
+همراه|hamrâh|mee, samen met
+تنها|tanhâ|alleen
+عالی|âli|geweldig
+امشب|emshab|vanavond
+دیشب|dishab|gisteravond
+آخر|âkhar|laatste
+اول|avval|eerste
+دوم|dovvom|tweede
+سوم|sevvom|derde
+بعدی|ba’di|volgende
+قبلی|ghabli|vorige
+چقدر|cheghadr|hoeveel
+چگونه|chegune|hoe
+همین|hamin|precies dit
+همان|hamân|hetzelfde
+دیگر|digar|ander, meer
+خود|khod|zelf
+خودم|khodam|ikzelf
+او|u|hij, zij
+آنها|ânhâ|zij (meervoud)
+ایشان|ishân|zij, u (beleefd)
+کسی|kasi|iemand
+چیزی|chizi|iets
+یکی|yeki|een, eentje
+کمی|kami|een beetje
+تقریبا|taghriban|ongeveer
+فصل|fasl|seizoen
+تعطیلات|ta’tilât|vakantie
+تعطیل|ta’til|vrij, gesloten
+لحظه|lahze|moment
+اغلب|aghlab|vaak
+معمولا|ma’mulan|meestal
+ناگهان|nâgahân|plotseling
+# Werkwoorden
+گذاشتن|gozâshtan|leggen, laten
+پوشیدن|pushidan|dragen (kleding)
+رسیدن|residan|aankomen
+گشتن|gashtan|zoeken, rondlopen
+یافتن|yâftan|vinden
+گریستن|geristan|huilen
+ترسیدن|tarsidan|bang zijn
+بخشیدن|bakhshidan|vergeven, schenken
+فرستادن|ferestâdan|sturen
+افتادن|oftâdan|vallen
+پریدن|paridan|springen
+ریختن|rikhtan|gieten
+کاشتن|kâshtan|planten
+دوختن|dukhtan|naaien
+سوختن|sukhtan|branden
+مردن|mordan|sterven
+زیستن|zistan|leven, wonen
+شکستن|shekastan|breken
+گشودن|goshudan|openen
+پرداختن|pardâkhtan|betalen, zich bezighouden met
+رساندن|resândan|bezorgen
+کمک|komak|hulp
+# Techniek
+موبایل|mobâyl|mobiele telefoon
+کامپیوتر|kâmpiuter|computer
+ایمیل|imeyl|e-mail
+برنامه|barnâme|programma, app, plan
+رمز|ramz|wachtwoord, geheim
+صفحه|safhe|pagina
+تلویزیون|televizyon|televisie
+رادیو|râdiyo|radio
+برق|bargh|elektriciteit, bliksem
+باتری|bâtri|batterij
+دوربین|durbin|camera
+شارژر|shârzhar|oplader
+# Gevoel en taal
+نامزد|nâmzad|verloofde
+بوسه|buse|kus
+آغوش|âghush|omhelzing
+مهربانی|mehrabâni|vriendelijkheid
+خوشبخت|khoshbakht|gelukkig
+دلتنگ|deltang|heimwee, verlangend
+قول|ghol|belofte
+لبخند|labkhand|glimlach
+گفتگو|goftogu|gesprek
+صدا|sedâ|geluid, stem
+آواز|âvâz|lied, zang
+# Cultuur en samenleving
+مجله|majalle|tijdschrift
+روزنامه|ruznâme|krant
+نامه|nâme|brief
+خبر|khabar|nieuws
+تاریخ|târikh|geschiedenis, datum
+لغت|loghat|woord, woordenboek
+ادبیات|adabiyât|literatuur
+دین|din|godsdienst
+مردم|mardom|mensen, volk
+دولت|dowlat|regering
+قانون|ghânun|wet
+ملت|mellat|volk, natie
+# Eten en drinken
+زعفران|za’farân|saffraan
+خورش|khoresh|stoofgerecht
+پلو|polo|gekookte rijst
+چلو|cholo|gekookte rijst met een korstje
+کوکو|kuku|kruidenomelet
+ترشی|torshi|ingelegde groente
+حلوا|halvâ|halva
+گز|gaz|nougat
+شکلات|shokolât|chocolade
+بادام|bâdâm|amandel
+پسته|peste|pistache
+گردو|gerdu|walnoot
+کشمش|keshmesh|rozijn
+خرما|khormâ|dadel
+شربت|sharbat|siroop, zoete drank
+سماور|samâvar|samovaar
+کتری|ketri|waterketel
 `.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(l=>{if(l[0]==='#'){th=l.slice(1).trim();return [];}const a=l.split('|');return [{fa:a[0],tr:a[1],nl:a[2],th}];});})();
 
 // Word lessons: [word, transliteration, Dutch, how to read it; unwritten vowels in brackets]
@@ -2531,9 +2675,11 @@ const faNorm=t=>t.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌ـً-ٟ\s
 const laNorm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'');
 // e/i and o/u are easy to mix up when typing by sound (ketab, kitab)
 const loose=t=>t.replace(/e/g,'i').replace(/o/g,'u');
+// Dutch word stems, so that herhalen and herhaling find each other
+const nlStem=w=>w.length>4?w.replace(/(ingen|ing|en|e|s)$/,''):w;
 function dictEntry(e,th,alt){
   const t=norm(e.tr||'');
-  return {fa:e.fa,tr:e.tr||'',nl:e.nl||'',th:e.th||th,f:faNorm(e.fa),t,l:loose(t),a:(alt||e.alt||[]).map(norm),n:laNorm(e.nl||'')};
+  return {fa:e.fa,tr:e.tr||'',nl:e.nl||'',th:e.th||th,f:faNorm(e.fa),t,l:loose(t),a:(alt||e.alt||[]).map(norm),n:laNorm(e.nl||''),ns:laNorm(e.nl||'').split(/ +/).filter(Boolean).map(nlStem)};
 }
 function dictIndex(){
   if(DIX)return DIX;
@@ -2552,7 +2698,7 @@ function dictIndex(){
 const DS={q:'',th:'Alles'};
 function dictThemes(){
   const c={};dictIndex().forEach(e=>{c[e.th]=(c[e.th]||0)+1;});
-  const first=['Eten en drinken','Dieren','Lichaam','Kleuren','Tijd','Natuur en weer','Huis','Kleding','Mensen en werk','Plaatsen en reizen','Werkwoorden','Eigenschappen','Kleine woorden','Getallen','Gevoel en taal'];
+  const first=['Eten en drinken','Dieren','Lichaam','Kleuren','Tijd','Natuur en weer','Huis','Kleding','Mensen en werk','Plaatsen en reizen','Werkwoorden','Eigenschappen','Kleine woorden','Getallen','Gevoel en taal','Leren en school','Dagelijks','Techniek','Cultuur en samenleving'];
   const names=first.filter(x=>c[x]).concat(['Basiswoorden','Namen','Zinnen','Letters'].filter(x=>c[x]));
   return {names,c};
 }
@@ -2585,6 +2731,7 @@ function dictSearch(q,theme){
         else if(ws.includes(lq))s=Math.min(s,0.4);
         else if(ws.some(w=>w.startsWith(lq)))s=Math.min(s,2);
         else if(lq.length>=3&&e.n.includes(lq))s=Math.min(s,3);
+        if(s>1.8){const qs=lq.split(/ +/).filter(x=>x.length>=3).map(nlStem);if(qs.length&&qs.every(q=>e.ns.some(w=>w===q||(q.length>=4&&w.length>=4&&(w.startsWith(q)||q.startsWith(w))))))s=1.8;}
       }
       if(s<9)res.push({e,s:s+e.t.length/100});
     });
@@ -2642,8 +2789,13 @@ function viewDict(){
     const q=DS.q.trim();
     if(!q&&DS.th==='Alles'){out.innerHTML='<p class="dnone">Typ hierboven om te zoeken, of kies een thema. Je vindt ook zinnen, namen en letters.</p>';return;}
     if(!list.length){
-      out.innerHTML='<p class="dnone">Niets gevonden'+(q?' voor ‘'+esc(q)+'’':'')+'.</p>'+(q&&!/[؀-ۿ]/.test(q)?'<button class="btn primary" id="dOwn" style="margin-top:8px">Laat zien hoe ik ‘'+esc(q)+'’ schrijf</button>':'');
+      if(q.length>=2){S.miss=(S.miss||[]).filter(x=>x!==q.toLowerCase());S.miss.unshift(q.toLowerCase());S.miss.length=Math.min(S.miss.length,40);save();}
+      const isFa=/[\u0600-\u06FF]/.test(q);
+      out.innerHTML='<p class="dnone">Niets gevonden'+(q?' voor ‘'+esc(q)+'’':'')+'. Dit woord staat er misschien nog niet in.</p>'
+        +(q?'<button class="btn primary" id="dMiss" style="margin-top:8px">Meld dat ik dit woord mis</button>':'')
+        +(q&&!isFa?'<p class="dnone" style="margin-top:14px">Is het een klank of een naam, zoals Mandy? Dan kan de app laten zien hoe je het schrijft.</p><button class="btn" id="dOwn" style="margin-top:4px">Laat zien hoe ik ‘'+esc(q)+'’ schrijf</button>':'');
       const o=$('#dOwn');if(o)o.onclick=()=>openOwn(q);
+      const m=$('#dMiss');if(m)m.onclick=()=>popup((card,close)=>{feedbackPopup(card,close);card.querySelector('textarea').value='Woordenboek: ik zocht ‘'+q+'’ en vond niets. Kun je dit woord toevoegen?';});
       return;
     }
     out.innerHTML='<p class="dcount">'+list.length+(list.length===60&&q?' of meer':'')+' resultaten</p>'
