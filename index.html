@@ -288,6 +288,14 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .drow .dlv i{font-style:normal;color:var(--glaze);display:block;font-size:.8rem}
 .dnone{margin-top:18px;color:var(--muted)}
 .dcount{margin-top:10px;color:var(--muted);font-size:.9rem}
+.dsense{margin:6px 0 0;padding-left:1.4em;text-align:left;display:inline-block;font-size:1.05rem}
+.dsense li{margin:2px 0}
+.dnote{color:var(--muted);font-size:.9rem;margin:10px 4px 0;text-align:left}
+.drel{margin-top:12px;text-align:left}
+.drel small{color:var(--muted);display:block;margin-bottom:6px}
+.drel div{display:flex;flex-wrap:wrap;gap:6px}
+.drel .fa{font-size:1.15rem;margin-right:2px}
+.drow small{line-height:1.45}
 .dmeta{color:var(--muted);font-size:.9rem;margin-top:8px}
 
 
@@ -348,9 +356,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='3.1';
+const VERSION='3.2';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: in het woordenboek vind je woorden nu ook op Nederlands met bijna-gelijke vormen (herhalen en herhaling vinden elkaar), er zijn bijna 140 nieuwe woorden bij, en als je een woord mist kun je dat met één knop melden.';
+const WHATSNEW='Nieuw: het woordenboek laat nu meerdere betekenissen zien, zoals een echt woordenboek, met korte uitleg bij lastige woorden en knoppen naar woorden met dezelfde betekenis (zoals tekrâr en morur voor herhaling). Er zijn ook ruim 35 nieuwe woorden bij.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -997,7 +1005,47 @@ const VOCAB=(function(){let th='';return `
 شربت|sharbat|siroop, zoete drank
 سماور|samâvar|samovaar
 کتری|ketri|waterketel
-`.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(l=>{if(l[0]==='#'){th=l.slice(1).trim();return [];}const a=l.split('|');return [{fa:a[0],tr:a[1],nl:a[2],th}];});})();
+# Synoniemen en meer
+مرور|morur|herhaling, terugblik, overzicht|Bij leren: de stof opnieuw doornemen. Ook: een overzicht van iets.
+بازبینی|bâzbini|controle, herziening|Iets nog eens bekijken en nakijken.
+منزل|manzel|huis, woning|Formeler dan خانه.
+رفیق|rafigh|vriend, maat|Informeel, tussen vrienden.
+عظیم|azim|enorm, groots|Schrijftaal.
+ریز|riz|klein, fijn|Klein van formaat, zoals korrels of letters.
+تند|tond|snel, pittig, scherp|Past bij snelheid en bij eten met peper.
+خوراک|khorâk|eten, voedsel
+محبت|mohabbat|vriendelijkheid, genegenheid|Vaak: aardig zijn voor iemand.
+شاد|shâd|blij, vrolijk
+ناراحت|nârâhat|verdrietig, van streek, ongemakkelijk
+سپاس|sepâs|dank, dankbaarheid|Formeel. In het dagelijks leven zeg je meestal ممنون.
+آری|âri|ja|Schrijftaal en formeel.
+خیر|kheyr|nee, het goede|Als antwoord is het een formeel nee. Ook: welzijn, zoals in شب بخیر.
+الان|alân|nu, op dit moment
+اکنون|aknun|nu, thans|Formeler dan الان.
+آغاز|âghâz|begin, start|Formeler dan شروع.
+انتها|entehâ|einde, uiteinde
+ملاقات|molâghât|ontmoeting, bezoek
+صحبت|sohbat|gesprek, praatje|Vaak in صحبت کردن: praten.
+درک|dark|begrip, inzicht
+اندک|andak|weinig, een beetje
+بسیار|besyâr|erg, veel|Iets formeler dan خیلی.
+فراوان|farâvân|overvloedig, veel
+همگی|hamegi|allemaal, allen
+جاده|jâde|weg, snelweg
+خودرو|khodrow|auto, voertuig|Formeler dan ماشین.
+گوشی|gushi|telefoon, hoorn|Vooral de mobiele telefoon.
+چهره|chehre|gezicht, uiterlijk
+عزیز|aziz|lief, dierbaar|Ook als aanspreking: lieverd.
+واژه|vâzhe|woord|Literairder dan کلمه.
+کلمه|kalame|woord
+پاسخ|pâsokh|antwoord, reactie|Formeler dan جواب.
+پرسش|porsesh|vraag|Formeler dan سؤال.
+مسئله|mas'ale|probleem, kwestie
+یاری|yâri|hulp, steun
+نیک|nik|goed, mooi|Literair.
+جناب|jenâb|meneer, excellentie|Beleefde aanspreektitel.
+بار|bâr|keer, last, lading|Bij tellen: یک بار is één keer.
+`.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(l=>{if(l[0]==='#'){th=l.slice(1).trim();return [];}const a=l.split('|');return [{fa:a[0],tr:a[1],nl:a[2],th,note:a[3]||''}];});})();
 
 // Word lessons: [word, transliteration, Dutch, how to read it; unwritten vowels in brackets]
 const WLESSONS=[
@@ -2677,28 +2725,112 @@ const laNorm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(
 const loose=t=>t.replace(/e/g,'i').replace(/o/g,'u');
 // Dutch word stems, so that herhalen and herhaling find each other
 const nlStem=w=>w.length>4?w.replace(/(ingen|ing|en|e|s)$/,''):w;
+
+const SENSES=`
+شیر|shir|kraan
+گل|gol|doelpunt (voetbal)
+سر|sar|begin, uiteinde
+شدن|shodan|gebeuren
+زدن|zadan|bellen, een instrument bespelen
+خوردن|khordan|vallen (in زمین خوردن)
+گرفتن|gereftan|krijgen, vangen
+بردن|bordan|winnen
+آمدن|âmadan|passen (bij iemand)
+کشیدن|keshidan|roken, lijden
+دیدن|didan|ontmoeten, bezoeken
+خواندن|khândan|studeren (in درس خواندن)
+کلید|kelid|toets, schakelaar
+تازه|tâze|nieuw, pas
+راست|râst|recht, eerlijk
+تا|tâ|zodat, stuks (bij tellen)
+بزرگ|bozorg|volwassen, belangrijk
+شب|shab|avond
+چشم|cheshm|komt in orde (beleefd antwoord)
+دل|del|binnenste, zin (in iets)
+جان|jân|ziel
+دوست|dust|vriendin
+عشق|eshgh|passie
+تکرار|tekrâr|repetitie
+تمرین|tamrin|training, opdracht
+`.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const a=l.split('|');return {fa:a[0],tr:a[1],nl:a[2]};});
+const NOTES2=`
+داشتن|Ook een hulpwerkwoord: دوست داشتن betekent houden van.
+کردن|Maakt van veel woorden een werkwoord, zoals صحبت کردن (praten).
+شب|شب بخیر betekent goedenacht.
+چشم|Ook een beleefd antwoord als iemand iets vraagt: komt in orde.
+دل|Het hart als gevoel. قلب is meer het lichaamsdeel.
+جان|Veel gebruikt als koosnaam, zoals مامان جان.
+اسم|Het dagelijkse woord voor naam. نام is formeler.
+زیبا|Iets formeler en dichterlijker dan قشنگ.
+قشنگ|Het dagelijkse woord voor mooi.
+خوشگل|Spreektaal, vooral over mensen.
+دوست|Ook in دوست داشتن: houden van. Het woord zegt niets over of het een man of vrouw is.
+تو|Informeel jij. Tegen ouderen of vreemden gebruik je meestal شما.
+شما|Beleefd u, maar ook gewoon jullie.
+ممنون|Het dagelijkse bedankt. سپاس is formeler.
+مرسی|Leenwoord uit het Frans, heel gewoon in spreektaal.
+بله|Beleefd ja. آره is spreektaal.
+آره|Spreektaal. In een net gesprek zeg je بله.
+ماه|Betekent zowel maan als maand.
+قلب|Het hart als lichaamsdeel, of dichterlijk.
+عشق|Grote of romantische liefde.
+تکرار|Iets opnieuw doen. Bij leren is مرور ook veel gebruikt.
+تمرین|Oefening, ook een opdracht als huiswerk.
+`.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const a=l.split('|');return {fa:a[0],note:a[1]};});
+const splitSenses=nl=>(nl||'').split(/,\s*(?![^()]*\))/).map(x=>x.trim()).filter(Boolean);
+const NL_SKIP=new Set(['de','het','een','te','zich']);
+const nlKey=t=>laNorm(t).split(/ +/).filter(w=>w&&!NL_SKIP.has(w)).map(nlStem);
+function finishEntry(o){o.nl=o.se.join(', ');o.n=laNorm(o.nl);o.ns=o.n.split(/ +/).filter(Boolean).map(nlStem);return o;}
 function dictEntry(e,th,alt){
-  const t=norm(e.tr||'');
-  return {fa:e.fa,tr:e.tr||'',nl:e.nl||'',th:e.th||th,f:faNorm(e.fa),t,l:loose(t),a:(alt||e.alt||[]).map(norm),n:laNorm(e.nl||''),ns:laNorm(e.nl||'').split(/ +/).filter(Boolean).map(nlStem)};
+  const t=norm(e.tr||''),eth=e.th||th;
+  const se=eth==='Zinnen'||eth==='Letters'?[e.nl||'']:splitSenses(e.nl);
+  return finishEntry({fa:e.fa,tr:e.tr||'',nl:e.nl||'',th:eth,f:faNorm(e.fa),t,l:loose(t),a:(alt||e.alt||[]).map(norm),se,notes:e.note?[e.note]:[]});
+}
+// add a meaning to an entry unless it says the same as one already there
+function addSense(o,nl){
+  splitSenses(nl).forEach(x=>{
+    const k=nlKey(x);if(!k.length)return;
+    if(o.se.some(y=>{const z=nlKey(y);return z.length&&(k.every(w=>z.includes(w))||z.every(w=>k.includes(w)));}))return;
+    o.se.push(x);
+  });
 }
 function dictIndex(){
   if(DIX)return DIX;
-  const seen=new Set(),out=[];
-  const add=(e,th,alt)=>{const k=e.fa+'|'+(e.tr||'');if(seen.has(k))return;seen.add(k);out.push(dictEntry(e,th,alt));};
-  VOCAB.forEach(e=>add(e,'Overig'));
-  LWORDS.concat(WORDS,FWORDS,EXTRA).forEach(e=>add(e,'Basiswoorden'));
+  const by=new Map(),out=[];
+  const add=(e,th,alt,merge)=>{
+    const k=e.fa+'|'+(e.tr||''),o=by.get(k);
+    if(o){if(merge&&e.nl)addSense(o,e.nl);if(e.note&&!o.notes.includes(e.note))o.notes.push(e.note);return;}
+    const n=dictEntry(e,th,alt);by.set(k,n);out.push(n);
+  };
+  VOCAB.forEach(e=>add(e,'Overig',null,true));
+  LWORDS.concat(WORDS,FWORDS,EXTRA).forEach(e=>add(e,'Basiswoorden',null,true));
   NAMES.forEach(e=>add({fa:e.fa,tr:e.tr,nl:'naam',alt:e.alt},'Namen'));
   SENTS.forEach(e=>add({fa:e.fa,tr:e.tr,nl:e.nl},'Zinnen'));
   SENTS.flatMap(x=>x.w).forEach(e=>add({fa:e.fa,tr:e.tr.replace(/-y?e$/,''),nl:e.nl},'Basiswoorden'));
   TEXTS.flatMap(t=>t.lines).forEach(e=>add({fa:e.fa,tr:e.tr,nl:e.nl},'Zinnen'));
   TEXTS.flatMap(t=>t.lines.flatMap(x=>x.w)).forEach(e=>add({fa:e.fa,tr:e.tr.replace(/-y?e$/,''),nl:e.nl},'Basiswoorden'));
   LETTERS.forEach(l=>add({fa:l.ch,tr:l.name,nl:'letter, klinkt als '+l.snd},'Letters'));
+  SENSES.forEach(x=>{const o=by.get(x.fa+'|'+x.tr);if(o)addSense(o,x.nl);});
+  NOTES2.forEach(x=>out.forEach(o=>{if(o.fa===x.fa&&!['Zinnen','Letters','Namen'].includes(o.th)&&!o.notes.includes(x.note))o.notes.push(x.note);}));
+  out.forEach(finishEntry);
   DIX=out;return DIX;
+}
+// words that share a meaning with this one (synonyms, or the same Dutch word)
+function dictRelated(e){
+  if(['Zinnen','Letters','Namen'].includes(e.th))return [];
+  const mine=e.se.map(x=>nlKey(x).join(' ')).filter(Boolean);
+  if(!mine.length)return [];
+  const res=[];
+  dictIndex().forEach(o=>{
+    if(o===e||o.fa===e.fa||['Zinnen','Letters','Namen'].includes(o.th))return;
+    if(o.se.some(x=>mine.includes(nlKey(x).join(' '))))res.push(o);
+  });
+  return res.slice(0,8);
 }
 const DS={q:'',th:'Alles'};
 function dictThemes(){
   const c={};dictIndex().forEach(e=>{c[e.th]=(c[e.th]||0)+1;});
-  const first=['Eten en drinken','Dieren','Lichaam','Kleuren','Tijd','Natuur en weer','Huis','Kleding','Mensen en werk','Plaatsen en reizen','Werkwoorden','Eigenschappen','Kleine woorden','Getallen','Gevoel en taal','Leren en school','Dagelijks','Techniek','Cultuur en samenleving'];
+  const first=['Synoniemen en meer','Eten en drinken','Dieren','Lichaam','Kleuren','Tijd','Natuur en weer','Huis','Kleding','Mensen en werk','Plaatsen en reizen','Werkwoorden','Eigenschappen','Kleine woorden','Getallen','Gevoel en taal','Leren en school','Dagelijks','Techniek','Cultuur en samenleving'];
   const names=first.filter(x=>c[x]).concat(['Basiswoorden','Namen','Zinnen','Letters'].filter(x=>c[x]));
   return {names,c};
 }
@@ -2739,6 +2871,7 @@ function dictSearch(q,theme){
   res.sort((a,b)=>a.s-b.s);
   return res.slice(0,60).map(r=>r.e);
 }
+function senseLine(e){return e.se.length>1?e.se.map((x,i)=>(i+1)+'. '+esc(x)).join('<br>'):esc(e.nl);}
 function dictDots(e){
   if(e.th==='Zinnen'||e.th==='Letters')return '';
   const lv=flen(e)<=3?1:flen(e)<=5?2:3;
@@ -2749,16 +2882,19 @@ function dictPopup(e){
     const isSent=e.th==='Zinnen',isLetter=e.th==='Letters';
     const mine=()=>S.own.some(w=>w.fa===e.fa);
     let recording=false;
+    const rel=dictRelated(e);
     const canRec=!isLetter&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
     function draw(){
       const spell=!isSent&&[...e.fa].some(c=>BYCH[c])?spellHTML(e):'';
       card.innerHTML='<div class="card-letter">'+(isSent?'<div class="fa sent">'+e.fa+'</div>':'<div class="word wbig">'+wordHTML(e.fa,null)+'</div>')
-        +'<h2>'+esc(e.tr)+' '+(isLetter?'':audioBtn(e.fa))+'</h2><p class="snd">'+esc(e.nl)+'</p></div>'+(isLetter?'':spell)
+        +'<h2>'+esc(e.tr)+' '+(isLetter?'':audioBtn(e.fa))+'</h2>'+(e.se.length>1?'<ol class="dsense">'+e.se.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<p class="snd">'+esc(e.nl)+'</p>')+'</div>'+(e.notes&&e.notes.length?e.notes.map(n=>'<p class="dnote">'+esc(n)+'</p>').join(''):'')+(isLetter?'':spell)
+        +(rel.length?'<div class="drel"><small>Zelfde of verwant</small><div>'+rel.map((r,i)=>'<button class="btn slim" data-r="'+i+'"><span class="fa">'+r.fa+'</span> '+esc(r.tr)+'</button>').join('')+'</div></div>':'')
         +'<p class="dmeta">'+esc(e.th)+(dictDots(e)?' · niveau '+LVN[flen(e)<=3?1:flen(e)<=5?2:3].toLowerCase():'')+(S.ws[e.fa]>=70?' · geschreven met '+S.ws[e.fa]:'')+(RECS.has(e.fa)?' · eigen opname':'')+'</p>'
         +(canRec?'<div class="pop-btns" style="flex-wrap:wrap;margin-top:12px"><button class="btn'+(recording?' warm':'')+'" id="dRec">'+(recording?'Stop opname':RECS.has(e.fa)?'Opnieuw inspreken':'Inspreken')+'</button>'+(RECS.has(e.fa)&&!recording?'<button class="btn slim" id="dDelRec">Verwijder opname</button>':'')+'</div>':'')
         +'<div class="pop-btns" style="flex-wrap:wrap">'+(isSent||isLetter?'':'<button class="btn" id="dWrite">Schrijven oefenen</button>')
         +(isSent||isLetter||e.th==='Namen'?'':'<button class="btn" id="dKeep"'+(mine()?' disabled':'')+'>'+(mine()?'In mijn woorden':'Bewaar')+'</button>')
         +'<button class="btn slim" id="dClose">Sluiten</button></div>';
+      card.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=rel[+b.dataset.r];recStop();close();popup(dictPopup(r));});
       const w=card.querySelector('#dWrite');if(w)w.onclick=()=>{recStop();close();openWrite(e.fa,'word');};
       const k=card.querySelector('#dKeep');if(k)k.onclick=()=>{if(!mine()){S.own.unshift({fa:e.fa,tr:e.tr,nl:e.nl});if(S.own.length>40)S.own.length=40;save();}draw();};
       const r=card.querySelector('#dRec');if(r)r.onclick=()=>{
@@ -2799,7 +2935,7 @@ function viewDict(){
       return;
     }
     out.innerHTML='<p class="dcount">'+list.length+(list.length===60&&q?' of meer':'')+' resultaten</p>'
-      +list.map((e,i)=>'<button class="row drow'+(e.th==='Zinnen'?' sent':'')+'" data-i="'+i+'"><span class="fa">'+e.fa+'</span><span><b>'+esc(e.tr)+'</b><small>'+esc(e.nl)+'</small></span><span class="dlv">'+(S.ws[e.fa]>=70?'<i>✓</i>':'')+dictDots(e)+'</span></button>').join('');
+      +list.map((e,i)=>'<button class="row drow'+(e.th==='Zinnen'?' sent':'')+'" data-i="'+i+'"><span class="fa">'+e.fa+'</span><span><b>'+esc(e.tr)+'</b><small>'+senseLine(e)+'</small></span><span class="dlv">'+(S.ws[e.fa]>=70?'<i>✓</i>':'')+dictDots(e)+'</span></button>').join('');
     out.querySelectorAll('.drow').forEach(b=>b.onclick=()=>popup(dictPopup(list[+b.dataset.i])));
   }
   inp.oninput=()=>{DS.q=inp.value;drawList();};
