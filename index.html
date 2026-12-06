@@ -356,9 +356,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='3.6';
+const VERSION='3.7';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: ruim 1300 woorden erbij uit de frequentielijst van films en series (nu ruim 4400 woorden in het woordenboek), met meerdere betekenissen en synoniemen.';
+const WHATSNEW='Nieuw: Woordjes oefenen. Alleen woorden, in kleine stappen: eerst het woord met uitleg en uitspraak, dan een makkelijke vraag met drie keuzes. Je kiest zelf hoeveel nieuwe woorden en welk thema.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -5608,7 +5608,7 @@ function step(){
   const st=ses.steps[ses.i];
   BAR.firstElementChild.style.width=Math.round(100*ses.i/(ses.steps.length-1||1))+'%';
   B.scrollTop=0;
-  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash,watch:stepWatch,type:stepType,text:stepText})[st.t](st);
+  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash,wcard:stepWCard,watch:stepWatch,type:stepType,text:stepText})[st.t](st);
 }
 function introHTML(l){
   return '<div class="card-letter"><div class="tile big fa">'+l.ch+'</div><h2>'+l.name+'</h2><p class="snd">klinkt als <b>'+l.snd+'</b></p>'
@@ -5680,6 +5680,7 @@ function stepQ(st){
     mark(q.id,ok);if(q.fid)markForm(q.fid,ok);if(q.w)srUpdate(q.w,ok);ses.asked++;if(ok)ses.right++;addPts(ok?1:0);
     const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
     why.innerHTML=(ok?'<b>Goed.</b> ':'<b>Net niet.</b> ')+q.why+(q.w?' '+audioBtn(q.w):'');
+    if(!ok&&st.retry&&!st.retried&&st.mk)ses.steps.splice(Math.min(ses.i+3,ses.steps.length-1),0,{t:'q',q:st.mk(),mk:st.mk,retry:true,retried:true});
     foot([{label:'Verder',cls:'primary',fn:next}]);
     why.scrollIntoView({block:'nearest'});
   });
@@ -5730,6 +5731,7 @@ function stepDone(){
   else if(ses.kind==='lees'){title='Gelezen zonder hulp';}
   else if(ses.kind==='review'){title='Herhaling gedaan';key=ses.rvKey||'review';}
   else if(ses.kind==='find'){title='Alle woorden gehad';}
+  else if(ses.kind==='wj'){title='Woordjes geoefend';got=ses.newW&&ses.newW.length?'<p class="got sm">'+ses.newW.map(fa=>{const w=wordInfo(fa);return '<span class="fa">'+fa+'</span> '+(w?esc(w.nl):'');}).join('<br>')+'</p><p>Deze woorden komen terug bij "Aan de beurt", net op het moment dat je ze anders vergeet.</p>':'';}
   else if(ses.kind==='weak'){title='Lastige letters geoefend';const left=weakIds().length;got='<p>'+(left?'Er staan er nog '+left+' op je lijst.':'Je lijst is leeg.')+'</p>';}
   if(ses.lv&&['vorm','zin','lees'].includes(ses.kind))title+=' ('+LVN[ses.lv].toLowerCase()+')';
   if(ses.kind==='text'){key='T'+ses.tx;S.tdone[key]=true;title='Tekst '+(ses.tx+1)+' is af';got='<p class="fa got sm">'+TEXTS[ses.tx].lines.map(x=>x.fa).join('<br>')+'</p>';}
@@ -5903,6 +5905,61 @@ function startWeak(){
   const out=shuffle(steps);
   out.push({t:'trace',id:ids[0],memory:true},{t:'done'});
   start('weak',out);
+}
+
+/* ---------- woordjes: only words, in small steps ---------- */
+const WJ_SKIP=['Zinnen','Letters','Namen'];
+function wjState(){if(!S.wj)S.wj={n:5,th:'',k:{},seen:false};if(!S.wj.k)S.wj.k={};return S.wj;}
+const wjSeen=fa=>!!(wjState().k[fa]||S.sr[fa]||S.ws[fa]>0);
+function wjAll(th){
+  const own=new Set(S.own.map(o=>o.fa));
+  return readPool().filter(w=>w.nl&&w.nl!=='naam'&&!own.has(w.fa)&&!WJ_SKIP.includes(w.th)&&(!th||w.th===th));
+}
+function stepWCard(st){
+  const w=st.w;wjState().k[w.fa]=1;
+  B.innerHTML='<p class="ask">Een nieuw woord</p><div class="example"><div class="word wbig">'+wordHTML(w.fa,null)+'</div><p><b>'+esc(w.tr)+'</b> '+audioBtn(w.fa)+'</p><p class="snd">'+esc(w.nl)+'</p>'+(w.note?'<p class="note">'+esc(w.note)+'</p>':'')+'</div><p class="nj">Zeg het hardop en kijk goed hoe het eruitziet. Daarna volgt een makkelijke vraag.</p>';
+  foot([{label:'Volgende',cls:'primary',fn:next}]);
+}
+function startWoordjes(){
+  const wj=wjState();
+  const fresh=wj.n?wjAll(wj.th).filter(w=>!wjSeen(w.fa)).slice(0,wj.n):[];
+  const due=shuffle(dueWords()).slice(0,6);
+  if(!fresh.length&&!due.length)return;
+  // Wrong answers come from words you have already met, so they are never a surprise.
+  let pool=wjAll('').filter(w=>wjSeen(w.fa)).concat(fresh);
+  if(pool.length<12){const have=new Set(pool.map(w=>w.fa));pool=pool.concat(wjAll('').filter(w=>!have.has(w.fa)&&flen(w)<=4).slice(0,14));}
+  const mk=(w,type)=>()=>{const q=makeLQ(w,type,1,pool);const ok=q.opts.filter(o=>o.ok),bad=q.opts.filter(o=>!o.ok);q.opts=shuffle(ok.concat(shuffle(bad).slice(0,2)));return q;};
+  const qs=(w,type)=>{const m=mk(w,type);return {t:'q',q:m(),mk:m,retry:true};};
+  const steps=[];
+  if(!wj.seen)steps.push({t:'note',title:'Zo oefen je woordjes',text:'Je krijgt een paar nieuwe woorden. Eerst zie je elk woord met uitleg en uitspraak, en meteen daarna een makkelijke vraag met drie keuzes. Een woord dat je fout had, komt zo nog een keer terug. Wat je goed doet, komt pas over een paar dagen terug.'});
+  due.forEach(w=>steps.push({t:'flash',w}));
+  fresh.forEach(w=>steps.push({t:'wcard',w},qs(w,'mean')));
+  shuffle(fresh).forEach(w=>steps.push(qs(w,'write')));
+  steps.push({t:'done'});
+  wj.seen=true;save();
+  start('wj',steps,{key:'wj',newW:fresh.map(w=>w.fa)});
+}
+function wjPopup(card,close){
+  const wj=wjState();
+  function draw(){
+    const all=wjAll(''),seen=all.filter(w=>wjSeen(w.fa)).length,due=dueWords().length;
+    const left=th=>wjAll(th).filter(w=>!wjSeen(w.fa)).length;
+    const ths=[...new Set(all.map(w=>w.th).filter(Boolean))].filter(t=>left(t)>0||t===wj.th);
+    const lab=t=>'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">'+t+'</p>';
+    card.innerHTML='<h2>Woordjes oefenen</h2><p style="text-align:left;font-size:.95rem">Alleen woorden, geen letters of zinnen. Je krijgt een paar nieuwe woorden per keer, altijd eerst met uitleg. Je kent er nu <b>'+seen+'</b> van de '+all.length+'.'+(due?' Er staan '+due+' klaar om te herhalen.':'')+'</p>'
+      +lab('Nieuwe woorden per keer')+segHTML('wjN',[[0,'Geen'],[3,'3'],[5,'5'],[8,'8']],wj.n)
+      +lab('Thema')+'<select id="wjT" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:inherit"><option value="">Alles, de meest gebruikte eerst</option>'+ths.map(t=>'<option value="'+esc(t)+'"'+(t===wj.th?' selected':'')+'>'+esc(t)+' ('+left(t)+' nieuw)</option>').join('')+'</select>'
+      +'<div class="pop-btns" style="margin-top:16px"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
+    card.querySelectorAll('#wjN button').forEach(x=>x.onclick=()=>{wj.n=+x.dataset.v;save();draw();});
+    card.querySelector('#wjT').onchange=e=>{wj.th=e.target.value;save();};
+    const bt=card.querySelectorAll('.pop-btns .btn');bt[0].onclick=close;
+    bt[1].onclick=()=>{
+      const fresh=wj.n?wjAll(wj.th).filter(w=>!wjSeen(w.fa)).length:0;
+      if(!fresh&&!due){const p=card.querySelector('p');p.textContent=wj.n?'Alle woorden in dit thema heb je al gehad. Kies een ander thema.':'Er staat niets klaar om te herhalen. Kies hoeveel nieuwe woorden je wilt leren.';return;}
+      close();startWoordjes();
+    };
+  }
+  draw();
 }
 function startBlitz(){
   const ids=learnedIds();if(!ids.length)return;
@@ -7643,6 +7700,7 @@ function viewToday(known){
   if(dueN){
     h+='<div class="now due"><h2>Aan de beurt</h2><p>'+dueN+(dueN===1?' woord is':' woorden zijn')+' toe aan herhaling. Op het juiste moment herhalen onthoud je het langst.</p><button class="btn primary" id="goDue">Herhaal ze</button></div>';
   }
+  h+='<button class="row" id="goWj"><span class="fa">واژه</span><span><b>Woordjes oefenen</b><small>Alleen woorden, in kleine stappen. Eerst de uitleg, dan een makkelijke vraag.</small></span></button>';
   h+='<button class="row" id="goProg"><span class="fa">پیشرفت</span><span><b>Mijn voortgang</b><small>Hoeveel woorden je beheerst, per thema, en je dagdoel.</small></span></button>';
   if(known.length){
     const b=bestOf('review');
@@ -7661,6 +7719,7 @@ function viewToday(known){
   V.innerHTML=h;
   const gd=$('#goDue');if(gd)gd.onclick=startDue;
   const gp=$('#goProg');if(gp)gp.onclick=()=>popup(progressPopup);
+  const gwj=$('#goWj');if(gwj)gwj.onclick=()=>popup(wjPopup);
   V.querySelectorAll('[data-tles]').forEach(b=>b.onclick=()=>startText(+b.dataset.tles));
   const gz=$('#goZ');if(gz)gz.onclick=()=>startSLesson(nextZ);
   const gf=$('#goF');if(gf)gf.onclick=()=>startFLesson(nextF);
@@ -7681,6 +7740,8 @@ function viewGames(known){
   const lb=bestOf('lees-'+LV('lees')),zb=bestOf('zin-'+LV('zin'));
   const row=(id,fa,t,d,off)=>'<button class="row" id="'+id+'"'+(off?dis:'')+'><span class="fa">'+fa+'</span><span><b>'+t+'</b><small>'+d+(off?need:'')+'</small></span></button>';
   V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
+    +'<h3 class="sec">Woordjes</h3>'
+    +row('gWj','واژه','Start woordjes oefenen','Alleen woorden, in kleine stappen: eerst het woord met uitleg en uitspraak, dan een makkelijke vraag met drie keuzes. Je kiest zelf hoeveel nieuwe woorden je krijgt en welk thema. Je kent er nu '+wjAll('').filter(w=>wjSeen(w.fa)).length+'.')
     +'<h3 class="sec">Lezen</h3>'
     +row('gForms','شکل','Start vormen oefenen','Herken letters aan het begin, in het midden en aan het eind van een woord. Wat je fout had, komt vaker terug. Niveau: '+LVN[LV('vorm')].toLowerCase()+'.'+(bestOf('vorm-'+LV('vorm'))===null?'':' Beste score: '+bestOf('vorm-'+LV('vorm'))+'.'))
     +row('gRead','بخوان','Start lezen zonder hulp','Alleen het woord in het Farsi: geen vertaling en geen klanken erbij. Niveau: '+LVN[LV('lees')].toLowerCase()+'.'+(lb===null?'':' Beste score: '+lb+'.'))
@@ -7694,7 +7755,7 @@ function viewGames(known){
     +row('gType','تایپ','Start typen','Typ woorden op een Perzisch toetsenbord. Handig als je wilt appen in het Farsi. Niveau: '+LVN[LV('typ')].toLowerCase()+'.'+(bestOf('typ-'+LV('typ'))===null?'':' Beste score: '+bestOf('typ-'+LV('typ'))+'.'))
     +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met een score van 70 of hoger.')
     +row('gWords','کلمه','Start woorden schrijven','Hele woorden en je eigen woorden, met of zonder voorbeeld. Niveau: '+LVN[LV('woord')].toLowerCase()+'. Je hebt '+nw+' woorden met een score van 70 of hoger.');
-  $('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>popup(levelPopup('woord','Woorden schrijven',lv=>openWrite(null,'word',lv),false));
+  $('#gWj').onclick=()=>popup(wjPopup);$('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>popup(levelPopup('woord','Woorden schrijven',lv=>openWrite(null,'word',lv),false));
   $('#gForms').onclick=()=>popup(levelPopup('vorm','Vormen oefenen',startForms,true));$('#gRead').onclick=()=>popup(levelPopup('lees','Lezen zonder hulp',startRead,true));$('#gSent').onclick=()=>popup(levelPopup('zin','Zinnen bouwen',startSGame,true));$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
   $('#gLadder').onclick=()=>popup(ladderPopup);$('#gType').onclick=()=>popup(levelPopup('typ','Typen',startTyping,true));
 }
