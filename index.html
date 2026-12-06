@@ -6014,7 +6014,7 @@ function woCheck(kind,w,typed){
 const woShow=(w,kind,big)=>kind==='fa'?'<span class="fa" style="font-size:'+(big?'2.6rem':'1.5rem')+'">'+w.fa+'</span>':kind==='tr'?'<b style="font-size:'+(big?'2rem':'1.1rem')+'">'+esc(w.tr)+'</b>':'<span style="font-size:'+(big?'1.6rem':'1rem')+'">'+esc(w.nl)+'</span>';
 function woFace(w,d,withAnswer){
   const wo=woState(),a=woAsk(d),r=woAns(d),show=[];
-  show.push(a);['fa','tr','nl'].forEach(k=>{if(k!==a&&(withAnswer||k!==r)&&wo.show[k])show.push(k);});
+  show.push(a);['fa','tr','nl'].forEach(k=>{if(k!==a&&(withAnswer||(k!==r&&a!=='nl'))&&wo.show[k])show.push(k);});
   if(withAnswer&&!show.includes(r))show.push(r);
   return show;
 }
@@ -6023,7 +6023,9 @@ function woOpts(w,d,pool){
   const c=pool.filter(x=>x.fa!==w.fa&&x.nl&&x.tr&&woNorm(r,x[r==='fa'?'fa':r])!==woNorm(r,w[r==='fa'?'fa':r]));
   const L=x=>r==='fa'?flen(x):r==='tr'?x.tr.length:x.nl.length,Lw=L(w);
   const near=shuffle(c.slice().sort((a,b)=>Math.abs(L(a)-Lw)-Math.abs(L(b)-Lw)).slice(0,9)).slice(0,3);
-  const o=x=>r==='fa'?{t:x.fa,fa:true}:{t:esc(r==='tr'?x.tr:x.nl)};
+  const wo=woState();
+  const o=x=>r==='fa'?(wo.show.tr?{t:'<span class="fa" style="font-size:1.4rem">'+x.fa+'</span><br><small>'+esc(x.tr)+'</small>'}:{t:x.fa,fa:true})
+    :r==='tr'&&wo.show.fa?{t:esc(x.tr)+'<br><span class="fa" style="font-size:1.3rem">'+x.fa+'</span>'}:{t:esc(r==='tr'?x.tr:x.nl)};
   return shuffle([Object.assign(o(w),{ok:true})].concat(near.map(o)));
 }
 function stepVQ(st){
@@ -6040,7 +6042,7 @@ function stepVQ(st){
   const finish=(res,givenUp)=>{
     if(finished)return;finished=true;
     const ok=res==='ok'||res==='near';
-    if(!st.again){ses.asked++;if(ok)ses.right++;addPts(ok?1:0);srUpdate(w.fa,ok);}
+    if(!st.again){ses.asked++;if(ok)ses.right++;addPts(ok?1:0);srUpdate(w.fa,ok);const ms=woState().miss||(woState().miss={});ms[w.fa]=Math.max(0,(ms[w.fa]||0)+(ok?-1:2));if(!ms[w.fa])delete ms[w.fa];save();}
     const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
     const faces2=woFace(w,d,true).filter(k=>k!==r&&k!==a);
     why.innerHTML=(res==='ok'?'<b>Goed.</b> ':res==='near'?'<b>Bijna goed.</b> Let op de spelling: ':givenUp?'<b>Het antwoord is:</b> ':'<b>Net niet.</b> Het moet zijn: ')+woShow(w,r,false)
@@ -6070,7 +6072,7 @@ function startOverhoren(){
   let ws=wjAll(wo.th).filter(w=>wo.src==='all'||wjSeen(w.fa));
   if(ws.length<4)return false;
   const due=new Set(dueWords().map(w=>w.fa));
-  ws=shuffle(ws).sort((a,b)=>(due.has(b.fa)?1:0)-(due.has(a.fa)?1:0)).slice(0,wo.n);
+  const ms=wo.miss||{};ws=shuffle(ws).sort((a,b)=>((ms[b.fa]||0)>0?2:0)+(due.has(b.fa)?1:0)-((ms[a.fa]||0)>0?2:0)-(due.has(a.fa)?1:0)||(ms[b.fa]||0)-(ms[a.fa]||0)).slice(0,wo.n);
   let pool=wjAll('').filter(w=>wjSeen(w.fa)||ws.includes(w));
   if(pool.length<12){const have=new Set(pool.map(w=>w.fa));pool=pool.concat(wjAll('').filter(w=>!have.has(w.fa)&&flen(w)<=4).slice(0,14));}
   const items=form=>{
@@ -6092,12 +6094,12 @@ function woPopup(card,close){
     const ths=[...new Set(all.map(w=>w.th).filter(Boolean))];
     const lab=t=>'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">'+t+'</p>';
     const chk=(id,v,t,on)=>'<label style="display:flex;gap:10px;align-items:center;padding:2px 0;min-height:0;text-align:left"><input type="checkbox" data-'+id+'="'+v+'"'+(on?' checked':'')+' style="width:20px;height:20px;min-height:0;padding:0;margin:0;flex:none"><span>'+t+'</span></label>';
-    card.innerHTML='<h2>Woordjes overhoren</h2><p style="text-align:left;font-size:.95rem">Overhoor jezelf, zoals vroeger met WRTS. Een fout antwoord komt later nog een keer terug. Je kent nu <b>'+seen+'</b> woorden.</p>'
+    card.innerHTML='<h2>Woordjes overhoren</h2><p style="text-align:left;font-size:.95rem">Overhoor jezelf, zoals vroeger met WRTS. Een fout antwoord komt later nog een keer terug, en woorden die je vaak fout hebt komen de volgende keer als eerste weer aan bod. Je kent nu <b>'+seen+'</b> woorden.</p>'
       +lab('Welke richtingen?')+WO_DIRS.map(d=>chk('d',d[0],d[1],wo.dirs.includes(d[0]))).join('')
       +lab('Hoe overhoor je?')+segHTML('woF',[['mc','Meerkeuze'],['both','Eerst keuze, dan typen'],['type','Typen']],wo.form)
-      +lab('Laat zien (naast het woord en na je antwoord)')
+      +lab('Laat zien (bij de vraag, bij de antwoordkeuzes en na je antwoord)')
       +chk('s','fa','Farsi-schrift',wo.show.fa)+chk('s','tr','Fonetisch (uitspraak)',wo.show.tr)+chk('s','nl','Nederlands',wo.show.nl)
-      +'<p class="muted" style="text-align:left;font-size:.85rem">Het antwoord dat je moet geven zie je nooit vooraf. Zet je alles uit, dan zie je alleen de vraag.</p>'
+      +'<p class="muted" style="text-align:left;font-size:.85rem">Bij Nederlands → fonetisch zie je met Schrift aan het schrift bij alle antwoordkeuzes (niet alleen bij het goede); bij Nederlands → schrift geldt dat voor Fonetisch. Bij fonetisch → Nederlands zie je met Schrift aan het schrift bij de vraag. Zet je alles uit, dan zie je alleen de vraag.</p>'
       +lab('Welke woorden?')+segHTML('woS',[['seen','Mijn woordjes'],['all','Alle woorden']],wo.src)
       +'<select id="woT" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:inherit"><option value="">Alle thema\'s</option>'+ths.map(t=>'<option value="'+esc(t)+'"'+(t===wo.th?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
       +lab('Aantal woorden')+segHTML('woN',[[5,'5'],[10,'10'],[20,'20'],[30,'30']],wo.n)
