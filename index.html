@@ -356,9 +356,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='3.2';
+const VERSION='3.3';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: het woordenboek laat nu meerdere betekenissen zien, zoals een echt woordenboek, met korte uitleg bij lastige woorden en knoppen naar woorden met dezelfde betekenis (zoals tekrâr en morur voor herhaling). Er zijn ook ruim 35 nieuwe woorden bij.';
+const WHATSNEW='Nieuw: het woordenboek is flink uitgebreid met ruim 1200 woorden en namen, zoals gordijn, kachel en stofzuiger. Veel woorden hebben meerdere betekenissen en een korte uitleg, werkwoorden laten hun tegenwoordige stam zien, en je kunt ze ook oefenen.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -1040,11 +1040,471 @@ const VOCAB=(function(){let th='';return `
 کلمه|kalame|woord
 پاسخ|pâsokh|antwoord, reactie|Formeler dan جواب.
 پرسش|porsesh|vraag|Formeler dan سؤال.
-مسئله|mas'ale|probleem, kwestie
+مسئله|mas’ale|probleem, kwestie
 یاری|yâri|hulp, steun
 نیک|nik|goed, mooi|Literair.
 جناب|jenâb|meneer, excellentie|Beleefde aanspreektitel.
 بار|bâr|keer, last, lading|Bij tellen: یک بار is één keer.
+# Cultuur en samenleving
+سنت|sonnat|traditie|
+اسلام|eslâm|islam|
+مسلمان|mosalmân|moslim|
+مسیحی|masihi|christelijk, christen|
+یهودی|yahudi|joods, jood|
+حکومت|hokumat|bestuur, heerschappij|
+ایرانی|irâni|Iraans, Iraniër|
+اروپا|orupâ|Europa|
+آسیا|âsiyâ|Azië|
+امریکا|âmrikâ|Amerika|
+سیاست|siyâsat|politiek|Ook: beleid.
+اقتصاد|eghtesâd|economie|
+جامعه|jâme’e|samenleving, maatschappij|
+دموکراسی|demokrâsi|democratie|
+انتخابات|entekhâbât|verkiezingen|
+انتخاب|entekhâb|keuze|
+رای|ra’y|stem, mening, oordeel|Ook: een stem bij verkiezingen.
+ترانه|tarâne|lied|
+تار|târ|tar, draad|Een snaarinstrument, en ook: draad.
+دف|daf|daf|Een grote frame drum.
+گیتار|gitâr|gitaar|
+پیانو|piyâno|piano|
+ویولن|violon|viool|
+رقص|raghs|dans|
+هنر|honar|kunst, vaardigheid|
+شاهنامه|shâhnâme|Sjahnameh|Het grote epos van Ferdowsi.
+حافظ|hâfez|Hafez|De beroemde dichter uit Shiraz.
+مولانا|mowlânâ|Roemi|De dichter bekend als Rumi.
+سعدی|sa’di|Saadi|Een klassieke dichter uit Shiraz.
+فردوسی|ferdowsi|Ferdowsi|De dichter van de Sjahnameh.
+# Dieren
+حیوان|heyvân|dier|
+خوک|khuk|varken|
+غاز|ghâz|gans|
+گنجشک|gonjeshk|mus|
+جغد|joghd|uil|
+نهنگ|nahang|walvis|
+دلفین|dolfin|dolfijn|
+زرافه|zarâfe|giraf|
+پشه|pashe|mug|
+کرم|kerm|worm, made|Ook: crème, zoals gezichtscrème.
+گوزن|gavazn|hert|
+آهو|âhu|gazelle|
+شغال|shaghâl|jakhals|
+# Eigenschappen
+بدجنس|badjens|gemeen|
+باهوش|bâhush|slim, intelligent|
+احمق|ahmagh|dom, dwaas|
+دیوانه|divâne|gek, waanzinnig|
+عاقل|âghel|verstandig|
+شجاع|shojâ|dapper, moedig|
+ترسو|tarsu|bang, laf|
+تنبل|tanbal|lui|
+کوشا|kushâ|ijverig, hardwerkend|
+صادق|sâdegh|eerlijk, oprecht|
+دروغگو|dorughgu|leugenaar|
+باادب|bâadab|beleefd, welopgevoed|
+بیادب|biadab|onbeleefd|
+آرام|ârâm|rustig, kalm, stil|
+شلوغ|sholugh|druk, rumoerig|
+ضخیم|zakhim|dik (voorwerp)|
+نازک|nâzok|dun, fijn, teer|
+چاق|châgh|dik, dikke persoon|
+لاغر|lâghar|dun, mager|
+قوی|ghavi|sterk|
+ضعیف|za’if|zwak|
+کند|kond|langzaam, bot|Ook: bot, zoals een bot mes.
+کهنه|kohne|oud, versleten|
+خنک|khonak|koel, fris|
+مرطوب|martub|vochtig|
+خشک|khoshk|droog|
+تر|tar|nat, vers|
+روشن|roshan|licht, helder, aan|Ook: aan, van een lamp.
+تاریک|târik|donker|
+خاموش|khâmush|uit, stil|Een lamp die uit is, of een stille persoon.
+ساده|sâde|eenvoudig, simpel, gewoon|
+پیچیده|pichide|ingewikkeld|
+لازم|lâzem|nodig, noodzakelijk|
+غیرممکن|gheyrmomken|onmogelijk|
+واقعی|vâghe’i|echt, werkelijk|
+عجیب|ajib|vreemd, raar|
+معروف|ma’ruf|beroemd, bekend|
+مشهور|mashhur|beroemd|
+آزاد|âzâd|vrij|
+مجبور|majbur|verplicht, gedwongen|
+غایب|ghâyeb|afwezig|
+زنده|zende|levend|
+مرده|morde|dood, overleden|
+بیدار|bidâr|wakker|
+خوابیده|khâbide|slapend, liggend|
+مست|mast|dronken|
+عصبانی|asabâni|boos, kwaad|
+مغرور|maghrur|trots, arrogant|
+خجالتی|khejâlati|verlegen|
+کنجکاو|konjkâv|nieuwsgierig|
+سرگرم|sargarm|bezig, vermaakt|
+راضی|râzi|tevreden|
+ناراضی|nârâzi|ontevreden|
+بدبخت|badbakht|ongelukkig, ellendig|
+# Eten en drinken
+انجیر|anjir|vijg|
+گوجه|gowje|tomaat|Kort voor گوجهفرنگی.
+قارچ|ghârch|champignon, paddenstoel|
+لوبیا|lubiyâ|bonen|
+عدس|adas|linzen|
+نخود|nokhod|kikkererwten|
+لذیذ|lazid|heerlijk, lekker|Formeler dan خوشمزه.
+# Familie
+پسرعمو|pesaramu|neef|
+دخترعمو|dokhtaramu|nicht|
+شوهر|shohar|echtgenoot, man|
+عروس|arus|bruid, schoondochter|
+داماد|dâmâd|bruidegom, schoonzoon|
+نوزاد|navzâd|pasgeborene|
+فامیل|fâmil|familie, achternaam|Zowel de familie als de achternaam.
+خویشاوند|khishâvand|familielid|
+میزبان|mizbân|gastheer, gastvrouw|
+# Geld en winkelen
+ریال|riyâl|rial|De officiële munteenheid van Iran.
+دلار|dolâr|dollar|
+یورو|yuro|euro|
+بانکی|bânki|van de bank|
+حساب|hesâb|rekening, berekening, hoeveelheid|Ook: rekenen, of een bankrekening.
+کارت|kârt|kaart, pas|
+نقد|naghd|contant, kritiek|Ook: kritiek of recensie.
+خرید|kharid|aankoop, het winkelen|
+فروش|forush|verkoop|
+تخفیف|takhfif|korting|
+فاکتور|fâktor|factuur|
+قرض|gharz|lening, schuld|
+سکه|sekke|munt|
+ثروتمند|servatmand|rijk|
+حقوق|hoghugh|salaris, rechten|Ook: recht en rechten, zoals in het vak rechten.
+مالیات|mâliyât|belasting|
+# Getallen
+شصت|shast|zestig|
+هفتاد|haftâd|zeventig|
+هشتاد|hashtâd|tachtig|
+نود|navad|negentig|
+میلیون|milyun|miljoen|
+نیم|nim|half|
+چهارم|chahârom|vierde|
+زوج|zowj|even, paar|Ook: een echtpaar.
+فرد|fard|oneven, persoon|Ook: een persoon.
+صفر|sefr|nul|
+بیشتر|bishtar|meer|
+کمتر|kamtar|minder|
+اندازه|andâze|maat, grootte|Ook: genoeg.
+تعداد|te’dâd|aantal|
+نصف|nesf|helft|
+# Gevoel en taal
+احساس|ehsâs|gevoel, besef|
+نفرت|nefrat|haat|
+خشم|khashm|woede|
+خاطره|khâtere|herinnering|
+ایده|ide|idee|
+ذهن|zehn|geest, verstand|
+حقیقت|haghighat|waarheid|
+دروغ|dorugh|leugen|
+راز|râz|geheim|
+شک|shak|twijfel|
+اطمینان|etminân|zekerheid, vertrouwen|
+اعتماد|e’temâd|vertrouwen|
+احترام|ehterâm|respect|
+شرم|sharm|schaamte|
+غرور|ghorur|trots|
+حسادت|hesâdat|jaloezie|
+دلتنگی|deltangi|heimwee, verlangen|Het gevoel dat je iemand mist.
+تنهایی|tanhâyi|eenzaamheid|
+آرامش|ârâmesh|rust, kalmte|
+نگرانی|negarâni|zorg, bezorgdheid|
+خستگی|khastegi|vermoeidheid|
+فریاد|faryâd|kreet, geschreeuw|
+پیام|payâm|boodschap, bericht|
+مثال|mesâl|voorbeeld|
+دلیل|dalil|reden, bewijs|
+نتیجه|natije|resultaat, gevolg|
+علت|ellat|oorzaak|
+هدف|hadaf|doel|
+فرصت|forsat|kans, gelegenheid|
+تجربه|tajrobe|ervaring, proef|
+عادت|âdat|gewoonte|
+تفاوت|tafâvot|verschil|
+شباهت|shabâhat|gelijkenis|
+حق|hagh|recht, waarheid|Ook: waarheid of rechtvaardigheid.
+عدالت|edâlat|rechtvaardigheid|
+# Gezondheid
+بیمار|bimâr|ziek, patiënt|
+داروخانه|dârukhâne|apotheek|
+دارو|dâru|medicijn|
+قرص|ghors|pil, tablet|
+آمپول|âmpul|injectie, spuit|
+تب|tab|koorts|
+سرما|sarmâ|kou, verkoudheid, koude|Ook: kou van het weer.
+سرفه|sorfe|hoest|
+سردرد|sardard|hoofdpijn|
+درد|dard|pijn|
+زخم|zakhm|wond|
+استراحت|esterâhat|rust, pauze|
+ورزش|varzesh|sport, lichaamsbeweging|
+رژیم|rezhim|dieet|
+تندرستی|tandorosti|gezondheid, welzijn|Dichterlijker dan سلامتی.
+# Huis
+پرده|parde|gordijn, scherm|Ook gebruikt voor het gordijn van een toneel of bioscoop.
+قالی|ghâli|Perzisch tapijt|Een geknoopt tapijt, vaak met een rijk patroon.
+مبل|mobl|bank, meubel|Het woord geldt voor een bank of fauteuil, en voor meubels in het algemeen.
+کاناپه|kânâpe|bank, sofa|
+بالش|bâlesh|kussen|
+پتو|patu|deken|
+ملافه|malâfe|laken|
+تشک|toshak|matras|
+کمد|komod|kast, ladekast|
+قفسه|ghafase|plank, rek|
+لامپ|lâmp|lamp, gloeilamp|
+کف|kaf|vloer, schuim, handpalm|Drie betekenissen die alleen uit de context blijken.
+راهرو|râhro|gang, hal|
+دستشویی|dastshuyi|toilet, wc|Letterlijk: plek om je handen te wassen.
+بالکن|bâlkon|balkon|
+بام|bâm|dak|
+ساختمان|sâkhtemân|gebouw, bouw|
+آپارتمان|âpârtemân|appartement, flat|
+طبقه|tabaghe|verdieping, laag, klasse|Ook een sociale klasse.
+آسانسور|âsânsor|lift|
+قفل|ghofl|slot|
+زنگ|zang|bel, rinkel, roest|Telefoneren zeg je met زنگ زدن.
+بخاری|bokhâri|kachel, verwarming|
+کولر|kuler|airco, koeler|
+یخچال|yakhchâl|koelkast|
+اجاق|ojâgh|fornuis, haard|
+جارو|jâru|bezem, stofzuiger|De stofzuiger heet vaak جارو برقی: elektrische bezem.
+سطل|satl|emmer|
+زباله|zobâle|afval, vuilnis|
+صابون|sâbun|zeep|
+حوله|hule|handdoek|
+مسواک|mesvâk|tandenborstel|
+شیشه|shishe|glas, fles, ruit|
+کارد|kârd|mes|
+استکان|estekân|theeglaasje|Het kleine glaasje waaruit thee wordt gedronken.
+قابلمه|ghâblame|kookpan|
+تابه|tâbe|koekenpan|
+سینی|sini|dienblad|
+کاسه|kâse|kom, schaal|
+سفره|sofre|tafelkleed, gedekte tafel|Een kleed op de grond of tafel waaraan gegeten wordt.
+# Kleding
+دامن|dâman|rok|Ook: schoot.
+پالتو|pâlto|winterjas, jas|
+دمپایی|dampâyi|slippers, pantoffels|
+انگشتر|angoshtar|ring|
+گردنبند|gardanband|ketting|
+چادر|châdor|chador, tent|Ook een tent.
+کراوات|karâvât|stropdas|
+کمربند|kamarband|riem|
+جیب|jib|zak|
+دکمه|dokme|knoop, knop|Ook de knop van een apparaat.
+زیپ|zip|rits|
+بلوز|bluz|blouse|
+تیشرت|tishert|t-shirt|
+مانتو|mânto|mantel, lange jas|Een lange blouse of jas die veel vrouwen in Iran dragen.
+# Kleine woorden
+کیست|kist|wie is het|
+کدوم|kodum|welke|Spreektaal.
+چندتا|chandtâ|hoeveel stuks|
+زیرا|zirâ|omdat|Formeel.
+بی|bi|zonder|
+بر|bar|op, over|Formeel.
+بالای|bâlâye|boven|
+پیش|pish|bij, vóór, naar|Ook: eerder, zoals پیش از.
+حتی|hatta|zelfs|
+مانند|mânand|zoals, als|Formeler dan مثل.
+مگر|magar|behalve, tenzij, of dan|Ook in vragen, zoals مگر نه؟ (toch?).
+نیز|niz|ook|Formeel.
+واقعا|vâghe’an|echt, werkelijk|
+باز|bâz|weer, open|Ook: open, zoals een open deur.
+فورا|fowran|meteen, onmiddellijk|
+# Kleuren
+مشکی|meshki|zwart|Spreektaal voor zwart.
+سرخ|sorkh|rood|Dichterlijker dan قرمز.
+کرم|krem|crème, beige|Ook een gezichtscrème.
+# Leren en school
+پاککن|pâkkon|gum|
+نمره|nomre|cijfer, punt|
+مشق|mashgh|huiswerk, oefening|
+تحصیل|tahsil|studie, opleiding|
+علم|elm|wetenschap, kennis|
+پژوهش|pazhuhesh|onderzoek|
+جغرافیا|joghrâfiyâ|aardrijkskunde|
+ریاضی|riyâzi|wiskunde|
+فیزیک|fizik|natuurkunde|
+شیمی|shimi|scheikunde|
+ترجمه|tarjome|vertaling|
+فرهنگ|farhang|cultuur, woordenboek|Ook: woordenboek, bijvoorbeeld فرهنگ لغت.
+# Lichaam
+بدن|badan|lichaam|
+پیشانی|pishâni|voorhoofd|
+دماغ|damâgh|neus, hersenen, humeur|In spreektaal ook: neus.
+گونه|gune|wang|
+چانه|châne|kin|
+آرنج|ârenj|elleboog|
+مچ|mach|pols, enkel|
+سینه|sine|borst|
+کمر|kamar|middel, onderrug|
+ران|rân|dij|
+ساق|sâgh|onderbeen, kuit|
+قدم|ghadam|stap, voet|Ook: een stap.
+رگ|rag|ader|
+مغز|maghz|hersenen, pit, kern|Ook: de pit van een noot.
+ریه|rie|long|
+کبد|kabed|lever|
+کلیه|kolye|nier|
+معده|me’de|maag|
+نفس|nafas|adem|
+اشک|ashk|traan|
+عرق|araq|zweet|Ook: een gedistilleerd kruidenwater, zoals عرق نعناع (muntwater).
+# Mensen en werk
+کارگر|kârgar|arbeider, werknemer|
+کارمند|kârmand|ambtenaar, medewerker|
+مدیر|modir|directeur, manager|
+وکیل|vakil|advocaat|
+قاضی|ghâzi|rechter|
+خبرنگار|khabarnegâr|journalist|
+شاعر|shâ’er|dichter|
+هنرمند|honarmand|kunstenaar|
+نقاش|naghghâsh|schilder|
+بازیگر|bâzigar|acteur, speler|
+ورزشکار|varzeshkâr|sporter|
+فروشنده|forushande|verkoper|
+خریدار|kharidâr|koper|
+آشپز|âshpaz|kok|
+خلبان|khalabân|piloot|
+سرباز|sarbâz|soldaat|
+دشمن|doshman|vijand|
+انسان|ensân|mens|
+آدم|âdam|mens, persoon, Adam|Spreektaal voor persoon.
+پیرمرد|piremard|oude man|
+پیرزن|pirzan|oude vrouw|
+نوجوان|nojavân|tiener|
+مشتری|moshtari|klant|
+# Natuur en weer
+طبیعت|tabi’at|natuur|
+دره|darre|vallei|
+دشت|dasht|vlakte|
+کویر|kavir|zoutwoestijn|De grote zoutwoestijnen van Iran.
+ساحل|sâhel|kust, strand|
+جزیره|jazire|eiland|
+شن|shen|zand|
+برگ|barg|blad|
+شاخه|shâkhe|tak|
+ریشه|rishe|wortel|
+چمن|chaman|gras, grasveld|
+دانه|dâne|zaad, korrel|
+تگرگ|tagarg|hagel|
+مه|meh|mist|
+رعد|ra’d|donder|
+سیل|seyl|overstroming|
+زلزله|zelzele|aardbeving|
+گرما|garmâ|hitte, warmte|
+قمر|ghamar|maan|Dichterlijk, naast ماه.
+# Plaatsen en reizen
+استان|ostân|provincie|
+میدان|meydân|plein, veld|
+مغازه|maghâze|winkel|
+کافه|kâfe|café|
+مسافرخانه|mosâferkhâne|pension, herberg|
+کلیسا|kelisâ|kerk|
+موزه|muze|museum|
+اداره|edâre|kantoor, dienst|
+بانک|bânk|bank|
+پست|post|post, functie|Ook: een functie of baan.
+بندر|bandar|haven|
+مرز|marz|grens|
+مسافر|mosâfer|reiziger, passagier|
+گردشگر|gardeshgar|toerist|
+گذرنامه|gozarnâme|paspoort|
+چمدان|chamedân|koffer|
+نقشه|naghshe|kaart, plan|
+آدرس|âdres|adres|
+مقصد|maghsad|bestemming, doel|
+مبدا|mabdâ|vertrekpunt, oorsprong|
+ویزا|vizâ|visum|
+اقامت|eghâmat|verblijf, vestiging|
+کشتی|keshti|schip|
+قایق|ghâyegh|boot|
+موتور|motor|motor, scooter|Ook: motor in een apparaat.
+تاکسی|tâksi|taxi|
+مترو|metro|metro|
+ترافیک|terâfik|verkeer, file|
+بنزین|benzin|benzine|
+پارکینگ|pârking|parkeerplaats, garage|
+تصادف|tasâdof|ongeluk, botsing|
+مستقیم|mostaghim|rechtdoor, direct|
+روبرو|ruberu|tegenover|
+وسط|vasat|midden|
+# Sport en spel
+فوتبال|futbâl|voetbal|
+والیبال|vâlibâl|volleybal|
+بسکتبال|basketbâl|basketbal|
+تنیس|tenis|tennis|
+شنا|shenâ|zwemmen|
+کشتی|koshti|worstelen|Een nationale sport in Iran. Het schip is کشتی met een andere klinker: keshti.
+شطرنج|shatranj|schaken|
+بازی|bâzi|spel, wedstrijd|
+بازیکن|bâzikon|speler|
+تیم|tim|team|
+مسابقه|mosâbeghe|wedstrijd, competitie|
+برنده|barande|winnaar|
+بازنده|bâzande|verliezer|
+توپ|tup|bal, kanon|Ook: een kanon.
+مربی|morabbi|trainer, coach|
+تماشاگر|tamâshâgar|toeschouwer|
+ورزشگاه|varzeshgâh|stadion|
+باشگاه|bâshgâh|club, sportschool|
+کوهنوردی|kuhnavardi|bergwandelen|
+# Techniek
+رایانه|râyâne|computer|Formeler dan کامپیوتر.
+لپتاپ|laptâp|laptop|
+پیامک|payâmak|sms|
+اینترنت|internet|internet|
+سایت|sâyt|website|
+اپلیکیشن|aplikeyshn|app|
+ویدیو|vidiyo|video|
+دستگاه|dastgâh|apparaat, systeem|
+ربات|robât|robot|
+چاپگر|châpgar|printer|
+فایل|fâyl|bestand|
+پوشه|pushe|map|
+ذخیره|zakhire|opslag, voorraad|
+شبکه|shabake|netwerk, zender|Ook: een tv-zender.
+# Tijd
+زمان|zamân|tijd, tijdperk|
+قرن|gharn|eeuw|
+پریروز|pariruz|eergisteren|
+قدیم|ghadim|vroeger, oud|
+عید|eid|feest, feestdag|
+# Werkwoorden
+کشتن|koshtan|doden|Tegenwoordige stam: کش-.
+کندن|kandan|graven, uittrekken|Tegenwoordige stam: کن-.
+بافتن|bâftan|breien, weven|Tegenwoordige stam: باف-.
+شناختن|shenâkhtan|kennen, herkennen|Tegenwoordige stam: شناس-.
+توانستن|tavânestan|kunnen|Tegenwoordige stam: توان-.
+باید|bâyad|moeten|Staat zonder vervoeging bij een ander werkwoord.
+جستن|jostan|zoeken, springen|Tegenwoordige stam: جو-. Literair.
+باختن|bâkhtan|verliezen (een spel)|Tegenwoordige stam: باز-.
+شمردن|shomordan|tellen|Tegenwoordige stam: شمار-.
+گذشتن|gozashtan|voorbijgaan, doorgaan|Tegenwoordige stam: گذر-.
+پسندیدن|pasandidan|goedkeuren, mooi vinden|Tegenwoordige stam: پسند-.
+نگریستن|negaristan|kijken, aankijken|Tegenwoordige stam: نگر-. Formeel.
+اندیشیدن|andishidan|denken, nadenken|Tegenwoordige stam: اندیش-. Formeel.
+نواختن|navâkhtan|spelen (instrument), strelen|Tegenwoordige stam: نواز-.
+سرودن|sorudan|dichten, zingen|Tegenwoordige stam: سرا-. Literair.
+خفتن|khoftan|slapen|Tegenwoordige stam: خواب-. Literair.
+چیدن|chidan|plukken, rangschikken|Tegenwoordige stam: چین-.
+برداشتن|bardâshtan|oppakken, wegnemen|Tegenwoordige stam: بردار-.
+فهماندن|fahmândan|duidelijk maken|Tegenwoordige stam: فهمان-.
+پوشاندن|pushândan|bedekken|Tegenwoordige stam: پوشان-.
+خوراندن|khorândan|voeren, laten eten|Tegenwoordige stam: خوران-.
+چشیدن|chashidan|proeven|Tegenwoordige stam: چش-.
+بوییدن|buyidan|ruiken|Tegenwoordige stam: بو-.
+پذیرفتن|paziroftan|accepteren, ontvangen|Tegenwoordige stam: پذیر-.
+زاییدن|zâyidan|baren|Tegenwoordige stam: زا-.
 `.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(l=>{if(l[0]==='#'){th=l.slice(1).trim();return [];}const a=l.split('|');return [{fa:a[0],tr:a[1],nl:a[2],th,note:a[3]||''}];});})();
 
 // Word lessons: [word, transliteration, Dutch, how to read it; unwritten vowels in brackets]
@@ -2726,6 +3186,33 @@ const loose=t=>t.replace(/e/g,'i').replace(/o/g,'u');
 // Dutch word stems, so that herhalen and herhaling find each other
 const nlStem=w=>w.length>4?w.replace(/(ingen|ing|en|e|s)$/,''):w;
 
+const DICTW=(function(){let th='';return `
+# Cultuur en samenleving
+سه‌تار|setâr|setar|Een Perzisch snaarinstrument met drie snaren.
+# Dieren
+لاک‌پشت|lâkposht|schildpad|
+# Eten en drinken
+تخم‌مرغ|tokhmemorgh|ei|
+سیب‌زمینی|sibzamini|aardappel|
+آب‌میوه|âbmive|vruchtensap|
+# Gevoel en taal
+ضرب‌المثل|zarbolmasal|spreekwoord|
+# Kleuren
+قهوه‌ای|ghahve’i|bruin|
+نقره‌ای|noghre’i|zilverkleurig|
+# Leren en school
+خط‌کش|khatkesh|liniaal|
+زیست‌شناسی|zistshenâsi|biologie|
+# Mensen en werk
+رئیس|ra’is|baas, voorzitter|
+دانش‌آموز|dâneshâmuz|leerling|
+# Sport en spel
+تخته‌نرد|takhtenard|backgammon|
+پیاده‌روی|piyâderavi|wandeling|
+# Tijd
+نیم‌شب|nimeshab|middernacht|
+پس‌فردا|pasfardâ|overmorgen|
+`.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(l=>{if(l[0]==='#'){th=l.slice(1).trim();return [];}const a=l.split('|');return [{fa:a[0],tr:a[1],nl:a[2],th,note:a[3]||''}];});})();
 const SENSES=`
 شیر|shir|kraan
 گل|gol|doelpunt (voetbal)
@@ -2752,7 +3239,577 @@ const SENSES=`
 عشق|eshgh|passie
 تکرار|tekrâr|repetitie
 تمرین|tamrin|training, opdracht
-`.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const a=l.split('|');return {fa:a[0],tr:a[1],nl:a[2]};});
+
+فرش|farsh|vloerkleed, tapijt|Het geknoopte Perzische tapijt heet ook قالی.
+صندلی|sandali|stoel, zetel|
+میز|miz|tafel, bureau|
+تخت|takht|bed, bedstee, troon|Ook een verhoogd plat bed om op te zitten of te eten.
+کتابخانه|ketâbkhâne|boekenkast, bibliotheek|Betekent zowel de kast thuis als de openbare bibliotheek.
+آینه|âyene|spiegel|
+چراغ|cherâgh|lamp, licht, verkeerslicht|Ook in چراغ قرمز: rood licht.
+پنجره|panjare|raam|
+در|dar|deur, in, op|Als voorzetsel betekent het in of op.
+دیوار|divâr|muur|
+سقف|saghf|plafond, dak|
+پله|pelle|trap, trede|
+آشپزخانه|âshpazkhâne|keuken|
+حمام|hammâm|badkamer, badhuis|
+اتاق|otâgh|kamer|
+حیاط|hayât|binnenplaats, tuin|Een omsloten tuin of plein midden in het huis.
+باغ|bâgh|tuin, boomgaard|
+شانه|shâne|kam, schouder|Beide betekenissen komen veel voor.
+ظرف|zarf|vaatwerk, schaal, bak|Ook: de afwas, ظرف شستن is afwassen.
+بشقاب|boshghâb|bord|
+قاشق|ghâshogh|lepel|
+چنگال|changâl|vork|
+چاقو|châghu|mes, zakmes|
+لیوان|livân|glas, beker|
+فنجان|fenjân|kopje|
+قوری|ghuri|theepot|
+کتری|ketri|waterketel|
+سماور|samâvar|samowaar, theeketel|Het traditionele apparaat om thee mee te zetten.
+لباس|lebâs|kleding, kleren, jurk|Het algemene woord voor kleding.
+پیراهن|pirâhan|overhemd, jurk, hemd|
+شلوار|shalvâr|broek|
+کت|kot|jas, colbert|
+کلاه|kolâh|hoed, pet, muts|
+جوراب|jurâb|sokken, kous|
+کفش|kafsh|schoenen|
+کیف|kif|tas, portemonnee, genot|Ook: plezier, kif dâshtan is genieten.
+عینک|einak|bril|
+ساعت|sâ’at|klok, horloge, uur|Ook: uur, bijvoorbeeld ساعت سه is drie uur.
+دستکش|dastkesh|handschoen|
+شال|shâl|sjaal, omslagdoek|
+روسری|rusari|hoofddoek, sjaal|
+سر|sar|hoofd, begin, uiteinde|Ook: begin of uiteinde van iets.
+صورت|surat|gezicht, vorm, rekening|Ook: vorm, wijze, en de rekening in een restaurant.
+مو|mu|haar|
+ابرو|abru|wenkbrauw|
+مژه|mozhe|wimper|
+گوش|gush|oor|
+بینی|bini|neus|
+دهان|dahân|mond|
+لب|lab|lip, rand|
+زبان|zabân|tong, taal|
+دندان|dandân|tand|
+گردن|gardan|nek, hals|
+بازو|bâzu|bovenarm, arm|
+انگشت|angosht|vinger, teen|
+ناخن|nâkhon|nagel|
+شکم|shekam|buik|
+پشت|posht|rug, achter|Ook: achter, zoals in پشت در.
+زانو|zânu|knie|
+استخوان|ostokhân|bot|
+پوست|pust|huid, schil|
+خون|khun|bloed|
+صدا|sedâ|geluid, stem, roep|
+خانواده|khânevâde|gezin, familie|
+پدر|pedar|vader|
+مادر|mâdar|moeder|
+پسر|pesar|zoon, jongen|
+دختر|dokhtar|dochter, meisje|
+برادر|barâdar|broer|
+خواهر|khâhar|zus|
+پدربزرگ|pedarbozorg|opa|
+مادربزرگ|mâdarbozorg|oma|
+عمو|amu|oom (van vaders kant)|
+عمه|amme|tante (zus van je vader)|
+دایی|dâyi|oom (broer van je moeder)|
+خاله|khâle|tante (zus van je moeder)|
+نوه|navâde|kleinkind|
+همسر|hamsar|partner, echtgenoot of echtgenote|Neutraal voor man of vrouw.
+زن|zan|vrouw, echtgenote|Ook een vrouw in het algemeen.
+مرد|mard|man|Ook: de man, maar ook de verleden tijd van مردن.
+نامزد|nâmzad|verloofde, kandidaat|
+بچه|bachche|kind, baby|
+همسایه|hamsâye|buur|
+مهمان|mehmân|gast|
+سلامتی|salâmati|gezondheid|Ook gezegd als toost: salâmati!
+مریض|mariz|ziek, patiënt|Spreektaal voor ziek.
+دکتر|doktor|dokter, arts|
+پزشک|pezeshk|arts|Formeler dan دکتر.
+پرستار|parastâr|verpleegkundige|
+بیمارستان|bimârestân|ziekenhuis|
+شکستن|shekastan|breken, stukgaan|Tegenwoordige stam: شکن-.
+خواب|khâb|slaap, droom|Ook een droom: خواب دیدن is dromen.
+گربه|gorbe|kat|
+سگ|sag|hond|Spreektaal; ook gebruikt als scheldwoord.
+اسب|asb|paard|
+گاو|gâv|koe, stier|
+گوسفند|gusfand|schaap|
+بز|boz|geit|
+مرغ|morgh|kip, vogel|Ook: kippenvlees.
+خروس|khorus|haan|
+اردک|ordak|eend|
+کبوتر|kabutar|duif|
+عقاب|oghâb|arend|
+طوطی|tuti|papegaai|
+پرنده|parande|vogel|
+ماهی|mâhi|vis|
+خرس|khers|beer|
+گرگ|gorg|wolf|
+روباه|rubâh|vos|
+شیر|shir|leeuw, melk|
+ببر|babr|tijger|
+پلنگ|palang|panter, luipaard|
+فیل|fil|olifant|
+میمون|meymun|aap|
+خرگوش|khargush|konijn, haas|
+موش|mush|muis, rat|
+مار|mâr|slang|
+قورباغه|ghurbâghe|kikker|
+مورچه|murche|mier|
+مگس|magas|vlieg|
+زنبور|zanbur|bij, wesp|
+پروانه|parvâne|vlinder|
+عنکبوت|ankabut|spin|
+شتر|shotor|kameel|
+الاغ|olâgh|ezel|
+زمین|zamin|aarde, grond, land|Ook de planeet Aarde en een veld.
+آسمان|âsemân|hemel, lucht|
+خورشید|khorshid|zon|
+ستاره|setâre|ster|
+کوه|kuh|berg|
+جنگل|jangal|bos, woud|
+بیابان|biyâbân|woestijn|
+رودخانه|rudkhâne|rivier|
+دریا|daryâ|zee|
+دریاچه|daryâche|meer|
+آب|âb|water, sap|Ook: sap, zoals آب پرتقال (sinaasappelsap).
+آتش|âtash|vuur, brand|
+خاک|khâk|aarde, grond, stof|Ook: stof of land.
+سنگ|sang|steen, rots|
+گل|gol|bloem, modder, doelpunt|Ook: een doelpunt in voetbal.
+درخت|derakht|boom|
+علف|alaf|gras, onkruid|
+میوه|mive|fruit, vrucht|
+باد|bâd|wind|
+باران|bârân|regen|
+برف|barf|sneeuw|
+ابر|abr|wolk|
+برق|bargh|bliksem, elektriciteit, stroom|Ook: stroom uit het stopcontact.
+طوفان|tufân|storm|
+هوا|havâ|lucht, weer|Ook: lucht, zoals in de lucht om te ademen.
+بهار|bahâr|lente|
+تابستان|tâbestân|zomer|
+پاییز|pâyiz|herfst|
+زمستان|zemestân|winter|
+فصل|fasl|seizoen, hoofdstuk|Ook een hoofdstuk van een boek.
+شمال|shomâl|noord, noorden|
+جنوب|jonub|zuid|
+شرق|shargh|oost|
+غرب|gharb|west|
+غذا|ghazâ|eten, maaltijd, gerecht|
+صبحانه|sobhâne|ontbijt|
+ناهار|nâhâr|lunch|
+شام|shâm|avondeten|Ook: avond.
+نان|nân|brood|
+برنج|berenj|rijst (ongekookt)|
+پلو|polo|rijst (gekookt)|De Perzische manier van rijst koken, met een korst onderin.
+چلو|cholo|gekookte rijst|Wit gekookte rijst die bij kebab hoort.
+کباب|kabâb|kebab, gegrild vlees|
+خورش|khoresh|stoofschotel|Een gerecht dat bij rijst wordt gegeten.
+آش|âsh|dikke soep|Zoals آش رشته.
+سوپ|sup|soep|
+سالاد|sâlâd|salade|
+ماست|mâst|yoghurt|
+پنیر|panir|kaas|
+کره|kare|boter|
+گوشت|gusht|vlees|
+سبزی|sabzi|groente, kruiden|Ook verse kruiden, zoals bij سبزی خوردن.
+سیب|sib|appel|
+پرتقال|porteghâl|sinaasappel|
+لیمو|limu|citroen|
+انار|anâr|granaatappel|
+انگور|angur|druif|
+هلو|holu|perzik|
+گیلاس|gilâs|kers|
+توت|tut|moerbei, bes|
+خربزه|kharboze|meloen|
+هندوانه|hendevâne|watermeloen|
+خرما|khormâ|dadel|
+گردو|gerdu|walnoot|
+بادام|bâdâm|amandel|
+پسته|peste|pistache|
+کشمش|keshmesh|rozijn|
+عسل|asal|honing|
+شکر|shekar|suiker|Ook: dank, in شکر خدا.
+نمک|namak|zout|
+فلفل|felfel|peper|
+زعفران|za’farân|saffraan|
+سیر|sir|knoflook, verzadigd, vol|Ook: verzadigd, zoals in سیر شدن.
+پیاز|piyâz|ui|
+هویج|havij|wortel|
+خیار|khiyâr|komkommer|
+کدو|kadu|pompoen, courgette|
+بادمجان|bâdemjân|aubergine|
+شیرینی|shirini|gebak, snoep, zoetigheid|
+شکلات|shokolât|chocolade|
+بستنی|bastani|ijs|
+کیک|keyk|cake, taart|
+چای|châi|thee|
+قهوه|ghahve|koffie|
+دوغ|dugh|dronk van yoghurt en water|Een verfrissend zuur drankje.
+نوشابه|nushâbe|frisdrank|
+گرسنه|gorosne|hongerig|
+تشنه|teshne|dorstig|
+ترش|torsh|zuur|
+شور|shur|zout, zilt|
+تلخ|talkh|bitter|
+شیرین|shirin|zoet|Ook als meisjesnaam.
+شهر|shahr|stad|
+روستا|rustâ|dorp|
+کشور|keshvar|land|
+خیابان|khiyâbân|straat, laan|
+کوچه|kuche|steeg, zijstraat|
+پل|pol|brug|
+جاده|jâde|weg|
+بازار|bâzâr|markt, bazaar|
+فروشگاه|forushgâh|winkel, warenhuis|
+رستوران|resturân|restaurant|
+هتل|hotel|hotel|
+مسجد|masjed|moskee|
+پارک|pârk|park|
+دانشگاه|dâneshgâh|universiteit|
+مدرسه|madrese|school|
+کلاس|kelâs|klas, les, lokaal|
+پلیس|polis|politie, agent|
+ایستگاه|istgâh|station, halte|
+فرودگاه|forudgâh|vliegveld|
+سفر|safar|reis, tocht|
+بلیط|bilit|kaartje, ticket|
+ماشین|mâshin|auto, machine|
+اتوبوس|otobus|bus|
+قطار|ghatâr|trein|
+هواپیما|havâpeymâ|vliegtuig|
+دوچرخه|docharkhe|fiets|
+راننده|rânande|bestuurder, chauffeur|
+چپ|chap|links|
+راست|râst|rechts|
+نزدیک|nazdik|dichtbij|
+دور|dur|ver, rond|Ook: een ronde, zoals een rondje of beurt.
+کنار|kenâr|naast, kant, rand|
+بالا|bâlâ|boven, omhoog|
+پایین|pâyin|onder, omlaag, beneden|
+جلو|jelo|voor, vooraan|
+عقب|aghab|achter, achteraan|
+شغل|shoghl|beroep, baan|
+کار|kâr|werk, zaak, taak|
+معلم|mo’alem|leraar|
+استاد|ostâd|hoogleraar, meester|Ook een meester in een vak.
+دانشجو|dâneshju|student|
+مهندس|mohandes|ingenieur|
+نویسنده|nevisande|schrijver|
+خواننده|khânande|zanger, lezer|
+نانوا|nânvâ|bakker|
+کشاورز|keshâvarz|boer|
+دوست|dust|vriend|
+مردم|mardom|mensen, volk|
+جوان|javân|jong, jongere|
+کودک|kudak|kind|Formeler dan بچه.
+شخص|shakhs|persoon|
+پول|pul|geld|
+قیمت|gheymat|prijs|
+ارزان|arzân|goedkoop|
+گران|gerân|duur|
+تومان|tumân|toman|De alledaagse munteenheid in Iran, tien keer een rial.
+ثروت|servat|rijkdom|
+فقیر|faghir|arm|
+کتاب|ketâb|boek|
+دفتر|daftar|schrift, kantoor|Ook een kantoor.
+مداد|medâd|potlood|
+خودکار|khodkâr|pen|
+تخته|takhte|bord, plank|
+درس|dars|les, vak|
+امتحان|emtehân|examen, toets|
+سوال|soâl|vraag|
+جواب|javâb|antwoord|
+معنی|ma’ni|betekenis|
+جمله|jomle|zin|
+حرف|harf|letter, woord, gesprek|Ook: iets zeggen, zoals حرف زدن. Ook: letter.
+کلمه|kalame|woord|
+الفبا|alefbâ|alfabet|
+خط|khat|lijn, schrift, regel|Ook: handschrift, en een telefoonlijn.
+نوشتن|neveshtan|schrijven|Tegenwoordige stam: نویس-.
+خواندن|khândan|lezen, zingen, roepen|Tegenwoordige stam: خوان-.
+فهمیدن|fahmidan|begrijpen, merken|Tegenwoordige stam: فهم-.
+دانستن|dânestan|weten|Tegenwoordige stam: دان-.
+یادگیری|yâdgiri|het leren|
+دانش|dânesh|kennis, wetenschap|
+تاریخ|târikh|geschiedenis, datum|Beide betekenissen zijn heel gewoon.
+ادبیات|adabiyât|literatuur|
+خوب|khub|goed, lekker, prima|Ook als antwoord: oké.
+بد|bad|slecht, kwaad|
+زشت|zesht|lelijk|
+مهربان|mehrabân|vriendelijk, lief|
+تمیز|tamiz|schoon, netjes|
+کثیف|kasif|vuil|
+خالی|khâli|leeg|
+پر|por|vol, veel|Ook: veer of vleugel, dat spreek je uit als par.
+سنگین|sangin|zwaar|
+سبک|sabok|licht, stijl|Ook: stijl, zoals een schrijfstijl.
+بلند|boland|hoog, lang, luid|Ook luid, bijvoorbeeld van geluid.
+کوتاه|kutâh|kort, laag|
+دراز|derâz|lang, uitgestrekt|Ook: liggend of lang.
+پهن|pahn|breed|
+باریک|bârik|smal, dun|
+سریع|sari’|snel|
+آهسته|âheste|langzaam, zachtjes|
+جدید|jadid|nieuw, modern|
+قدیمی|ghadimi|oud, ouderwets|
+تازه|tâze|vers, nieuw|
+پیر|pir|oud, bejaard|
+گرم|garm|warm, heet|
+سرد|sard|koud|
+داغ|dâgh|heet, brandend|
+مهم|mohem|belangrijk|
+ممکن|momken|mogelijk|
+درست|dorost|juist, goed, klaar|Ook: gemaakt, zoals in درست کردن.
+غلط|ghalat|fout, verkeerd|
+حاضر|hâzer|klaar, aanwezig|Ook: bereid.
+سالم|sâlem|gezond, heel|
+خسته|khaste|moe, uitgeput|Ook: vermoeid van iets zijn.
+خوشحال|khoshhâl|blij, gelukkig|
+غمگین|ghamgin|verdrietig|
+تنها|tanhâ|alleen, eenzaam|
+خوشبخت|khoshbakht|gelukkig, fortuinlijk|
+وقت|vaght|tijd, moment, keer|Ook: een keer of een tijdje, zoals چند وقت (een tijdje).
+لحظه|lahze|moment, ogenblik|
+ثانیه|sâniye|seconde|
+دقیقه|daghighe|minuut|
+روز|ruz|dag|
+شب|shab|nacht, avond|
+صبح|sobh|ochtend|
+ظهر|zohr|middag|
+عصر|asr|namiddag, tijdperk|Ook: een tijdperk of eeuw.
+غروب|ghorub|zonsondergang|
+هفته|hafte|week|
+ماه|mâh|maand, maan|
+سال|sâl|jaar|
+امروز|emruz|vandaag|
+دیروز|diruz|gisteren|
+فردا|fardâ|morgen|
+حالا|hâlâ|nu, nu meteen|
+بعد|ba’d|later, daarna, na|
+قبل|ghabl|eerder, voor|
+همیشه|hamishe|altijd|
+گاهی|gâhi|soms|
+اغلب|aghlab|meestal, vaak|
+هرگز|hargez|nooit, ooit|
+هنوز|hanuz|nog, nog steeds|
+دیگر|digar|ander, meer, niet meer|Ook: nog een, of niet meer in ontkennende zinnen.
+زود|zud|vroeg, snel|
+دیر|dir|laat|
+اول|avval|eerst, eerste|
+آخر|âkhar|laatste, einde, eindelijk|
+شنبه|shanbe|zaterdag|
+یکشنبه|yekshanbe|zondag|
+دوشنبه|doshanbe|maandag|
+سه‌شنبه|seshanbe|dinsdag|
+چهارشنبه|chahârshanbe|woensdag|
+پنج‌شنبه|panjshanbe|donderdag|
+جمعه|jom’e|vrijdag|Het weekend in Iran begint op donderdag of vrijdag.
+نوروز|Noruz|Perzisch nieuwjaar|Gevierd op de eerste dag van de lente.
+تولد|tavallod|geboorte, verjaardag|Ook gezegd als: تولدت مبارک.
+تعطیل|ta’til|vrij, gesloten|Ook: vakantie of dag vrij.
+یک|yek|een|
+دو|do|twee|
+سه|se|drie|
+چهار|chahâr|vier|
+پنج|panj|vijf|
+شش|shesh|zes|
+هفت|haft|zeven|
+هشت|hasht|acht|
+نه|noh|negen|Ook: nee, zoals in de spreektaal نه.
+ده|dah|tien|
+بیست|bist|twintig|
+سی|si|dertig|
+چهل|chehel|veertig|
+پنجاه|panjâh|vijftig|
+صد|sad|honderd|
+هزار|hezâr|duizend|
+دوم|dovvom|tweede|
+سوم|sevvom|derde|
+همه|hame|alle, iedereen|
+هیچ|hich|geen, niets|
+چند|chand|hoeveel, een paar|
+خیلی|kheyli|heel, erg, veel|
+کم|kam|weinig, een beetje|
+زیاد|ziyâd|veel, te veel|
+بودن|budan|zijn|Tegenwoordige stam: هست-. Als hulpwerkwoord: است.
+داشتن|dâshtan|hebben|Tegenwoordige stam: دار-.
+شدن|shodan|worden, gebeuren|Tegenwoordige stam: شو-.
+کردن|kardan|doen, maken|Tegenwoordige stam: کن-. Veel samengestelde werkwoorden gebruiken dit.
+رفتن|raftan|gaan, weggaan|Tegenwoordige stam: رو-.
+آمدن|âmadan|komen|Tegenwoordige stam: آ-.
+دادن|dâdan|geven|Tegenwoordige stam: ده-.
+گرفتن|gereftan|nemen, pakken, krijgen, vangen, vasthouden|Tegenwoordige stam: گیر-.
+گفتن|goftan|zeggen|Tegenwoordige stam: گو-.
+دیدن|didan|zien|Tegenwoordige stam: بین-.
+شنیدن|shenidan|horen, luisteren|Tegenwoordige stam: شنو-.
+خوردن|khordan|eten, drinken|Tegenwoordige stam: خور-.
+نوشیدن|nushidan|drinken|Tegenwoordige stam: نوش-. Formeler dan خوردن.
+خوابیدن|khâbidan|slapen|Tegenwoordige stam: خواب-.
+نشستن|neshastan|zitten, gaan zitten|Tegenwoordige stam: نشین-.
+ایستادن|istâdan|staan, blijven staan|Tegenwoordige stam: ایست-.
+دویدن|davidan|rennen, hardlopen|Tegenwoordige stam: دو-.
+پریدن|paridan|springen, vliegen|Tegenwoordige stam: پر-.
+افتادن|oftâdan|vallen|Tegenwoordige stam: افت-.
+بردن|bordan|brengen, wegbrengen, winnen|Tegenwoordige stam: بر-.
+آوردن|âvardan|brengen, meebrengen|Tegenwoordige stam: آور-.
+گذاشتن|gozâshtan|neerzetten, laten, leggen|Tegenwoordige stam: گذار-.
+ماندن|mândan|blijven, overblijven|Tegenwoordige stam: مان-.
+زدن|zadan|slaan, doen, spelen|Tegenwoordige stam: زن-. Veel uitdrukkingen, zoals زنگ زدن (bellen).
+مردن|mordan|sterven|Tegenwoordige stam: میر-.
+زیستن|zistan|leven, wonen|Tegenwoordige stam: زی-. Formeel.
+ساختن|sâkhtan|bouwen, maken|Tegenwoordige stam: ساز-.
+ریختن|rikhtan|gieten, storten, vallen|Tegenwoordige stam: ریز-.
+پختن|pokhtan|koken, bakken|Tegenwoordige stam: پز-. Voor eten bereiden.
+شستن|shostan|wassen|Tegenwoordige stam: شور-.
+پوشیدن|pushidan|aantrekken, dragen|Tegenwoordige stam: پوش-. Voor kleding.
+دوختن|dukhtan|naaien|Tegenwoordige stam: دوز-.
+خواستن|khâstan|willen, vragen|Tegenwoordige stam: خواه-.
+شاید|shâyad|misschien|
+فروختن|forukhtan|verkopen|Tegenwoordige stam: فروش-.
+خریدن|kharidan|kopen|Tegenwoordige stam: خر-.
+پرداختن|pardâkhtan|betalen, zich bezighouden met|Tegenwoordige stam: پرداز-.
+یافتن|yâftan|vinden|Tegenwoordige stam: یاب-. Formeel.
+گشتن|gashtan|zoeken, rondlopen, worden|Tegenwoordige stam: گرد-.
+رسیدن|residan|aankomen, rijp worden|Tegenwoordige stam: رس-.
+رساندن|resândan|brengen, laten aankomen|Tegenwoordige stam: رسان-.
+فرستادن|ferestâdan|sturen, versturen|Tegenwoordige stam: فرست-.
+کشیدن|keshidan|trekken, tekenen, roken|Tegenwoordige stam: کش-.
+بستن|bastan|sluiten, dichtdoen|Tegenwoordige stam: بند-.
+گشودن|goshudan|openen|Tegenwoordige stam: گشا-. Formeler dan باز کردن.
+پرسیدن|porsidan|vragen|Tegenwoordige stam: پرس-.
+خندیدن|khandidan|lachen|Tegenwoordige stam: خند-.
+گریستن|geristan|huilen|Tegenwoordige stam: گری-. Formeler dan گریه کردن.
+ترسیدن|tarsidan|bang zijn|Tegenwoordige stam: ترس-.
+آموختن|âmukhtan|leren, onderwijzen|Tegenwoordige stam: آموز-. Formeler dan یاد گرفتن.
+رقصیدن|raghsidan|dansen|Tegenwoordige stam: رقص-.
+کاشتن|kâshtan|planten, zaaien|Tegenwoordige stam: کار-.
+بخشیدن|bakhshidan|schenken, vergeven|Tegenwoordige stam: بخش-. Ook: sorry, zoals ببخشید.
+عشق|eshgh|liefde|
+دوستی|dusti|vriendschap|
+شادی|shâdi|blijdschap, vreugde|
+غم|gham|verdriet, zorg|
+ترس|tars|angst|
+امید|omid|hoop|Ook als jongensnaam.
+آرزو|ârezu|wens, verlangen|
+یاد|yâd|herinnering, gedachte|Ook: leren, in یاد گرفتن.
+فکر|fekr|gedachte, idee, zorg|Ook: nadenken, zoals فکر کردن.
+رویا|royâ|droom, visioen|Een droom over de toekomst. Een droom in de slaap is خواب.
+مهربانی|mehrabâni|vriendelijkheid|
+صحبت|sohbat|gesprek|
+گفتگو|goftogu|gesprek, dialoog|
+خبر|khabar|nieuws, bericht|
+نامه|nâme|brief|
+داستان|dâstân|verhaal|
+قصه|ghesse|verhaal, sprookje|
+شعر|she’r|gedicht, poëzie|
+مثل|mesl|zoals, bijvoorbeeld, als|Ook: een spreekwoord of vergelijking.
+مشکل|moshkel|probleem|Ook: moeilijk, zoals in een moeilijke opgave.
+آزادی|âzâdi|vrijheid|
+صلح|solh|vrede|
+جنگ|jang|oorlog, strijd|
+قانون|ghânun|wet, regel|
+من|man|ik|
+تو|to|jij|
+او|u|hij, zij, die|Het Perzisch heeft geen verschil tussen hij en zij.
+ما|mâ|wij|
+شما|shomâ|jullie, u|
+آنها|ânhâ|zij, die (meervoud)|
+این|in|dit, deze|
+آن|ân|dat, die|
+اینجا|injâ|hier|
+آنجا|ânjâ|daar|
+کجا|kojâ|waar|
+کی|ki|wanneer, wie|In spreektaal ook: wie.
+که|ke|dat, die, wie, welke|Een kort woord dat zinsdelen verbindt.
+چه|che|wat, welke, hoe|Ook: wat voor.
+چی|chi|wat|Spreektaal voor چه.
+چرا|cherâ|waarom|
+چطور|chetor|hoe|
+چگونه|chegune|hoe|Formeler dan چطور.
+کدام|kodâm|welke|
+چقدر|cheghadr|hoeveel|
+و|va|en|
+یا|yâ|of|
+اما|ammâ|maar|
+ولی|vali|maar|
+چون|chon|omdat, want, als|
+اگر|agar|als, indien|
+تا|tâ|tot, zodat|Ook: stuks bij tellen.
+از|az|van, uit, door|
+به|be|naar, aan, tot|
+با|bâ|met|
+برای|barâye|voor, om te|
+روی|ruy|op, bovenop|
+زیر|zir|onder|
+پس|pas|dus, dan, terug|Ook: dus.
+هم|ham|ook, zowel|Ook: samen.
+فقط|faghat|alleen, slechts|
+همین|hamin|dit, juist dit|Ook: precies.
+همان|hamân|dezelfde, datzelfde|
+بسیار|besyâr|zeer, veel|
+کمی|kami|een beetje|
+نه|na|niet, nee|
+بله|bale|ja|
+آری|âri|ja|
+خیر|kheyr|nee|
+حتما|hatman|zeker, beslist|
+البته|albatte|natuurlijk, uiteraard|
+دوباره|dobâre|opnieuw, weer|
+تقریبا|taghriban|ongeveer, bijna|
+معمولا|ma’mulan|gewoonlijk, normaal|
+ناگهان|nâgahân|plotseling, ineens|
+رنگ|rang|kleur, verf|
+سفید|sefid|wit|
+سیاه|siyâh|zwart|
+قرمز|ghermez|rood|
+آبی|âbi|blauw|
+سبز|sabz|groen|
+زرد|zard|geel|
+نارنجی|nârenji|oranje|
+بنفش|banafsh|paars|
+صورتی|surati|roze|
+خاکستری|khâkestari|grijs|
+طلایی|talâyi|goudkleurig|
+کامپیوتر|kâmpiuter|computer|
+موبایل|mobâyl|mobiele telefoon|
+تلفن|telefon|telefoon|
+شماره|shomâre|nummer|
+ایمیل|imeyl|e-mail|
+برنامه|barnâme|programma, plan, app|Ook: een plan of agenda.
+رمز|ramz|wachtwoord, code, geheim|
+عکس|aks|foto, plaatje|
+فیلم|film|film|
+صفحه|safhe|pagina, scherm|
+باتری|bâtri|batterij|
+شارژر|shârzhar|oplader|
+تلویزیون|televizyon|televisie, tv|
+رادیو|râdiyo|radio|
+دوربین|durbin|camera|
+دین|din|religie, geloof|
+خدا|khodâ|God|
+دولت|dowlat|regering, staat|
+ملت|mellat|volk, natie|
+ایران|Irân|Iran|
+فارسی|fârsi|Perzisch, Farsi|
+هلند|Holand|Nederland|
+هلندی|holandi|Nederlands, Nederlander|
+تهران|Tehrân|Teheran|
+اصفهان|Esfahân|Isfahan|
+شیراز|Shirâz|Shiraz|
+مشهد|Mashhad|Mashhad|
+تبریز|Tabriz|Tabriz|
+نظر|nazar|mening, blik|Ook: mening, zoals in به نظر من.
+روزنامه|ruznâme|krant|
+مجله|majalle|tijdschrift|
+موسیقی|musighi|muziek|
+آواز|âvâz|zang, lied|
+نقاشی|naghâshi|schilderij, tekening|
+`.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const a=l.split('|');return {fa:a[0],tr:a[1],nl:a[2],note:a[3]||''};});
 const NOTES2=`
 داشتن|Ook een hulpwerkwoord: دوست داشتن betekent houden van.
 کردن|Maakt van veel woorden een werkwoord, zoals صحبت کردن (praten).
@@ -2802,7 +3859,7 @@ function dictIndex(){
     if(o){if(merge&&e.nl)addSense(o,e.nl);if(e.note&&!o.notes.includes(e.note))o.notes.push(e.note);return;}
     const n=dictEntry(e,th,alt);by.set(k,n);out.push(n);
   };
-  VOCAB.forEach(e=>add(e,'Overig',null,true));
+  VOCAB.concat(DICTW).forEach(e=>add(e,'Overig',null,true));
   LWORDS.concat(WORDS,FWORDS,EXTRA).forEach(e=>add(e,'Basiswoorden',null,true));
   NAMES.forEach(e=>add({fa:e.fa,tr:e.tr,nl:'naam',alt:e.alt},'Namen'));
   SENTS.forEach(e=>add({fa:e.fa,tr:e.tr,nl:e.nl},'Zinnen'));
@@ -2810,7 +3867,7 @@ function dictIndex(){
   TEXTS.flatMap(t=>t.lines).forEach(e=>add({fa:e.fa,tr:e.tr,nl:e.nl},'Zinnen'));
   TEXTS.flatMap(t=>t.lines.flatMap(x=>x.w)).forEach(e=>add({fa:e.fa,tr:e.tr.replace(/-y?e$/,''),nl:e.nl},'Basiswoorden'));
   LETTERS.forEach(l=>add({fa:l.ch,tr:l.name,nl:'letter, klinkt als '+l.snd},'Letters'));
-  SENSES.forEach(x=>{const o=by.get(x.fa+'|'+x.tr);if(o)addSense(o,x.nl);});
+  SENSES.forEach(x=>{const o=by.get(x.fa+'|'+x.tr);if(!o)return;addSense(o,x.nl);if(x.note&&!o.notes.includes(x.note))o.notes.push(x.note);});
   NOTES2.forEach(x=>out.forEach(o=>{if(o.fa===x.fa&&!['Zinnen','Letters','Namen'].includes(o.th)&&!o.notes.includes(x.note))o.notes.push(x.note);}));
   out.forEach(finishEntry);
   DIX=out;return DIX;
@@ -2830,7 +3887,7 @@ function dictRelated(e){
 const DS={q:'',th:'Alles'};
 function dictThemes(){
   const c={};dictIndex().forEach(e=>{c[e.th]=(c[e.th]||0)+1;});
-  const first=['Synoniemen en meer','Eten en drinken','Dieren','Lichaam','Kleuren','Tijd','Natuur en weer','Huis','Kleding','Mensen en werk','Plaatsen en reizen','Werkwoorden','Eigenschappen','Kleine woorden','Getallen','Gevoel en taal','Leren en school','Dagelijks','Techniek','Cultuur en samenleving'];
+  const first=['Synoniemen en meer','Familie','Gezondheid','Geld en winkelen','Sport en spel','Eten en drinken','Dieren','Lichaam','Kleuren','Tijd','Natuur en weer','Huis','Kleding','Mensen en werk','Plaatsen en reizen','Werkwoorden','Eigenschappen','Kleine woorden','Getallen','Gevoel en taal','Leren en school','Dagelijks','Techniek','Cultuur en samenleving'];
   const names=first.filter(x=>c[x]).concat(['Basiswoorden','Namen','Zinnen','Letters'].filter(x=>c[x]));
   return {names,c};
 }
