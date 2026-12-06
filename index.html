@@ -6658,10 +6658,40 @@ function progressPopup(card,close){
   card.innerHTML='<h2>Mijn voortgang</h2>'
     +'<div class="pgtop"><div><b>'+streakNow()+'</b><small>dagen op rij</small></div><div><b>'+Math.min(todayN(),999)+'</b><small>van '+S.goal+' vandaag</small></div><div><b>'+L+'</b><small>van '+LETTERS.length+' letters sterk</small></div><div><b>'+tm+'</b><small>woorden beheerst</small></div><div><b>'+(tm+ts)+'</b><small>woorden geoefend (van '+items.length+')</small></div></div>'
     +'<p class="muted" style="text-align:left;margin:14px 0 4px">Woorden per thema. Donker is beheerst, licht is geoefend.</p>'
-    +order.map(n=>'<div class="pg"><div class="pgh"><span>'+esc(n)+'</span><small>'+g[n].m+' beheerst, '+g[n].s+' geoefend, van '+g[n].n+'</small></div><div class="pgb"><i style="width:'+(g[n].m?Math.max(2,100*g[n].m/g[n].n):0)+'%"></i><i class="s" style="width:'+(g[n].s?Math.max(2,100*g[n].s/g[n].n):0)+'%"></i></div></div>').join('')
+    +order.map(n=>'<div class="pg" data-th="'+esc(n)+'" role="button" tabindex="0" style="cursor:pointer"><div class="pgh"><span>'+esc(n)+'</span><small>'+g[n].m+' beheerst, '+g[n].s+' geoefend, van '+g[n].n+'</small></div><div class="pgb"><i style="width:'+(g[n].m?Math.max(2,100*g[n].m/g[n].n):0)+'%"></i><i class="s" style="width:'+(g[n].s?Math.max(2,100*g[n].s/g[n].n):0)+'%"></i></div></div>').join('')
     +'<p class="muted" style="text-align:left;margin-top:12px;font-size:.85rem">Geoefend is elk woord dat je al gehad hebt. Beheerst is het als je het schrijven met 70 of hoger deed, of als je het op een paar verschillende dagen goed had in de herhaling. Dat duurt dus minstens een week. Het dagdoel telt elke vraag die je beantwoordt en elk woordkaartje dat je bekijkt.</p>'
-    +'<div class="pop-btns"><button class="btn primary">Sluiten</button></div>';
-  card.querySelector('.btn').onclick=close;
+    +'<div class="pop-btns"><button class="btn slim" id="pgW">Bekijk al mijn woorden</button><button class="btn primary">Sluiten</button></div>';
+  card.querySelector('.btn.primary').onclick=close;
+  const openL=th=>{close();popup((c,cl)=>wlPopup(c,cl,th));};
+  card.querySelector('#pgW').onclick=()=>openL('');
+  card.querySelectorAll('.pg[data-th]').forEach(r=>{r.onclick=()=>openL(r.dataset.th);r.onkeydown=e=>{if(e.key==='Enter')openL(r.dataset.th);};});
+}
+// Word list with status: which words are mastered, practised or new.
+function wlPopup(card,close,th0){
+  const items=dictIndex().filter(e=>!['Letters','Zinnen','Namen'].includes(e.th)&&e.nl);
+  const mastered=e=>S.ws[e.fa]>=70||(S.sr[e.fa]&&S.sr[e.fa].b>=3);
+  const seen=e=>S.ws[e.fa]>0||!!S.sr[e.fa]||!!(S.wj&&S.wj.k&&S.wj.k[e.fa]);
+  const st=e=>mastered(e)?'m':seen(e)?'s':'n';
+  const ths=[...new Set(items.map(e=>e.th))];
+  let th=th0||'',f='m',lim=60;
+  function draw(){
+    const base=items.filter(e=>!th||e.th===th);
+    const cnt={m:0,s:0,n:0};base.forEach(e=>cnt[st(e)]++);
+    const list=base.filter(e=>f==='a'||st(e)===f);
+    const lab={m:'Beheerst',s:'Geoefend',n:'Nieuw',a:'Alle'};
+    card.innerHTML='<h2>Mijn woorden</h2>'
+      +'<select id="wlT" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:inherit"><option value="">Alle thema\'s</option>'+ths.map(t=>'<option value="'+esc(t)+'"'+(t===th?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+      +'<div style="margin-top:10px">'+segHTML('wlF',[['m','Beheerst '+cnt.m],['s','Geoefend '+cnt.s],['n','Nieuw '+cnt.n],['a','Alle']],f)+'</div>'
+      +'<div style="text-align:left;margin-top:10px">'+(list.length?list.slice(0,lim).map(e=>{const x=st(e),sr=S.sr[e.fa];
+        return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span class="fa" style="font-size:1.4rem;min-width:84px;text-align:center">'+e.fa+'</span><span style="flex:1"><b>'+esc(e.tr)+'</b><br><span class="muted" style="font-size:.9rem">'+esc(e.nl)+'</span></span><span class="muted" style="font-size:.8rem;text-align:right">'+(x==='m'?'beheerst':x==='s'?'geoefend'+(sr?'<br>stap '+(sr.b+1)+' van 6':''):'nieuw')+'</span></div>';}).join('')
+        :'<p class="muted">Geen woorden in deze lijst.</p>')+(list.length>lim?'<button class="btn slim" id="wlMore" style="margin-top:10px;width:100%">Toon meer ('+(list.length-lim)+' over)</button>':'')+'</div>'
+      +'<div class="pop-btns" style="margin-top:14px"><button class="btn primary">Sluiten</button></div>';
+    card.querySelector('#wlT').onchange=e=>{th=e.target.value;lim=60;draw();};
+    card.querySelectorAll('#wlF button').forEach(b=>b.onclick=()=>{f=b.dataset.v;lim=60;draw();});
+    const mo=card.querySelector('#wlMore');if(mo)mo.onclick=()=>{lim+=100;draw();};
+    card.querySelector('.btn.primary').onclick=close;
+  }
+  draw();
 }
 
 /* ---------- audio: listen (voice of the phone) and record yourself ---------- */
