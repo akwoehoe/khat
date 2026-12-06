@@ -9,3 +9,7 @@ Nieuwe berichten komen onderaan.
 ## 2026-12-06 14:37 · Mandy · versie 3.6
 
 > Ik wil graag vocabulaire uitbreiden. Nederlands of Engels naar fonetisch Farsi en vice versa, en Nederlands/Engels naar Farsi schrift en vice versa
+
+## 2026-12-06 20:24 · Shohreh · versie 3.9
+
+> Woordenboek: ik zocht ‘frustratie’ en vond niets. Kun je dit woord toevoegen?
