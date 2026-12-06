@@ -43,10 +43,14 @@ Daarna open je Khat via het icoon op je startscherm. Na de eerste keer werkt de 
 - **Voortgang:** je lessen, reeks en instellingen worden alleen op je eigen telefoon bewaard. Maak met de back-up in Instellingen een bestand om ze elders terug te zetten. Er is geen account. Er wordt alleen iets verstuurd als je zelf feedback geeft; dat bericht komt met je voornaam in het openbare bestand `feedback.md` te staan.
 - **Updates:** de app haalt bij het openen zelf de nieuwste versie op en meldt dat. Je versienummer staat onder Instellingen.
 - **Schrijfcontrole:** je krijgt een score van 0 tot 100 die aangeeft hoe dicht je lijn bij de vorm blijft en of er niets ontbreekt. Na het controleren kleurt oranje wat je miste en rood waar je ernaast zat. De score hangt niet af van de pendikte. Het is een hulpmiddel en geen strenge beoordeling; schrijfrichting en volgorde van de streken worden niet gecontroleerd. Met de pijl naast Wis neem je alleen je laatste lijn terug.
-- **Je eigen woord:** de app kent ruim twaalfhonderd namen en woorden. Een woord dat hij niet kent, schrijft hij op de klank. Dat is een voorstel: korte klinkers en letters die hetzelfde klinken kun je met de knop Wissel aanpassen.
+- **Je eigen woord:** de app kent ruim vierduizend vierhonderd namen en woorden. Een woord dat hij niet kent, schrijft hij op de klank. Dat is een voorstel: korte klinkers en letters die hetzelfde klinken kun je met de knop Wissel aanpassen.
 - **Vrij schrijven:** de app vergelijkt je handschrift met de letters, cijfers en woorden die hij kent en met je eigen woorden. Het is een schatting en hij herkent alleen wat in die lijst staat.
 - **Klanken:** de uitspraak staat in Latijnse letters (bijvoorbeeld *kh*, *sh*, *â*). Er zit geen audio in.
 
 ## Lettertypen
 
 Khat gebruikt Vazirmatn en Bricolage Grotesque. De licenties staan in de map `fonts`.
+
+
+## Bronnen
+Een deel van de woorden komt uit Wiktionary (via kaikki.org, CC BY-SA 4.0) en een lijst van veelgebruikte woorden uit ondertitels (OpenSubtitles via hermitdave/FrequencyWords, CC BY-SA 4.0). De Nederlandse vertalingen en uitleg zijn geschreven door Claude en nog niet door een moedertaalspreker nagekeken. De woorden voor weer en meubels die niet in de bronnen stonden (zoals salontafel, stortbui, dauw) komen uit eigen kennis en moeten nog gecontroleerd worden.
