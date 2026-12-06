@@ -356,9 +356,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='3.8';
+const VERSION='3.9';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: echte opnames bij bijna 1400 woorden (internet nodig), en bij Woordjes kun je nu ook alleen de uitspraak oefenen: Farsi fonetisch naar Nederlands en terug, zonder het schrift te lezen.';
+const WHATSNEW='Nieuw: Woordjes overhoren, zoals WRTS. Kies de richting (fonetisch of schrift naar Nederlands en terug), eerst meerkeuze en dan zelf typen, en bepaal zelf wat je erbij ziet.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -5608,7 +5608,7 @@ function step(){
   const st=ses.steps[ses.i];
   BAR.firstElementChild.style.width=Math.round(100*ses.i/(ses.steps.length-1||1))+'%';
   B.scrollTop=0;
-  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash,wcard:stepWCard,watch:stepWatch,type:stepType,text:stepText})[st.t](st);
+  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash,wcard:stepWCard,vq:stepVQ,watch:stepWatch,type:stepType,text:stepText})[st.t](st);
 }
 function introHTML(l){
   return '<div class="card-letter"><div class="tile big fa">'+l.ch+'</div><h2>'+l.name+'</h2><p class="snd">klinkt als <b>'+l.snd+'</b></p>'
@@ -5731,6 +5731,7 @@ function stepDone(){
   else if(ses.kind==='lees'){title='Gelezen zonder hulp';}
   else if(ses.kind==='review'){title='Herhaling gedaan';key=ses.rvKey||'review';}
   else if(ses.kind==='find'){title='Alle woorden gehad';}
+  else if(ses.kind==='wo'){title='Overhoring klaar';got='<p>'+ses.right+' van de '+ses.asked+' in één keer goed.</p>';}
   else if(ses.kind==='wj'){title='Woordjes geoefend';got=ses.newW&&ses.newW.length?'<p class="got sm">'+ses.newW.map(fa=>{const w=wordInfo(fa);return '<span class="fa">'+fa+'</span> '+(w?esc(w.nl):'');}).join('<br>')+'</p><p>Deze woorden komen terug bij "Aan de beurt", net op het moment dat je ze anders vergeet.</p>':'';}
   else if(ses.kind==='weak'){title='Lastige letters geoefend';const left=weakIds().length;got='<p>'+(left?'Er staan er nog '+left+' op je lijst.':'Je lijst is leeg.')+'</p>';}
   if(ses.lv&&['vorm','zin','lees'].includes(ses.kind))title+=' ('+LVN[ses.lv].toLowerCase()+')';
@@ -5975,6 +5976,143 @@ function wjPopup(card,close){
       const fresh=wj.n?wjAll(wj.th).filter(w=>!wjSeen(w.fa)).length:0;
       if(!fresh&&!due){const p=card.querySelector('p');p.textContent=wj.n?'Alle woorden in dit thema heb je al gehad. Kies een ander thema.':'Er staat niets klaar om te herhalen. Kies hoeveel nieuwe woorden je wilt leren.';return;}
       close();startWoordjes();
+    };
+  }
+  draw();
+}
+/* ---------- woordjes overhoren (WRTS-style): choose directions, multiple choice then typing ---------- */
+function woState(){
+  if(!S.wo)S.wo={src:'seen',th:'',n:10,dirs:['tr2nl','nl2tr'],form:'both',show:{fa:1,tr:1,nl:1}};
+  const o=S.wo;if(!o.show)o.show={fa:1,tr:1,nl:1};if(!o.dirs||!o.dirs.length)o.dirs=['tr2nl'];return o;
+}
+const WO_DIRS=[['tr2nl','Fonetisch → Nederlands'],['nl2tr','Nederlands → fonetisch'],['fa2nl','Schrift → Nederlands'],['nl2fa','Nederlands → schrift']];
+const woAsk=d=>d.slice(0,d.indexOf('2')),woAns=d=>d.slice(d.indexOf('2')+1);
+const noDia=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function woNorm(kind,t){
+  t=String(t||'');
+  if(kind==='fa')return faNorm(t);
+  if(kind==='tr')return noDia(t).replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
+  return noDia(t).replace(/\(.*?\)/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+}
+function woAlts(kind,w){
+  if(kind==='fa')return [faNorm(w.fa)];
+  if(kind==='tr')return [woNorm('tr',w.tr)];
+  const out=new Set();
+  String(w.nl).split(/[,;\/]/).forEach(p=>{const n=woNorm('nl',p);if(!n)return;out.add(n);out.add(n.replace(/^(de|het|een|to) /,''));});
+  out.add(woNorm('nl',w.nl));return [...out].filter(Boolean);
+}
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
+// returns 'ok' | 'near' | 'bad'
+function woCheck(kind,w,typed){
+  const v=woNorm(kind,typed);if(!v)return 'bad';
+  const alts=woAlts(kind,w);
+  if(alts.includes(v)||alts.includes(v.replace(/^(de|het|een|to) /,'')))return 'ok';
+  if(kind!=='fa'&&alts.some(a=>a.length>=6&&lev(a,v)<=1))return 'near';
+  return 'bad';
+}
+const woShow=(w,kind,big)=>kind==='fa'?'<span class="fa" style="font-size:'+(big?'2.6rem':'1.5rem')+'">'+w.fa+'</span>':kind==='tr'?'<b style="font-size:'+(big?'2rem':'1.1rem')+'">'+esc(w.tr)+'</b>':'<span style="font-size:'+(big?'1.6rem':'1rem')+'">'+esc(w.nl)+'</span>';
+function woFace(w,d,withAnswer){
+  const wo=woState(),a=woAsk(d),r=woAns(d),show=[];
+  show.push(a);['fa','tr','nl'].forEach(k=>{if(k!==a&&(withAnswer||k!==r)&&wo.show[k])show.push(k);});
+  if(withAnswer&&!show.includes(r))show.push(r);
+  return show;
+}
+function woOpts(w,d,pool){
+  const r=woAns(d);
+  const c=pool.filter(x=>x.fa!==w.fa&&x.nl&&x.tr&&woNorm(r,x[r==='fa'?'fa':r])!==woNorm(r,w[r==='fa'?'fa':r]));
+  const L=x=>r==='fa'?flen(x):r==='tr'?x.tr.length:x.nl.length,Lw=L(w);
+  const near=shuffle(c.slice().sort((a,b)=>Math.abs(L(a)-Lw)-Math.abs(L(b)-Lw)).slice(0,9)).slice(0,3);
+  const o=x=>r==='fa'?{t:x.fa,fa:true}:{t:esc(r==='tr'?x.tr:x.nl)};
+  return shuffle([Object.assign(o(w),{ok:true})].concat(near.map(o)));
+}
+function stepVQ(st){
+  const w=st.w,d=st.d,a=woAsk(d),r=woAns(d),wo=woState(),typed=st.form==='type';
+  const faces=woFace(w,d,false);
+  const prompt=faces.map((k,i)=>'<div style="margin:'+(i?'4':'6')+'px 0;'+(i?'opacity:.8':'')+'">'+woShow(w,k,i===0)+'</div>').join('');
+  const label={tr2nl:'Wat betekent dit?',fa2nl:'Wat betekent dit?',nl2tr:'Hoe zeg je dit? (fonetisch)',nl2fa:'Hoe schrijf je dit in het Farsi?'}[d];
+  B.innerHTML='<p class="ask">'+(st.again?'Nog een keer. ':'')+label+'</p><div class="example">'+prompt+((a==='tr'||a==='fa'||faces.includes('fa')||faces.includes('tr'))?'<p>'+audioBtn(w.fa)+'</p>':'')+'</div>'
+    +(typed?'<input class="inp'+(r==='fa'?' fainp':'')+'" id="voIn" type="text"'+(r==='fa'?' dir="rtl" lang="fa"':'')+' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Je antwoord">'
+      +'<p class="muted" id="voHint" style="margin-top:10px">'+(r==='fa'?'Zet een Perzisch toetsenbord aan om te typen.':r==='tr'?'Typ zoals je het zegt, bijvoorbeeld moz. Streepjes en hoofdletters maken niet uit.':'Typ de betekenis. Hoofdletters en lidwoorden maken niet uit.')+'</p>'
+      :'<div class="opts one">'+st.opts.map((o,i)=>'<button class="opt'+(o.fa?' fa':'')+'" data-i="'+i+'">'+o.t+'</button>').join('')+'</div>')
+    +'<div class="why" hidden></div>';
+  let finished=false;
+  const finish=(res,givenUp)=>{
+    if(finished)return;finished=true;
+    const ok=res==='ok'||res==='near';
+    if(!st.again){ses.asked++;if(ok)ses.right++;addPts(ok?1:0);srUpdate(w.fa,ok);}
+    const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
+    const faces2=woFace(w,d,true).filter(k=>k!==r&&k!==a);
+    why.innerHTML=(res==='ok'?'<b>Goed.</b> ':res==='near'?'<b>Bijna goed.</b> Let op de spelling: ':givenUp?'<b>Het antwoord is:</b> ':'<b>Net niet.</b> Het moet zijn: ')+woShow(w,r,false)
+      +(faces2.length?'<div class="muted" style="margin-top:6px">'+faces2.map(k=>woShow(w,k,false)).join(' · ')+'</div>':'')+' '+audioBtn(w.fa);
+    if(!ok&&(st.tries||0)<3)ses.steps.splice(Math.min(ses.i+3,ses.steps.length-1),0,{t:'vq',w,d,form:st.form,opts:st.form==='mc'?woOpts(w,d,st.pool):null,pool:st.pool,again:true,tries:(st.tries||0)+1});
+    foot([{label:'Verder',cls:'primary',fn:next}]);why.scrollIntoView({block:'nearest'});
+  };
+  if(typed){
+    const inp=$('#voIn');
+    const check=()=>{if(finished)return;if(!woNorm(r,inp.value)){$('#voHint').textContent='Typ eerst je antwoord.';return;}inp.disabled=true;finish(woCheck(r,w,inp.value));};
+    let hints=0;const src=r==='fa'?[...w.fa.replace(/‌/g,'')]:[...(r==='tr'?w.tr:String(w.nl).split(/[,;\/]/)[0].trim())];
+    foot([{label:'Weet ik niet',cls:'slim',fn:()=>{inp.disabled=true;finish('bad',true);}},{label:'Hint',cls:'slim',fn:()=>{if(finished)return;hints=Math.min(src.length,hints+1);$('#voHint').innerHTML='Begint met <b'+(r==='fa'?' class="fa"':'')+' style="font-size:1.2rem">'+esc(src.slice(0,hints).join(r==='fa'?' ':''))+'</b>';}},{label:'Controleer',cls:'primary',fn:check}]);
+    inp.onkeydown=e=>{if(e.key==='Enter')check();};
+    setTimeout(()=>inp.focus(),150);
+  }else{
+    foot([{label:'Weet ik niet',cls:'slim',fn:()=>{B.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(st.opts[i].ok)b.classList.add('ok');});finish('bad',true);}}]);
+    B.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+      const o=st.opts[+btn.dataset.i];
+      B.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(st.opts[i].ok)b.classList.add('ok');});
+      if(!o.ok)btn.classList.add('bad');
+      finish(o.ok?'ok':'bad');
+    });
+  }
+}
+function startOverhoren(){
+  const wo=woState();
+  let ws=wjAll(wo.th).filter(w=>wo.src==='all'||wjSeen(w.fa));
+  if(ws.length<4)return false;
+  const due=new Set(dueWords().map(w=>w.fa));
+  ws=shuffle(ws).sort((a,b)=>(due.has(b.fa)?1:0)-(due.has(a.fa)?1:0)).slice(0,wo.n);
+  let pool=wjAll('').filter(w=>wjSeen(w.fa)||ws.includes(w));
+  if(pool.length<12){const have=new Set(pool.map(w=>w.fa));pool=pool.concat(wjAll('').filter(w=>!have.has(w.fa)&&flen(w)<=4).slice(0,14));}
+  const items=form=>{
+    let list=shuffle(ws.flatMap(w=>wo.dirs.map(d=>({w,d}))));
+    for(let i=1;i<list.length;i++)if(list[i].w===list[i-1].w){const j=list.findIndex((x,k)=>k>i&&x.w!==list[i-1].w);if(j>0){const t=list[i];list[i]=list[j];list[j]=t;}}
+    return list.map(x=>({t:'vq',w:x.w,d:x.d,form,pool,opts:form==='mc'?woOpts(x.w,x.d,pool):null}));
+  };
+  const steps=[];
+  if(wo.form==='mc')steps.push(...items('mc'));
+  else if(wo.form==='type')steps.push(...items('type'));
+  else steps.push(...items('mc'),{t:'note',title:'Nu zelf typen',text:'Tot nu toe had je steeds antwoorden om uit te kiezen. In de tweede ronde krijg je dezelfde woorden nog een keer, maar dan typ je het antwoord zelf. Een fout antwoord komt zo nog een keer terug.'},...items('type'));
+  steps.push({t:'done'});
+  save();start('wo',steps,{key:'wo'});return true;
+}
+function woPopup(card,close){
+  const wo=woState();
+  function draw(){
+    const all=wjAll(''),seen=all.filter(w=>wjSeen(w.fa)).length;
+    const ths=[...new Set(all.map(w=>w.th).filter(Boolean))];
+    const lab=t=>'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">'+t+'</p>';
+    const chk=(id,v,t,on)=>'<label style="display:flex;gap:10px;align-items:center;padding:2px 0;min-height:0;text-align:left"><input type="checkbox" data-'+id+'="'+v+'"'+(on?' checked':'')+' style="width:20px;height:20px;min-height:0;padding:0;margin:0;flex:none"><span>'+t+'</span></label>';
+    card.innerHTML='<h2>Woordjes overhoren</h2><p style="text-align:left;font-size:.95rem">Overhoor jezelf, zoals vroeger met WRTS. Een fout antwoord komt later nog een keer terug. Je kent nu <b>'+seen+'</b> woorden.</p>'
+      +lab('Welke richtingen?')+WO_DIRS.map(d=>chk('d',d[0],d[1],wo.dirs.includes(d[0]))).join('')
+      +lab('Hoe overhoor je?')+segHTML('woF',[['mc','Meerkeuze'],['both','Eerst keuze, dan typen'],['type','Typen']],wo.form)
+      +lab('Laat zien (naast het woord en na je antwoord)')
+      +chk('s','fa','Farsi-schrift',wo.show.fa)+chk('s','tr','Fonetisch (uitspraak)',wo.show.tr)+chk('s','nl','Nederlands',wo.show.nl)
+      +'<p class="muted" style="text-align:left;font-size:.85rem">Het antwoord dat je moet geven zie je nooit vooraf. Zet je alles uit, dan zie je alleen de vraag.</p>'
+      +lab('Welke woorden?')+segHTML('woS',[['seen','Mijn woordjes'],['all','Alle woorden']],wo.src)
+      +'<select id="woT" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:inherit"><option value="">Alle thema\'s</option>'+ths.map(t=>'<option value="'+esc(t)+'"'+(t===wo.th?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+      +lab('Aantal woorden')+segHTML('woN',[[5,'5'],[10,'10'],[20,'20'],[30,'30']],wo.n)
+      +'<p id="woMsg" class="muted" style="text-align:left"></p><div class="pop-btns" style="margin-top:16px"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
+    card.querySelectorAll('[data-d]').forEach(x=>x.onchange=()=>{const s=new Set(wo.dirs);x.checked?s.add(x.dataset.d):s.delete(x.dataset.d);if(!s.size){x.checked=true;s.add(x.dataset.d);}wo.dirs=WO_DIRS.map(d=>d[0]).filter(k=>s.has(k));save();});
+    card.querySelectorAll('[data-s]').forEach(x=>x.onchange=()=>{wo.show[x.dataset.s]=x.checked?1:0;save();});
+    card.querySelectorAll('#woF button').forEach(x=>x.onclick=()=>{wo.form=x.dataset.v;save();draw();});
+    card.querySelectorAll('#woS button').forEach(x=>x.onclick=()=>{wo.src=x.dataset.v;save();draw();});
+    card.querySelectorAll('#woN button').forEach(x=>x.onclick=()=>{wo.n=+x.dataset.v;save();draw();});
+    card.querySelector('#woT').onchange=e=>{wo.th=e.target.value;save();};
+    const bt=card.querySelectorAll('.pop-btns .btn');bt[0].onclick=close;
+    bt[1].onclick=()=>{
+      const n=wjAll(wo.th).filter(w=>wo.src==='all'||wjSeen(w.fa)).length;
+      if(n<4){card.querySelector('#woMsg').textContent=wo.src==='all'?'Er zijn te weinig woorden in dit thema.':'Je hebt nog te weinig woordjes geleerd (minimaal 4). Leer eerst een paar woorden bij "Woordjes oefenen", of kies "Alle woorden".';return;}
+      close();startOverhoren();
     };
   }
   draw();
@@ -9206,6 +9344,7 @@ function viewGames(known){
   V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
     +'<h3 class="sec">Woordjes</h3>'
     +row('gWj','واژه','Start woordjes oefenen','Alleen woorden, in kleine stappen: eerst het woord met uitleg en uitspraak, dan een makkelijke vraag met drie keuzes. Oefen het schrift, of alleen de uitspraak (fonetisch) en Nederlands, en kies zelf hoeveel nieuwe woorden en welk thema. Je kent er nu '+wjAll('').filter(w=>wjSeen(w.fa)).length+'.')
+    +row('gWo','تست','Woordjes overhoren','Zoals WRTS: kies de richting (fonetisch of schrift naar Nederlands en terug), eerst meerkeuze en dan zelf typen. Je bepaalt zelf wat je erbij ziet.')
     +'<h3 class="sec">Lezen</h3>'
     +row('gForms','شکل','Start vormen oefenen','Herken letters aan het begin, in het midden en aan het eind van een woord. Wat je fout had, komt vaker terug. Niveau: '+LVN[LV('vorm')].toLowerCase()+'.'+(bestOf('vorm-'+LV('vorm'))===null?'':' Beste score: '+bestOf('vorm-'+LV('vorm'))+'.'))
     +row('gRead','بخوان','Start lezen zonder hulp','Alleen het woord in het Farsi: geen vertaling en geen klanken erbij. Niveau: '+LVN[LV('lees')].toLowerCase()+'.'+(lb===null?'':' Beste score: '+lb+'.'))
@@ -9219,7 +9358,7 @@ function viewGames(known){
     +row('gType','تایپ','Start typen','Typ woorden op een Perzisch toetsenbord. Handig als je wilt appen in het Farsi. Niveau: '+LVN[LV('typ')].toLowerCase()+'.'+(bestOf('typ-'+LV('typ'))===null?'':' Beste score: '+bestOf('typ-'+LV('typ'))+'.'))
     +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met een score van 70 of hoger.')
     +row('gWords','کلمه','Start woorden schrijven','Hele woorden en je eigen woorden, met of zonder voorbeeld. Niveau: '+LVN[LV('woord')].toLowerCase()+'. Je hebt '+nw+' woorden met een score van 70 of hoger.');
-  $('#gWj').onclick=()=>popup(wjPopup);$('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>popup(levelPopup('woord','Woorden schrijven',lv=>openWrite(null,'word',lv),false));
+  $('#gWj').onclick=()=>popup(wjPopup);$('#gWo').onclick=()=>popup(woPopup);$('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>popup(levelPopup('woord','Woorden schrijven',lv=>openWrite(null,'word',lv),false));
   $('#gForms').onclick=()=>popup(levelPopup('vorm','Vormen oefenen',startForms,true));$('#gRead').onclick=()=>popup(levelPopup('lees','Lezen zonder hulp',startRead,true));$('#gSent').onclick=()=>popup(levelPopup('zin','Zinnen bouwen',startSGame,true));$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
   $('#gLadder').onclick=()=>popup(ladderPopup);$('#gType').onclick=()=>popup(levelPopup('typ','Typen',startTyping,true));
 }
