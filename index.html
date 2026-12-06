@@ -48,7 +48,9 @@
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
-html.lock{overflow:hidden}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+.pop{overscroll-behavior:contain;touch-action:none}
+.pop-card{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -309,6 +311,7 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .now.due{border-color:var(--glaze)}
 .pgtop{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .pgtop>div{background:var(--tile);border-radius:14px;padding:12px 8px}
+.pgtop>div:last-child:nth-child(odd){grid-column:1/-1}
 .pgtop b{display:block;font-size:1.5rem}
 .pgtop small{color:var(--muted);font-size:.8rem}
 .pg{margin-top:10px;text-align:left}
@@ -5593,7 +5596,7 @@ function closeSes(){
   layerPop(closeSes);
   if(timer){clearInterval(timer);timer=null;}
   if(tracer){tracer.destroy();tracer=null;}
-  ses=null;SES.hidden=true;document.documentElement.classList.remove('lock');B.innerHTML='';F.innerHTML='';render();
+  ses=null;SES.hidden=true;if(!popOpen)document.documentElement.classList.remove('lock');B.innerHTML='';F.innerHTML='';render();
 }
 $('#sesClose').onclick=closeSes;
 function setTracer(host,text,guide){if(tracer)tracer.destroy();tracer=Tracer(host,text,guide);window.__tracer=tracer;return tracer;}
@@ -5917,7 +5920,7 @@ function wjAll(th){
   return readPool().filter(w=>w.nl&&w.nl!=='naam'&&!own.has(w.fa)&&!WJ_SKIP.includes(w.th)&&(!th||w.th===th));
 }
 function stepWCard(st){
-  const w=st.w,k=(wjState().mode||'schrift')==='klank';wjState().k[w.fa]=1;
+  bumpToday();const w=st.w,k=(wjState().mode||'schrift')==='klank';wjState().k[w.fa]=1;
   B.innerHTML='<p class="ask">Een nieuw woord</p><div class="example">'
     +(k?'<div style="font-size:2.4rem;font-weight:700;line-height:1.2;margin:6px 0">'+esc(w.tr)+'</div><p>'+audioBtn(w.fa)+'</p><p class="snd">'+esc(w.nl)+'</p><div class="word" style="font-size:1.5rem;opacity:.85">'+wordHTML(w.fa,null)+'</div>'
       :'<div class="word wbig">'+wordHTML(w.fa,null)+'</div><p><b>'+esc(w.tr)+'</b> '+audioBtn(w.fa)+'</p><p class="snd">'+esc(w.nl)+'</p>')
@@ -6648,15 +6651,15 @@ function pickImport(){
 function progressPopup(card,close){
   const items=dictIndex().filter(e=>!['Letters','Zinnen','Namen'].includes(e.th));
   const mastered=e=>S.ws[e.fa]>=70||(S.sr[e.fa]&&S.sr[e.fa].b>=3);
-  const seen=e=>S.ws[e.fa]>0||!!S.sr[e.fa];
+  const seen=e=>S.ws[e.fa]>0||!!S.sr[e.fa]||!!(S.wj&&S.wj.k&&S.wj.k[e.fa]);
   const g={};items.forEach(e=>{const o=g[e.th]||(g[e.th]={n:0,m:0,s:0});o.n++;if(mastered(e))o.m++;else if(seen(e))o.s++;});
   const order=dictThemes().names.filter(n=>g[n]);
-  const tm=items.filter(mastered).length,L=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=70).length;
+  const tm=items.filter(mastered).length,ts=items.filter(e=>!mastered(e)&&seen(e)).length,L=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=70).length;
   card.innerHTML='<h2>Mijn voortgang</h2>'
-    +'<div class="pgtop"><div><b>'+streakNow()+'</b><small>dagen op rij</small></div><div><b>'+Math.min(todayN(),999)+'</b><small>van '+S.goal+' vandaag</small></div><div><b>'+L+'</b><small>van '+LETTERS.length+' letters sterk</small></div><div><b>'+tm+'</b><small>woorden beheerst</small></div></div>'
+    +'<div class="pgtop"><div><b>'+streakNow()+'</b><small>dagen op rij</small></div><div><b>'+Math.min(todayN(),999)+'</b><small>van '+S.goal+' vandaag</small></div><div><b>'+L+'</b><small>van '+LETTERS.length+' letters sterk</small></div><div><b>'+tm+'</b><small>woorden beheerst</small></div><div><b>'+(tm+ts)+'</b><small>woorden geoefend (van '+items.length+')</small></div></div>'
     +'<p class="muted" style="text-align:left;margin:14px 0 4px">Woorden per thema. Donker is beheerst, licht is geoefend.</p>'
-    +order.map(n=>'<div class="pg"><div class="pgh"><span>'+esc(n)+'</span><small>'+g[n].m+' van '+g[n].n+'</small></div><div class="pgb"><i style="width:'+(100*g[n].m/g[n].n)+'%"></i><i class="s" style="width:'+(100*g[n].s/g[n].n)+'%"></i></div></div>').join('')
-    +'<p class="muted" style="text-align:left;margin-top:12px;font-size:.85rem">Een woord is beheerst als je het schrijven met 70 of hoger deed, of als je het een paar dagen na elkaar goed had in de herhaling.</p>'
+    +order.map(n=>'<div class="pg"><div class="pgh"><span>'+esc(n)+'</span><small>'+g[n].m+' beheerst, '+g[n].s+' geoefend, van '+g[n].n+'</small></div><div class="pgb"><i style="width:'+(g[n].m?Math.max(2,100*g[n].m/g[n].n):0)+'%"></i><i class="s" style="width:'+(g[n].s?Math.max(2,100*g[n].s/g[n].n):0)+'%"></i></div></div>').join('')
+    +'<p class="muted" style="text-align:left;margin-top:12px;font-size:.85rem">Geoefend is elk woord dat je al gehad hebt. Beheerst is het als je het schrijven met 70 of hoger deed, of als je het op een paar verschillende dagen goed had in de herhaling. Dat duurt dus minstens een week. Het dagdoel telt elke vraag die je beantwoordt en elk woordkaartje dat je bekijkt.</p>'
     +'<div class="pop-btns"><button class="btn primary">Sluiten</button></div>';
   card.querySelector('.btn').onclick=close;
 }
@@ -9449,9 +9452,9 @@ function pump(){
     const build=popQ.shift();
     const ov=document.createElement('div');ov.className='pop';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
     const card=document.createElement('div');card.className='pop-card';ov.appendChild(card);
-    const close=()=>{ov.remove();popOpen=false;layerPop(close);pump();};
+    const close=()=>{ov.remove();popOpen=false;layerPop(close);if(!popQ.length&&!ses)document.documentElement.classList.remove('lock');pump();};
     if(build(card,close)===false)continue;
-    popOpen=true;document.body.appendChild(ov);layerPush(close);
+    popOpen=true;document.body.appendChild(ov);layerPush(close);document.documentElement.classList.add('lock');
     const f=card.querySelector('input,textarea')||card.querySelector('.btn.primary');if(f)f.focus();
   }
 }
