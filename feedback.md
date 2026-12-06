@@ -13,3 +13,7 @@ Nieuwe berichten komen onderaan.
 ## 2026-12-06 20:24 · Shohreh · versie 3.9
 
 > Woordenboek: ik zocht ‘frustratie’ en vond niets. Kun je dit woord toevoegen?
+
+## 2026-12-06 21:39 · Shohreh · versie 3.9
+
+> Woordenboek: ik zocht ‘salamander’ en vond niets. Kun je dit woord toevoegen?
