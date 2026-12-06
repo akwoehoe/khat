@@ -255,7 +255,7 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 
 /* popups */
 .pop{position:fixed;inset:0;z-index:30;background:rgba(8,15,36,.6);display:flex;align-items:flex-end;justify-content:center}
-.pop-card{width:100%;max-width:520px;background:var(--surface);border-radius:24px 24px 0 0;padding:26px 22px calc(20px + env(safe-area-inset-bottom,0px));text-align:center;animation:rise .22s ease-out}
+.pop-card{max-height:92vh;overflow-y:auto;width:100%;max-width:520px;background:var(--surface);border-radius:24px 24px 0 0;padding:26px 22px calc(20px + env(safe-area-inset-bottom,0px));text-align:center;animation:rise .22s ease-out}
 .pop-card h2{font-size:1.4rem;font-weight:650;letter-spacing:-.01em}
 .pop-card p{margin-top:8px}
 .pop-card input{display:block;width:100%;margin-top:16px;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font:inherit;font-size:1.1rem;padding:10px 16px;text-align:center}
@@ -290,6 +290,33 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 .dcount{margin-top:10px;color:var(--muted);font-size:.9rem}
 .dmeta{color:var(--muted);font-size:.9rem;margin-top:8px}
 
+
+.tdemo{position:absolute;top:8px;left:8px;z-index:2;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:.82rem;font-weight:600;padding:6px 12px;min-height:34px}
+.aud{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--glaze);margin-left:6px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:min(88vw,420px);font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.goal{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
+.goal>div{height:100%;background:var(--glaze);border-radius:99px;transition:width .3s}
+.goalt{margin:6px 0 0;font-size:.88rem}
+.now.due{border-color:var(--glaze)}
+.pgtop{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pgtop>div{background:var(--tile);border-radius:14px;padding:12px 8px}
+.pgtop b{display:block;font-size:1.5rem}
+.pgtop small{color:var(--muted);font-size:.8rem}
+.pg{margin-top:10px;text-align:left}
+.pgh{display:flex;justify-content:space-between;font-size:.92rem}
+.pgh small{color:var(--muted)}
+.pgb{display:flex;height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.pgb i{display:block;height:100%;background:var(--glaze)}
+.pgb i.s{background:var(--glaze);opacity:.35}
+.tline{margin:6px 0 16px}
+.tline .fa.sent{font-size:1.5rem;line-height:2.1;text-align:center}
+.tw{display:inline-block;padding:0 6px;border-radius:8px;cursor:pointer}
+.tw.on{background:var(--glaze);color:var(--glaze-ink)}
+.tsub{color:var(--muted);text-align:center;font-size:.95rem}
+.twinfo{position:sticky;bottom:0;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.fainp{font-family:var(--fa);font-size:1.6rem;text-align:center}
+
 </style>
 </head>
 <body>
@@ -321,9 +348,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='2.2';
+const VERSION='3.0';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: de terugknop van je telefoon sluit nu eerst het woord, de melding of de oefening die open staat, in plaats van een hele pagina terug te gaan. Daarvoor kwam er al een woordenboek, meer dan 400 nieuwe woorden en drie niveaus.';
+const WHATSNEW='Nieuw: een schrijftrap (kijken, overschrijven, vager voorbeeld, uit je hoofd), een knop die laat zien hoe je schrijft, oranje en rode aanwijzingen na het schrijven, woorden herhalen op het juiste moment, luisteren en zelf inspreken, zes teksten om te lezen, typen op je toetsenbord, een voortgangsoverzicht met dagdoel en een back-up van je voortgang.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -845,7 +872,7 @@ const flen=w=>[...w.fa.replace(/[‌\s]/g,'')].length;
 const inLv=(w,lv)=>{const n=flen(w);return lv===1?n<=4:lv===2?(n>=3&&n<=5):n>=5;};
 const LVN={1:'Makkelijk',2:'Gemiddeld',3:'Moeilijk'};
 const LV=k=>(S.lv&&S.lv[k])||2;
-let FLEVEL=0;
+let FLEVEL=0,RVPOS=null;
 let ALLW=null;
 function allWords(){
   if(ALLW)return ALLW;
@@ -870,13 +897,13 @@ function makeLQ(w,type,lv,pool){
   const oth=lookalikes(w,pool,8,lv===3);
   const uniq=(arr,key)=>{const seen=new Set([key]);return arr.filter(x=>{if(seen.has(x.t))return false;seen.add(x.t);return true;}).slice(0,3);};
   const sp=w.sp?' Zo lees je het: '+w.sp+'.':'';
-  if(type==='tr')return {id:null,ask:'Hoe lees je dit woord?',bigWord:w.fa,one:true,
+  if(type==='tr')return {id:null,w:w.fa,ask:'Hoe lees je dit woord?',bigWord:w.fa,one:true,
     opts:shuffle([{t:w.tr,ok:true}].concat(uniq(oth.map(o=>({t:o.tr})),w.tr))),
     why:'Hier staat <b>'+esc(w.tr)+'</b> ('+esc(w.nl)+').'+sp};
-  if(type==='write')return {id:null,ask:'Hoe schrijf je '+esc(w.tr)+' ('+esc(w.nl)+')?',
+  if(type==='write')return {id:null,w:w.fa,ask:'Hoe schrijf je '+esc(w.tr)+' ('+esc(w.nl)+')?',
     opts:shuffle([{t:w.fa,faw:true,ok:true}].concat(uniq(oth.map(o=>({t:o.fa,faw:true})),w.fa))),
     why:'<span class="fa">'+w.fa+'</span> is <b>'+esc(w.tr)+'</b>.'+sp};
-  return {id:null,ask:'Wat betekent dit woord?',bigWord:w.fa,one:true,
+  return {id:null,w:w.fa,ask:'Wat betekent dit woord?',bigWord:w.fa,one:true,
     opts:shuffle([{t:w.nl,ok:true}].concat(uniq(oth.map(o=>({t:o.nl})),w.nl))),
     why:'Hier staat <b>'+esc(w.tr)+'</b> ('+esc(w.nl)+').'+sp};
 }
@@ -1120,10 +1147,10 @@ function wordHTML(word,hi,hiIdx){
 
 /* ---------- state ---------- */
 const KEY='khat-v1';
-function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{},zdone:{},own:[],fdone:{},fw:{},pen:'normaal',rv:{n:20,m:'alles'},v2:true};}
+function blank(){return {v:1,done:0,let:{},streak:0,last:'',best:0,upd:0,name:'',asked:false,love:'',notes:true,theme:'auto',strict:'normaal',wdone:{},sc:{},ws:{},zdone:{},own:[],fdone:{},fw:{},pen:'normaal',rv:{n:20,m:'alles'},sr:{},td:{d:'',n:0},goal:20,tdone:{},v2:true};}
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw));}catch(e){}
-if(!Array.isArray(S.own))S.own=[];if(!S.zdone)S.zdone={};if(!S.fdone)S.fdone={};if(!S.fw)S.fw={};if(!S.rv)S.rv={n:20,m:'alles'};if(!S.pen)S.pen='normaal';
+if(!Array.isArray(S.own))S.own=[];if(!S.zdone)S.zdone={};if(!S.fdone)S.fdone={};if(!S.fw)S.fw={};if(!S.rv)S.rv={n:20,m:'alles'};if(!S.pen)S.pen='normaal';if(!S.sr)S.sr={};if(!S.td)S.td={d:'',n:0};if(!S.goal)S.goal=20;if(!S.tdone)S.tdone={};
 // Writing scores used to be 0 to 3 stars. They are now 0 to 100.
 let rawS={};try{rawS=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
 if(!('v2' in rawS)){const up=x=>({0:0,1:50,2:70,3:90}[x]??x);Object.keys(S.ws).forEach(k=>S.ws[k]=up(S.ws[k]));Object.values(S.let).forEach(o=>{if(o.s!==undefined)o.s=up(o.s);});S.v2=true;}
@@ -1140,7 +1167,7 @@ const stat=id=>S.let[id]||(S.let[id]={b:0,r:0,w:0,s:0});
 function mark(id,ok,soft){if(!id)return;const s=stat(id);if(ok){s.r++;s.b=Math.min(5,s.b+1);if(s.m>0)s.m--;}else{s.b=Math.max(0,s.b-2);if(!soft){s.w++;s.m=3;}}}
 const weakIds=()=>LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].m>0).sort((a,b)=>S.let[b.id].w-S.let[a.id].w).map(l=>l.id);
 // Scores: every question is one point, every written letter or word up to one point (accuracy / 100).
-function addPts(p){if(ses){ses.pts+=p;ses.max+=1;}}
+function addPts(p){if(ses){ses.pts+=p;ses.max+=1;}bumpToday();}
 function recordScore(key,pct){const o=S.sc[key]||(S.sc[key]={b:0,l:0,n:0});const first=o.n===0,rec=!first&&pct>o.b;o.l=pct;o.n++;if(pct>o.b)o.b=pct;return {first,rec,best:o.b};}
 const bestOf=key=>S.sc[key]?S.sc[key].b:null;
 const learnedIds=()=>LESSONS.slice(0,S.done).flatMap(l=>l.ids);
@@ -1190,14 +1217,14 @@ function makeWQ(w,type){
   if(type==='wonly'){
     const pool=readPool().filter(x=>x.nl&&x.fa!==w.fa&&x.nl!==w.nl);
     const oth=shuffle(shuffle(pool).sort((a,b)=>Math.abs(len(a)-len(w))-Math.abs(len(b)-len(w))).slice(0,9)).slice(0,3);
-    return {id:null,ask:'Wat betekent dit woord?',bigWord:w.fa,one:true,
+    return {id:null,w:w.fa,ask:'Wat betekent dit woord?',bigWord:w.fa,one:true,
       opts:shuffle([{t:w.nl,ok:true}].concat(oth.map(o=>({t:o.nl})))),
       why:'Hier staat <b>'+esc(w.tr)+'</b> ('+esc(w.nl)+').'+(w.sp?' Zo lees je het: '+w.sp+'.':'')};
   }
-  if(type==='wread')return {id:null,ask:'Welk woord staat hier?',bigWord:w.fa,one:true,
+  if(type==='wread')return {id:null,w:w.fa,ask:'Welk woord staat hier?',bigWord:w.fa,one:true,
     opts:shuffle([{t:w.tr+', '+w.nl,ok:true}].concat(others.map(o=>({t:o.tr+', '+o.nl})))),
     why:'Hier staat <b>'+w.tr+'</b> ('+w.nl+'). Zo lees je het: '+w.sp+'.'};
-  return {id:null,ask:'Hoe schrijf je '+w.tr+' ('+w.nl+')?',
+  return {id:null,w:w.fa,ask:'Hoe schrijf je '+w.tr+' ('+w.nl+')?',
     opts:shuffle([{t:w.fa,faw:true,ok:true}].concat(others.map(o=>({t:o.fa,faw:true})))),
     why:'<span class="fa">'+w.fa+'</span> is '+w.tr+'. Zo lees je het: '+w.sp+'.'};
 }
@@ -1260,7 +1287,9 @@ function Tracer(host,text,guide){
   cv.setAttribute('role','img');cv.setAttribute('aria-label','Schrijfvlak');
   host.appendChild(cv);
   const ctx=cv.getContext('2d');
-  let W=0,geo=null,strokes=[],cur=null,frozen=false;
+  let W=0,geo=null,strokes=[],cur=null,frozen=false,demoing=false,dead=false,diffCv=null;
+  let demoBtn=null;
+  if(text){host.style.position='relative';demoBtn=document.createElement('button');demoBtn.type='button';demoBtn.className='tdemo';demoBtn.textContent='▶ Laat zien hoe';demoBtn.onclick=()=>{demo();};host.appendChild(demoBtn);}
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   function size(){
     const w=cv.clientWidth;if(!w)return;
@@ -1279,12 +1308,13 @@ function Tracer(host,text,guide){
     ctx.clearRect(0,0,W,W);
     ctx.strokeStyle=css('--line');ctx.lineWidth=1.5;ctx.setLineDash([5,6]);
     ctx.beginPath();ctx.moveTo(W*0.08,geo.y);ctx.lineTo(W*0.92,geo.y);ctx.stroke();ctx.setLineDash([]);
-    if(guide){ctx.font=faFont(geo.px);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=css('--guide');ctx.fillText(text,geo.x,geo.y);}
+    if(guide){ctx.globalAlpha=guide==='faint'?0.3:1;ctx.font=faFont(geo.px);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=css('--guide');ctx.fillText(text,geo.x,geo.y);ctx.globalAlpha=1;}
+    if(diffCv)ctx.drawImage(diffCv,0,0,W,W);
     ctx.strokeStyle=css('--stroke');ctx.lineWidth=W*penW();ctx.lineCap='round';ctx.lineJoin='round';
     strokes.forEach(s=>path(ctx,s,1,0,0,1,0,0));
   }
   const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
-  cv.addEventListener('pointerdown',e=>{if(frozen)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){ }cur=[pos(e)];strokes.push(cur);draw();});
+  cv.addEventListener('pointerdown',e=>{if(frozen||demoing)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){ }cur=[pos(e)];strokes.push(cur);draw();});
   cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();cur.push(pos(e));draw();});
   const end=()=>{cur=null;};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -1293,6 +1323,70 @@ function Tracer(host,text,guide){
   requestAnimationFrame(size);
   if(document.fonts&&document.fonts.load){document.fonts.load(faFont(64),text).then(()=>{if(cv.isConnected&&!strokes.length){geo=W?layoutGlyph(text,W):geo;draw();}}).catch(()=>{});}
 
+
+  // Shows how the shape is written: the connected body from right to left, then the dots one by one.
+  let demoTok=0;
+  function demo(){
+    if(dead||demoing)return Promise.resolve();
+    if(!geo||!W){setTimeout(demo,120);return Promise.resolve();}
+    const dpr=Math.min(2,window.devicePixelRatio||1),M=Math.round(W*dpr),sc=M/W;
+    const c=document.createElement('canvas');c.width=c.height=M;
+    const x=c.getContext('2d',{willReadFrequently:true});
+    x.setTransform(sc,0,0,sc,0,0);x.font=faFont(geo.px);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#000';x.fillText(text,geo.x,geo.y);
+    const d=x.getImageData(0,0,M,M).data,lab=new Int32Array(M*M),comps=[];
+    for(let i=0;i<M*M;i++){
+      if(lab[i]||d[i*4+3]<110)continue;
+      const id=comps.length+1;let n=0,x0=M,x1=0,y0=M,y1=0;const st=[i];lab[i]=id;
+      while(st.length){
+        const p=st.pop();n++;const px=p%M,py=(p-px)/M;
+        if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          const qx=px+dx,qy=py+dy;if(qx<0||qy<0||qx>=M||qy>=M)continue;
+          const q=qy*M+qx;if(lab[q]||d[q*4+3]<110)continue;lab[q]=id;st.push(q);
+        }
+      }
+      comps.push({id,n,x0,x1,y0,y1});
+    }
+    const real=comps.filter(k=>k.n>=12);if(!real.length)return Promise.resolve();
+    const biggest=Math.max(...real.map(k=>k.n));
+    const isDot=k=>real.length>1&&k.n<0.12*biggest&&(k.y1-k.y0)<0.22*M;
+    // colour of the pen
+    const cc=document.createElement('canvas');cc.width=cc.height=1;const cx=cc.getContext('2d');cx.fillStyle=css('--glaze')||'#0a7b73';cx.fillRect(0,0,1,1);
+    const rgb=cx.getImageData(0,0,1,1).data;
+    real.forEach(k=>{
+      const cv2=document.createElement('canvas');cv2.width=cv2.height=M;const c2=cv2.getContext('2d');
+      const im=c2.createImageData(M,M);
+      for(let yy=k.y0;yy<=k.y1;yy++)for(let xx=k.x0;xx<=k.x1;xx++){const p=yy*M+xx;if(lab[p]===k.id){im.data[p*4]=rgb[0];im.data[p*4+1]=rgb[1];im.data[p*4+2]=rgb[2];im.data[p*4+3]=d[p*4+3];}}
+      c2.putImageData(im,0,0);k.cv=cv2;
+    });
+    const bodies=real.filter(k=>!isDot(k)).sort((a,b)=>b.x1-a.x1),dots=real.filter(isDot).sort((a,b)=>b.x1-a.x1);
+    let t=0;const seq=[];
+    bodies.forEach(k=>{const dur=550+1300*Math.min(1,(k.x1-k.x0)/(0.6*M));seq.push({k,t0:t,dur,dot:false});t+=dur+120;});
+    dots.forEach(k=>{seq.push({k,t0:t,dur:260,dot:true});t+=340;});
+    const total=t+500,tok=++demoTok;demoing=true;
+    return new Promise(res=>{
+      const t0=performance.now();
+      const frame=now=>{
+        if(dead||tok!==demoTok){demoing=false;return res();}
+        const e=now-t0;
+        draw();
+        seq.forEach(q=>{
+          const p=Math.max(0,Math.min(1,(e-q.t0)/q.dur));if(p<=0)return;
+          const k=q.k;
+          if(!q.dot){
+            const w=k.x1-k.x0+1,vx=Math.floor(k.x1+1-p*w);
+            ctx.drawImage(k.cv,vx,0,k.x1+1-vx,M,vx/sc,0,(k.x1+1-vx)/sc,W);
+          }else{
+            const mx=(k.x0+k.x1)/2/sc,my=(k.y0+k.y1)/2/sc,z=0.5+0.5*p;
+            ctx.save();ctx.globalAlpha=p;ctx.translate(mx,my);ctx.scale(z,z);ctx.translate(-mx,-my);ctx.drawImage(k.cv,0,0,M,M,0,0,W,W);ctx.restore();
+          }
+        });
+        if(e<total)requestAnimationFrame(frame);
+        else{demoing=false;draw();res();}
+      };
+      requestAnimationFrame(frame);
+    });
+  }
   // Compare what was written with the letter shape, on a small grid.
   function check(fromMemory){
     if(!strokes.length||!geo)return {empty:true,msg:'Schrijf eerst de letter.'};
@@ -1345,20 +1439,35 @@ function Tracer(host,text,guide){
     let pct=Math.round(100*Math.exp(-Math.max(0,err-0.003)/0.04)*Math.min(1,cov/0.8));
     if(missedSmall)pct=Math.min(pct,need-5);
     const pass=pct>=need&&!missedSmall;
+    // Where did it go wrong? Orange: part of the shape you did not cover. Red: your line is far from the shape.
+    let hasMiss=false,hasSpill=false;diffCv=null;
+    if(pct<88){
+      const T=0.055*N,dc=document.createElement('canvas');dc.width=dc.height=N;const dx=dc.getContext('2d'),im=dx.createImageData(N,N);
+      let mc=0,sp=0;
+      for(let i=0;i<N*N;i++){
+        if(G[i]&&dU[i]>T){im.data[i*4]=240;im.data[i*4+1]=140;im.data[i*4+2]=30;im.data[i*4+3]=170;mc++;}
+        else if(!fromMemory&&U[i]&&dG[i]>T){im.data[i*4]=210;im.data[i*4+1]=50;im.data[i*4+2]=50;im.data[i*4+3]=170;sp++;}
+      }
+      hasMiss=mc>=40;hasSpill=sp>=40;
+      if(hasMiss||hasSpill){dx.putImageData(im,0,0);diffCv=dc;}
+    }
+    draw();
     let msg='';
     if(pass)msg=pct>=85?'Mooi geschreven.':pct>=68?'Goed. Nog iets strakker en het is perfect.':'Herkenbaar. Probeer het nog een keer rustiger.';
     else if(missedSmall)msg='Er mist nog een stukje: kijk naar de puntjes of het losse streepje.';
     else if(cov<0.6)msg=fromMemory?'De vorm klopt nog niet helemaal. Vergelijk met het voorbeeld.':'Je hebt de vorm nog niet helemaal gevolgd.';
     else msg='Blijf dichter bij de vorm.';
+    if(hasMiss||hasSpill)msg+='<br><small class="muted">'+(hasMiss?'Oranje: hier ontbrak iets. ':'')+(hasSpill?'Rood: hier ging je ernaast.':'')+'</small>';
     return {pass,pct,cov,spill,err,msg};
   }
   return {
-    clear(){strokes=[];frozen=false;draw();},
+    clear(){strokes=[];frozen=false;diffCv=null;draw();},
     undo(){if(frozen||!strokes.length)return;strokes.pop();cur=null;draw();},
+    demo,
     setGuide(v){guide=v;draw();},
-    setText(t){text=t;strokes=[];frozen=false;if(W)geo=layoutGlyph(text,W);draw();},
+    setText(t){text=t;strokes=[];frozen=false;diffCv=null;if(W)geo=layoutGlyph(text,W);draw();},
     freeze(){frozen=true;},
-    check,redraw:draw,destroy(){if(ro)ro.disconnect();},strokes:()=>strokes,
+    check,redraw:draw,destroy(){dead=true;if(ro)ro.disconnect();if(demoBtn)demoBtn.remove();},strokes:()=>strokes,
     _geo:()=>geo,_w:()=>W
   };
 }
@@ -1393,7 +1502,7 @@ function step(){
   const st=ses.steps[ses.i];
   BAR.firstElementChild.style.width=Math.round(100*ses.i/(ses.steps.length-1||1))+'%';
   B.scrollTop=0;
-  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash})[st.t](st);
+  ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash,watch:stepWatch,type:stepType,text:stepText})[st.t](st);
 }
 function introHTML(l){
   return '<div class="card-letter"><div class="tile big fa">'+l.ch+'</div><h2>'+l.name+'</h2><p class="snd">klinkt als <b>'+l.snd+'</b></p>'
@@ -1416,7 +1525,7 @@ function spellHTML(w){
 }
 function stepWIntro(st){
   const w=st.w;
-  B.innerHTML='<div class="card-letter"><div class="word wbig">'+wordHTML(w.fa,null)+'</div><h2>'+w.tr+'</h2><p class="snd">'+w.nl+'</p></div>'
+  B.innerHTML='<div class="card-letter"><div class="word wbig">'+wordHTML(w.fa,null)+'</div><h2>'+w.tr+' '+audioBtn(w.fa)+'</h2><p class="snd">'+w.nl+'</p></div>'
     +spellHTML(w)+'<p class="nj">Zo lees je het: <b>'+w.sp+'</b></p>';
   foot([{label:'Nu zelf schrijven',cls:'primary',fn:next}]);
 }
@@ -1430,23 +1539,24 @@ function stepTrace(st){
   const l=st.id?BY[st.id]:null,mem=!!st.memory;
   const text=st.text||l.ch;
   const what=st.label||('de '+l.name+(mem?' ('+l.snd+')':''));
-  B.innerHTML='<p class="ask">Schrijf '+what+(mem?' uit je hoofd.':' over.')+'</p>'
+  B.innerHTML='<p class="ask">Schrijf '+what+(mem?' uit je hoofd.':st.faint?' over, met een vager voorbeeld.':' over.')+(st.stage?' <small class="muted">(stap '+(st.stage+1)+' van 4)</small>':'')+'</p>'
     +'<div class="trace-wrap"></div><div class="result muted">'+(mem?'Grootte en plek maken niet uit.':st.hint||'Van rechts naar links. Eerst de vorm, dan de puntjes.')+'</div>';
-  const t=setTracer(B.querySelector('.trace-wrap'),text,!mem);
+  const t=setTracer(B.querySelector('.trace-wrap'),text,mem?false:(st.faint?'faint':true));
   const res=B.querySelector('.result');
   const go=()=>{addPts((st.best||0)/100);if(mem){ses.asked++;if(st.pass)ses.right++;}next();};
   const ask=()=>foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},Object.assign({fn:()=>t.undo()},UNDO),{label:'Controleer',cls:'primary',fn:()=>{
     const r=t.check(mem);
     if(r.empty){res.textContent=r.msg;return;}
-    if(mem)t.setGuide(true);
+    if(mem||st.faint)t.setGuide(true);
     t.freeze();
     st.best=Math.max(st.best||0,r.pct);st.pass=st.pass||r.pass;
+    if(st.word&&!st.srDone&&(st.memory||!st.stage||st.stage===3)){st.srDone=true;srUpdate(st.word.fa,r.pass);}
     if(l&&!st.text){const s=stat(l.id);s.s=Math.max(s.s||0,r.pct);if(mem&&!st.marked){st.marked=true;mark(l.id,r.pass,true);}}
     if(l&&st.text&&!st.marked){st.marked=true;markForm(l.id,r.pass);}
     if(st.word)S.ws[st.word.fa]=Math.max(S.ws[st.word.fa]||0,r.pct);
     res.classList.remove('muted');
     res.innerHTML=scoreHTML(r)+'<div>'+r.msg+'</div>';
-    foot([{label:'Opnieuw',cls:r.pass?'slim':'',fn:()=>{t.clear();if(mem)t.setGuide(false);res.classList.add('muted');res.textContent='';ask();}},{label:'Verder',cls:r.pass?'primary':'',fn:go}]);
+    foot([{label:'Opnieuw',cls:r.pass?'slim':'',fn:()=>{t.clear();if(mem||st.faint)t.setGuide(mem?false:'faint');res.classList.add('muted');res.textContent='';ask();}},{label:'Verder',cls:r.pass?'primary':'',fn:go}]);
   }}]);
   ask();
 }
@@ -1461,9 +1571,9 @@ function stepQ(st){
     const o=q.opts[+btn.dataset.i],ok=!!o.ok;
     B.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(q.opts[i].ok)b.classList.add('ok');});
     if(!ok)btn.classList.add('bad');
-    mark(q.id,ok);if(q.fid)markForm(q.fid,ok);ses.asked++;if(ok)ses.right++;addPts(ok?1:0);
+    mark(q.id,ok);if(q.fid)markForm(q.fid,ok);if(q.w)srUpdate(q.w,ok);ses.asked++;if(ok)ses.right++;addPts(ok?1:0);
     const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
-    why.innerHTML=(ok?'<b>Goed.</b> ':'<b>Net niet.</b> ')+q.why;
+    why.innerHTML=(ok?'<b>Goed.</b> ':'<b>Net niet.</b> ')+q.why+(q.w?' '+audioBtn(q.w):'');
     foot([{label:'Verder',cls:'primary',fn:next}]);
     why.scrollIntoView({block:'nearest'});
   });
@@ -1516,6 +1626,9 @@ function stepDone(){
   else if(ses.kind==='find'){title='Alle woorden gehad';}
   else if(ses.kind==='weak'){title='Lastige letters geoefend';const left=weakIds().length;got='<p>'+(left?'Er staan er nog '+left+' op je lijst.':'Je lijst is leeg.')+'</p>';}
   if(ses.lv&&['vorm','zin','lees'].includes(ses.kind))title+=' ('+LVN[ses.lv].toLowerCase()+')';
+  if(ses.kind==='text'){key='T'+ses.tx;S.tdone[key]=true;title='Tekst '+(ses.tx+1)+' is af';got='<p class="fa got sm">'+TEXTS[ses.tx].lines.map(x=>x.fa).join('<br>')+'</p>';}
+  const KT={due:'Woorden herhaald',ladder:'Schrijftrap gedaan',typ:'Getypt'};
+  if(KT[ses.kind])title=KT[ses.kind]+(ses.lv?' ('+LVN[ses.lv].toLowerCase()+')':'');
   const pct=ses.max?Math.round(100*ses.pts/ses.max):0;
   const sc=recordScore(ses.key||key,pct);
   save();
@@ -1538,11 +1651,20 @@ function startLesson(k){
   start('lesson',steps,{lesson:k});
 }
 // One review over everything: letters, shapes, words, sentences and writing. The user picks length, content and level.
+const RV_TOPICS=[['letters','Letters'],['vormen','Vormen in een woord'],['lwoorden','Woorden lezen'],['zinnen','Zinnen'],['wletters','Letters schrijven'],['wvormen','Vormen schrijven'],['wwoorden','Woorden schrijven']];
+const RV_KIND={letters:['letter','letter','find'],vormen:['inword','pickform','pickform','join','split'],lwoorden:['wonly','wonly','wpick','flash'],zinnen:['sread','sread','build'],wletters:['wletter'],wvormen:['wform'],wwoorden:['wword']};
+const RV_PRESET={alles:RV_TOPICS.map(t=>t[0]),lezen:['letters','vormen','lwoorden','zinnen'],schrijven:['wletters','wvormen','wwoorden'],alfabet:['letters','vormen','wletters','wvormen']};
+const RV_PRESET_NAME={alles:'Alles',lezen:'Alleen lezen',schrijven:'Alleen schrijven',alfabet:'Alfabet'};
+const RV_POS=[['ini','Begin'],['med','Midden'],['fin','Eind'],['iso','Los']];
+function rvTopics(){return Array.isArray(S.rv.t)?S.rv.t:(RV_PRESET[S.rv.m]||RV_PRESET.alles);}
+function rvName(t){const k=Object.keys(RV_PRESET).find(k=>RV_PRESET[k].length===t.length&&RV_PRESET[k].every(x=>t.includes(x)));return k||t.slice().sort().join('+');}
+function rvLabel(){const t=rvTopics(),k=rvName(t);return k in RV_PRESET?RV_PRESET_NAME[k].toLowerCase():t.length+' onderdelen';}
+// One review: the user picks which parts to repeat, how many tasks and which level.
 function reviewStep(kind,lv){
   lv=lv||2;
-  const known=learnedIds(),ids=known.length?known:LETTERS.map(l=>l.id);
+  const known=S.rv.a==='alles'?[]:learnedIds(),ids=known.length?known:LETTERS.map(l=>l.id);
   const joiners=ids.filter(id=>id!=='amad');
-  const fid=()=>{const bag=joiners.flatMap(id=>Array(1+2*(S.fw[id]||0)).fill(id));return pick(bag);};
+  const fid=()=>{const bag=(joiners.length?joiners:LETTERS.filter(l=>l.id!=='amad').map(l=>l.id)).flatMap(id=>Array(1+2*(S.fw[id]||0)).fill(id));return pick(bag);};
   const lid=()=>weighted(ids,1)[0];
   const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
   let words=pool.filter(w=>inLv(w,lv));if(words.length<12)words=pool;
@@ -1564,46 +1686,59 @@ function reviewStep(kind,lv){
     build:()=>({t:'build',s:pick(sents),cue:lv===3?'nl':pick(['nl','tr']),extra:lv===1?1:lv===3?4:2}),
     // writing
     wletter:()=>({t:'trace',id:lid(),memory:true}),
-    wform:()=>{const l=BY[fid()],pos=l.nj?'fin':pick(['ini','med','fin']);return {t:'trace',id:l.id,text:formText(l,pos),memory:true,label:'de '+l.name+' ('+l.snd+') zoals hij '+POSNAME[pos]+' van een woord staat'};},
+    wform:()=>{
+      const l=BY[fid()],want=(RVPOS&&RVPOS.length?RVPOS:['ini','med','fin']);
+      let cand=l.nj?want.filter(p=>p==='iso'||p==='fin'):want.filter(p=>p!=='iso'||true);
+      if(!cand.length)cand=['fin'];
+      const pos=pick(cand);
+      return {t:'trace',id:l.id,text:formText(l,pos),memory:true,label:'de '+l.name+' ('+l.snd+') '+(pos==='iso'?'als losse letter':'zoals hij '+POSNAME[pos]+' van een woord staat')};
+    },
     // a word you wrote before: from memory once you scored 70 or more on it (always on the hard level), otherwise with the example
     wword:()=>{const w=pick(done.length?done:LWORDS);return {t:'trace',text:w.fa,word:w,memory:(lv===3&&done.length>0)||(S.ws[w.fa]||0)>=70,label:lab(w)};}
   };
   return R[kind]();
 }
-const RV_KINDS={
-  lezen:['letter','letter','find','inword','inword','pickform','pickform','join','split','wonly','wonly','wpick','flash','sread','sread','build'],
-  schrijven:['wletter','wform','wform','wword','wword']
-};
-function startReview(n,mode,lv){
-  n=n||S.rv.n;mode=mode||S.rv.m;lv=lv||S.rv.l||2;FLEVEL=lv;
+function startReview(n,topics,lv){
+  n=n||S.rv.n;topics=topics||rvTopics();lv=lv||S.rv.l||2;
+  if(!topics.length)topics=RV_PRESET.alles;
+  FLEVEL=lv;RVPOS=(S.rv.p&&S.rv.p.length)?S.rv.p:null;
   try{
-    const read=RV_KINDS.lezen,write=RV_KINDS.schrijven,steps=[];
+    const steps=[];
     let lastKey='';
     for(let guard=0;steps.length<n&&guard<n*8;guard++){
-      const kinds=mode==='lezen'?read:mode==='schrijven'?write:(steps.length%3===2?write:read);
-      const st=reviewStep(pick(kinds),lv);if(!st)continue;
+      const st=reviewStep(pick(RV_KIND[pick(topics)]),lv);if(!st)continue;
       const key=st.t+(st.id||'')+(st.text||'')+(st.w?st.w.fa:'')+(st.s?st.s.fa:'')+(st.q?st.q.ask+(st.q.bigWord||st.q.bigText||st.q.big||''):'');
       if(key===lastKey)continue;
       lastKey=key;steps.push(st);
     }
     steps.push({t:'done'});
-    start('review',steps,{rvKey:'review-'+mode+'-'+n+'-'+lv,lv});
-  }finally{FLEVEL=0;}
+    start('review',steps,{rvKey:'review-'+rvName(topics)+'-'+n+'-'+lv,lv});
+  }finally{FLEVEL=0;RVPOS=null;}
 }
 const segHTML=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
 const LVSEG=[[1,'Makkelijk'],[2,'Gemiddeld'],[3,'Moeilijk']];
 function reviewPopup(card,close){
-  const info={alles:'Lezen en schrijven door elkaar: letters, vormen in een woord, woorden, zinnen, en schrijven uit je hoofd.',lezen:'Alleen herkennen en lezen: letters, vormen in een woord, woorden en zinnen.',schrijven:'Alleen schrijven: losse letters, letters in hun begin-, midden- en eindvorm, en woorden die je al eens schreef.'};
   const lvInfo=['Korte woorden en korte zinnen. Meer keuzes en minder strikken.','Een gemengd niveau: gemiddelde woorden en zinnen.','Lange woorden en zinnen, antwoorden die sterk op elkaar lijken en bij het schrijven vooral uit je hoofd.'];
+  const toggle=(id,opts,sel)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+sel.includes(o[0])+'">'+o[1]+'</button>').join('')+'</div>';
+  const lab=t=>'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">'+t+'</p>';
   function draw(){
-    const lv=S.rv.l||2,b=bestOf('review-'+S.rv.m+'-'+S.rv.n+'-'+lv);
-    card.innerHTML='<h2>Herhaling</h2><p class="muted" style="text-align:left;margin-top:14px">Hoeveel opdrachten?</p>'+segHTML('rvN',[[10,'10'],[20,'20'],[40,'40'],[80,'80']],S.rv.n)
-      +'<p class="muted" style="text-align:left;margin-top:14px">Wat wil je oefenen?</p>'+segHTML('rvM',[['alles','Alles'],['lezen','Lezen'],['schrijven','Schrijven']],S.rv.m)
-      +'<p class="muted" style="text-align:left;margin-top:14px">Welk niveau?</p>'+segHTML('rvL',LVSEG,lv)
-      +'<p style="font-size:.95rem">'+info[S.rv.m]+' '+lvInfo[lv-1]+(b===null?'':' Beste score: '+b+'.')+'</p>'
-      +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
+    const lv=S.rv.l||2,t=rvTopics(),name=rvName(t),pos=S.rv.p||RV_POS.map(x=>x[0]);
+    const b=bestOf('review-'+name+'-'+S.rv.n+'-'+lv);
+    const hasForms=t.includes('vormen')||t.includes('wvormen'),hasLetters=t.some(x=>['letters','vormen','wletters','wvormen'].includes(x));
+    card.innerHTML='<h2>Herhaling</h2>'+lab('Wat wil je herhalen?')
+      +segHTML('rvP',Object.keys(RV_PRESET).map(k=>[k,RV_PRESET_NAME[k]]),name in RV_PRESET?name:'')
+      +lab('Of kies zelf, je mag meer dingen tegelijk aanzetten')+toggle('rvT',RV_TOPICS,t)
+      +(hasForms?lab('Welke vormen van een letter?')+toggle('rvF',RV_POS,pos):'')
+      +(hasLetters?lab('Welke letters?')+segHTML('rvA',[['geleerd','Geleerde letters'],['alles','Het hele alfabet']],S.rv.a||'geleerd'):'')
+      +lab('Hoeveel opdrachten?')+segHTML('rvN',[[10,'10'],[20,'20'],[40,'40'],[80,'80']],S.rv.n)
+      +lab('Welk niveau?')+segHTML('rvL',LVSEG,lv)
+      +'<p style="font-size:.9rem;margin-top:12px">'+lvInfo[lv-1]+(b===null?'':' Beste score hiervoor: '+b+'.')+'</p>'
+      +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary"'+(t.length?'':' disabled')+'>Start</button></div>';
+    card.querySelectorAll('#rvP button').forEach(x=>x.onclick=()=>{S.rv.t=RV_PRESET[x.dataset.v].slice();save();draw();});
+    card.querySelectorAll('#rvT button').forEach(x=>x.onclick=()=>{const v=x.dataset.v,cur=rvTopics().slice(),i=cur.indexOf(v);if(i<0)cur.push(v);else cur.splice(i,1);S.rv.t=RV_TOPICS.map(z=>z[0]).filter(z=>cur.includes(z));save();draw();});
+    card.querySelectorAll('#rvF button').forEach(x=>x.onclick=()=>{const v=x.dataset.v,cur=(S.rv.p||RV_POS.map(z=>z[0])).slice(),i=cur.indexOf(v);if(i<0)cur.push(v);else if(cur.length>1)cur.splice(i,1);S.rv.p=RV_POS.map(z=>z[0]).filter(z=>cur.includes(z));save();draw();});
+    card.querySelectorAll('#rvA button').forEach(x=>x.onclick=()=>{S.rv.a=x.dataset.v;save();draw();});
     card.querySelectorAll('#rvN button').forEach(x=>x.onclick=()=>{S.rv.n=+x.dataset.v;save();draw();});
-    card.querySelectorAll('#rvM button').forEach(x=>x.onclick=()=>{S.rv.m=x.dataset.v;save();draw();});
     card.querySelectorAll('#rvL button').forEach(x=>x.onclick=()=>{S.rv.l=+x.dataset.v;save();draw();});
     const bt=card.querySelectorAll('.pop-btns .btn');bt[0].onclick=close;bt[1].onclick=()=>{close();startReview();};
   }
@@ -1614,6 +1749,7 @@ const LVTXT={
   lees:['Korte woorden, tot 4 letters. Je kiest meestal uit antwoorden en een paar woorden lees je zonder hulp.','Woorden van 3 tot 5 letters. Kiezen, de klank herkennen en een paar woorden zonder hulp.','Lange woorden van 5 letters of meer. De antwoorden lijken sterk op elkaar, je leest ook hele zinnen en vaker zonder hulp.'],
   zin:['Korte zinnen. Je bouwt ze met één woord te veel erbij en kiest daarna uit antwoorden.','Zinnen van 3 tot 5 woorden, met twee woorden te veel in de bouwopdracht.','Langere zinnen. Je krijgt bij het bouwen vaker alleen de klank, met vier woorden te veel, en vult ontbrekende woorden aan.'],
   woord:['Korte woorden van maximaal 4 letters. Je ziet het voorbeeld terwijl je schrijft.','Woorden van gemiddelde lengte, met voorbeeld.','Lange woorden. Je begint uit je hoofd; het voorbeeld kun je er zo nodig bij halen.'],
+  typ:['Korte woorden van maximaal 4 letters.','Woorden van 3 tot 5 letters.','Lange woorden van 5 letters of meer.'],
   vorm:['Korte woorden tot 4 letters. Alleen herkennen en kiezen.','Gemengd: herkennen, kiezen, letters uit elkaar halen en aan elkaar plakken.','Woorden van 5 of 6 letters, met veel uit elkaar halen en aan elkaar plakken.']
 };
 function levelPopup(kind,title,fn,hasBest){
@@ -1735,7 +1871,7 @@ function openWrite(startId,mode,lv){
       const r=t.check(!guide);
       if(r.empty){res.textContent=r.msg;return;}
       t.setGuide(true);t.freeze();
-      if(words)S.ws[cur]=Math.max(S.ws[cur]||0,r.pct);
+      if(words){S.ws[cur]=Math.max(S.ws[cur]||0,r.pct);srUpdate(cur,r.pass);}
       else if(form==='iso'){const s=stat(cur);s.s=Math.max(s.s||0,r.pct);}
       touchDay();save();
       res.className='result';res.innerHTML=scoreHTML(r)+'<div>'+r.msg+'</div>';
@@ -1794,22 +1930,22 @@ function makeFQ(id,type){
   const l=BY[id],joins=!l.nj&&l.id!=='amad';
   if(type==='pickform'&&!joins)type='inword';
   if(type==='inword'){
-    const all=['ini','med','fin'].flatMap(pos=>formExamples(l,pos).map(e=>Object.assign({pos},e)));
+    const all=(RVPOS||['ini','med','fin']).flatMap(pos=>formExamples(l,pos).map(e=>Object.assign({pos},e)));
     if(!all.length){const q=makeQ(id,'form');q.fid=id;return q;}
     const ex=pick(all),ds=distractors(l,3,()=>true);
     return {id,fid:id,ask:'Welke letter is gekleurd?',bigWord:ex.w.fa,hiIdx:ex.i,
       opts:shuffle([{t:l.ch,fa:true,ok:true}].concat(ds.map(d=>({t:d.ch,fa:true})))),
-      why:'Dat is de '+l.name+' <span class="fa">'+l.ch+'</span>, '+POSNAME[ex.pos]+' van het woord. Hier staat <b>'+ex.w.tr+'</b> ('+ex.w.nl+').'};
+      why:'Dat is de '+l.name+' <span class="fa">'+l.ch+'</span>, '+(ex.pos==='iso'?'hier zonder verbinding met de volgende letter':POSNAME[ex.pos]+' van het woord')+'. Hier staat <b>'+ex.w.tr+'</b> ('+ex.w.nl+').'};
   }
   if(type==='pickform'){
-    const pos=pick(['ini','med','med','fin']);
+    const pos=pick(RVPOS&&RVPOS.length?RVPOS:['ini','med','med','fin']);
     const fam=shuffle(LETTERS.filter(x=>x.fam===l.fam&&x.id!==l.id&&!x.nj&&x.id!=='amad'));
     const rest=shuffle(LETTERS.filter(x=>x.fam!==l.fam&&!x.nj&&x.id!=='amad'));
     const others=fam.concat(rest).slice(0,2).map(x=>formText(x,pos));
     others.push(formText(l,pick(['ini','med','fin'].filter(p=>p!==pos&&formText(l,p)!==formText(l,pos)))));
-    return {id,fid:id,ask:'Hoe ziet de '+l.name+' ('+l.snd+') eruit '+POSNAME[pos]+' van een woord?',
+    return {id,fid:id,ask:'Hoe ziet de '+l.name+' ('+l.snd+') eruit '+(pos==='iso'?'als losse letter?':POSNAME[pos]+' van een woord?'),
       opts:shuffle([{t:formText(l,pos),fa:true,ok:true}].concat(others.map(t=>({t,fa:true})))),
-      why:'De '+l.name+' <span class="fa">'+l.ch+'</span> schrijf je '+POSNAME[pos]+' als <span class="fa">'+formText(l,pos)+'</span>'+(l.note?'<br>'+l.note:'')};
+      why:'De '+l.name+' <span class="fa">'+l.ch+'</span> schrijf je '+(pos==='iso'?'los':POSNAME[pos]+' van een woord')+' als <span class="fa">'+formText(l,pos)+'</span>'+(l.note?'<br>'+l.note:'')};
   }
   // join: loose letters, which written word do they make?
   const w=st_word(l);
@@ -1890,7 +2026,7 @@ function startForms(lv){
 /* ---------- sentences ---------- */
 function stepSIntro(st){
   const s=st.s;
-  B.innerHTML='<div class="card-letter"><div class="fa sent">'+s.fa+'</div><h2>'+s.tr+'</h2><p class="snd">'+s.nl+'</p></div>'
+  B.innerHTML='<div class="card-letter"><div class="fa sent">'+s.fa+'</div><h2>'+s.tr+' '+audioBtn(s.fa)+'</h2><p class="snd">'+s.nl+'</p></div>'
     +'<div class="spell sw">'+s.w.map(w=>'<div><span class="fa">'+w.fa+'</span><small><b>'+w.tr+'</b></small><small>'+w.nl+'</small></div>').join('')+'</div>';
   foot([{label:'Nu zelf bouwen',cls:'primary',fn:next}]);
 }
@@ -1925,7 +2061,7 @@ function stepBuild(st){
   draw();
 }
 function makeSQ(s,type){
-  const les=SLESSONS.find(l=>l.s.includes(s));
+  const les=SLESSONS.find(l=>l.s.includes(s))||{s:[]};
   const others=shuffle(les.s.filter(x=>x!==s)).concat(shuffle(SENTS.filter(x=>!les.s.includes(x)))).filter(x=>x.nl!==s.nl&&x.fa!==s.fa).slice(0,3);
   const read='Hier staat <b>'+s.tr+'</b> Dat betekent: '+s.nl;
   if(type==='sread')return {id:null,ask:'Wat staat hier?',bigText:s.fa,one:true,
@@ -1967,8 +2103,8 @@ function readPool(){
 }
 function stepFlash(st){
   const w=st.w;
-  B.innerHTML='<p class="ask">Lees dit woord. Weet je wat er staat?</p><div class="example"><div class="word wbig">'+wordHTML(w.fa,null)+'</div><p id="flAns" hidden><b>'+esc(w.tr)+'</b>'+(w.nl?', '+esc(w.nl):'')+'</p></div><div id="flSp" hidden>'+spellHTML(w)+'</div>';
-  const go=ok=>{ses.asked++;if(ok)ses.right++;addPts(ok?1:0);next();};
+  B.innerHTML='<p class="ask">Lees dit woord. Weet je wat er staat?</p><div class="example"><div class="word wbig">'+wordHTML(w.fa,null)+'</div><p id="flAns" hidden><b>'+esc(w.tr)+'</b>'+(w.nl?', '+esc(w.nl):'')+' '+audioBtn(w.fa)+'</p></div><div id="flSp" hidden>'+spellHTML(w)+'</div>';
+  const go=ok=>{ses.asked++;if(ok)ses.right++;addPts(ok?1:0);srUpdate(w.fa,ok);next();};
   foot([{label:'Toon antwoord',cls:'primary',fn:()=>{
     $('#flAns').hidden=false;$('#flSp').hidden=false;
     foot([{label:'Nog niet',fn:()=>go(false)},{label:'Wist ik',cls:'primary',fn:()=>go(true)}]);
@@ -2132,6 +2268,263 @@ function openDetail(id){
   foot([{label:'Sluiten',cls:'slim',fn:closeSes},{label:'Schrijven oefenen',cls:'primary',fn:()=>openWrite(id)}]);
 }
 
+/* ---------- spaced repetition, daily goal, backup ---------- */
+const dayNum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
+const SR_INT=[1,2,4,8,16,32];
+// A word goes up a box when you get it right on the day it is due, and back to box 0 when you get it wrong.
+function srUpdate(fa,ok){
+  if(!fa)return;
+  const t=dayNum(),o=S.sr[fa]||(S.sr[fa]={b:0,d:t,n:0});
+  if(ok){if(!o.n)o.b=0;else if(o.d<=t)o.b=Math.min(5,o.b+1);o.d=t+SR_INT[o.b];}
+  else{o.b=0;o.d=t+1;}
+  o.n++;
+}
+function dueWords(){
+  const t=dayNum();
+  return Object.keys(S.sr).filter(fa=>S.sr[fa].d<=t).map(fa=>wordInfo(fa)).filter(w=>w&&w.nl&&w.nl!=='naam'&&!(w.th==='Zinnen'||w.th==='Letters'));
+}
+const wordLab=w=>'<b>'+esc(w.tr)+'</b>'+(w.nl?' ('+esc(w.nl)+')':'');
+function startDue(){
+  const due=dueWords();if(!due.length)return;
+  const ws=shuffle(due).slice(0,20),pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
+  const steps=ws.map((w,i)=>{
+    const r=i%4;
+    if(r===0)return {t:'flash',w};
+    if(r===1)return {t:'q',q:makeLQ(w,'write',2,pool)};
+    if(r===2)return {t:'q',q:makeLQ(w,'read',2,pool)};
+    return S.ws[w.fa]>0?{t:'trace',text:w.fa,word:w,memory:(S.ws[w.fa]||0)>=70,label:wordLab(w)}:{t:'q',q:makeLQ(w,'tr',2,pool)};
+  });
+  start('due',steps.concat([{t:'done'}]),{key:'due'});
+}
+function bumpToday(){const d=dayStr();if(!S.td||S.td.d!==d)S.td={d,n:0};S.td.n++;}
+const todayN=()=>(S.td&&S.td.d===dayStr())?S.td.n:0;
+function exportProgress(){
+  save();
+  const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khat-voortgang-'+dayStr()+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+}
+function importPopup(text){
+  return (card,close)=>{
+    card.innerHTML='<h2>Voortgang terugzetten?</h2><p>Dit vervangt je huidige voortgang door die uit het bestand. Je opnames blijven staan.</p><div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Terugzetten</button></div>';
+    const b=card.querySelectorAll('.btn');b[0].onclick=close;
+    b[1].onclick=()=>{try{localStorage.setItem(KEY,text);}catch(e){}location.reload();};
+  };
+}
+function pickImport(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!('let' in o||'sc' in o||'ws' in o))throw 0;popup(importPopup(r.result));}
+      catch(e){popup((card,close)=>{card.innerHTML='<h2>Dit lukt niet</h2><p>Dit bestand is geen Khat-voortgang.</p><div class="pop-btns"><button class="btn primary">Sluiten</button></div>';card.querySelector('.btn').onclick=close;});}
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function progressPopup(card,close){
+  const items=dictIndex().filter(e=>!['Letters','Zinnen','Namen'].includes(e.th));
+  const mastered=e=>S.ws[e.fa]>=70||(S.sr[e.fa]&&S.sr[e.fa].b>=3);
+  const seen=e=>S.ws[e.fa]>0||!!S.sr[e.fa];
+  const g={};items.forEach(e=>{const o=g[e.th]||(g[e.th]={n:0,m:0,s:0});o.n++;if(mastered(e))o.m++;else if(seen(e))o.s++;});
+  const order=dictThemes().names.filter(n=>g[n]);
+  const tm=items.filter(mastered).length,L=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=70).length;
+  card.innerHTML='<h2>Mijn voortgang</h2>'
+    +'<div class="pgtop"><div><b>'+streakNow()+'</b><small>dagen op rij</small></div><div><b>'+Math.min(todayN(),999)+'</b><small>van '+S.goal+' vandaag</small></div><div><b>'+L+'</b><small>van '+LETTERS.length+' letters sterk</small></div><div><b>'+tm+'</b><small>woorden beheerst</small></div></div>'
+    +'<p class="muted" style="text-align:left;margin:14px 0 4px">Woorden per thema. Donker is beheerst, licht is geoefend.</p>'
+    +order.map(n=>'<div class="pg"><div class="pgh"><span>'+esc(n)+'</span><small>'+g[n].m+' van '+g[n].n+'</small></div><div class="pgb"><i style="width:'+(100*g[n].m/g[n].n)+'%"></i><i class="s" style="width:'+(100*g[n].s/g[n].n)+'%"></i></div></div>').join('')
+    +'<p class="muted" style="text-align:left;margin-top:12px;font-size:.85rem">Een woord is beheerst als je het schrijven met 70 of hoger deed, of als je het een paar dagen na elkaar goed had in de herhaling.</p>'
+    +'<div class="pop-btns"><button class="btn primary">Sluiten</button></div>';
+  card.querySelector('.btn').onclick=close;
+}
+
+/* ---------- audio: listen (voice of the phone) and record yourself ---------- */
+const SPK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+let RECS=new Set(),curAudio=null,mrec=null;
+const adb=()=>new Promise((res,rej)=>{if(!window.indexedDB)return rej();const r=indexedDB.open('khat-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const atx=(mode,fn)=>adb().then(db=>new Promise((res,rej)=>{const t=db.transaction('a',mode),q=fn(t.objectStore('a'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);}));
+const aGet=k=>atx('readonly',s=>s.get(k));
+const aPut=(k,b)=>atx('readwrite',s=>s.put(b,k));
+const aDel=k=>atx('readwrite',s=>s.delete(k));
+const aKeys=()=>atx('readonly',s=>s.getAllKeys());
+aKeys().then(k=>{RECS=new Set(k||[]);}).catch(()=>{});
+function toast(msg){
+  let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3600);
+}
+function faVoice(){
+  if(!('speechSynthesis' in window))return null;
+  return speechSynthesis.getVoices().find(v=>/^(fa|per)/i.test(v.lang))||null;
+}
+if('speechSynthesis' in window){try{speechSynthesis.getVoices();}catch(e){}}
+function stopSay(){if(curAudio){try{curAudio.pause();}catch(e){}curAudio=null;}try{speechSynthesis.cancel();}catch(e){}}
+async function sayWord(fa){
+  stopSay();
+  if(RECS.has(fa)){
+    try{const b=await aGet(fa);if(b){const u=URL.createObjectURL(b);curAudio=new Audio(u);curAudio.onended=()=>URL.revokeObjectURL(u);await curAudio.play();return true;}}catch(e){}
+  }
+  const v=faVoice();
+  if(v){const u=new SpeechSynthesisUtterance(fa.replace(/‌/g,' '));u.voice=v;u.lang=v.lang;u.rate=0.85;speechSynthesis.speak(u);return true;}
+  toast('Je telefoon heeft geen Perzische stem. Spreek het woord zelf in via het woordenboek.');
+  return false;
+}
+const audioBtn=fa=>'<button class="aud" type="button" data-fa="'+esc(fa)+'" aria-label="Luister">'+SPK+'</button>';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.aud');if(b){e.preventDefault();sayWord(b.dataset.fa);}});
+async function recStart(fa,done){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=window.MediaRecorder&&MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':(MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'');
+  const chunks=[];mrec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  mrec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  mrec.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(chunks,{type:(mrec&&mrec.mimeType)||'audio/webm'});mrec=null;
+    if(blob.size>0){try{await aPut(fa,blob);RECS.add(fa);}catch(e){toast('Opslaan van de opname lukt niet.');}}
+    done();
+  };
+  mrec.start();
+}
+function recStop(){if(mrec&&mrec.state!=='inactive')mrec.stop();}
+
+/* ---------- typing practice ---------- */
+function stepType(st){
+  const w=st.w;
+  B.innerHTML='<p class="ask">Typ dit woord in het Farsi</p><div class="example"><p><b>'+esc(w.tr)+'</b>'+(w.nl?', '+esc(w.nl):'')+'</p></div>'
+    +'<input class="inp fainp" id="tyIn" type="text" dir="rtl" lang="fa" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Typ het woord in het Farsi">'
+    +'<p class="muted" id="tyHint" style="margin-top:10px">Zet een Perzisch toetsenbord aan op je telefoon om te kunnen typen.</p><div class="why" hidden></div>';
+  const inp=$('#tyIn');let hints=0,done=false;
+  const chars=[...w.fa.replace(/‌/g,'')];
+  const check=()=>{
+    if(done)return;
+    const v=faNorm(inp.value);if(!v){$('#tyHint').textContent='Typ eerst het woord.';return;}
+    done=true;const ok=v===faNorm(w.fa);
+    const pts=ok?(hints?0.5:1):0;
+    ses.asked++;if(ok&&!hints)ses.right++;addPts(pts);srUpdate(w.fa,ok&&!hints);
+    inp.disabled=true;
+    const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
+    why.innerHTML=(ok?'<b>Goed.</b> ':'<b>Net niet.</b> Het moet zijn: <span class="fa" style="font-size:1.35rem">'+w.fa+'</span><br>')+wordLab(w)+spellHTML(w);
+    foot([{label:'Verder',cls:'primary',fn:next}]);why.scrollIntoView({block:'nearest'});
+  };
+  foot([{label:'Hint',cls:'slim',fn:()=>{hints=Math.min(chars.length,hints+1);$('#tyHint').innerHTML='Het woord begint met <span class="fa" style="font-size:1.3rem">'+chars.slice(0,hints).join(' ')+'</span> (een hint kost een half punt).';}},{label:'Controleer',cls:'primary',fn:check}]);
+  inp.onkeydown=e=>{if(e.key==='Enter')check();};
+  setTimeout(()=>inp.focus(),150);
+}
+function startTyping(lv){
+  lv=lv||LV('typ');
+  const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
+  let base=pool.filter(w=>inLv(w,lv));if(base.length<12)base=pool;
+  const ws=shuffle(base).slice(0,[6,8,10][lv-1]);
+  start('typ',ws.map(w=>({t:'type',w})).concat([{t:'done'}]),{key:'typ-'+lv,lv});
+}
+
+/* ---------- writing ladder ---------- */
+function stepWatch(st){
+  B.innerHTML='<p class="ask">Kijk eerst hoe je '+st.what+' schrijft</p><div class="trace-wrap"></div><div class="result muted">Eerst de vorm van rechts naar links, daarna de puntjes.</div>';
+  const t=setTracer(B.querySelector('.trace-wrap'),st.text,false);
+  const play=()=>{if(tracer===t&&t.demo)t.demo();};
+  setTimeout(play,450);
+  foot([{label:'Nog een keer',cls:'slim',fn:play},{label:'Nu zelf',cls:'primary',fn:next}]);
+}
+function ladderItems(kind,n,lv){
+  const known=learnedIds(),ids=known.length?known:LETTERS.map(l=>l.id);
+  const sc=id=>(S.let[id]&&S.let[id].s)||0;
+  if(kind==='letters')return shuffle(ids).sort((a,b)=>sc(a)-sc(b)).slice(0,n).map(id=>({id,text:BY[id].ch,what:'de '+BY[id].name+' ('+BY[id].snd+')'}));
+  if(kind==='vormen')return shuffle(ids.filter(id=>id!=='amad')).slice(0,n).map(id=>{
+    const l=BY[id],pos=l.nj?'fin':pick(['ini','med','fin']),txt=formText(l,pos);
+    return {id:l.id,text:txt,what:'de '+l.name+' '+POSNAME[pos]+' van een woord',label:'de '+l.name+' ('+l.snd+') '+POSNAME[pos]+' van een woord'};});
+  const pool=allWords().filter(w=>w.nl&&w.nl!=='naam'&&inLv(w,lv)),rank=w=>{const s=S.ws[w.fa];return s>0&&s<70?0:!s?1:2;};
+  return shuffle(pool).sort((a,b)=>rank(a)-rank(b)).slice(0,n).map(w=>({text:w.fa,word:w,what:'het woord '+w.tr,label:wordLab(w)}));
+}
+function startLadder(kind,n,lv){
+  const items=ladderItems(kind,n,lv),steps=[];
+  items.forEach(it=>{
+    const base=it.id&&!it.label?{id:it.id}:(it.id?{id:it.id,text:it.text,label:it.label}:{text:it.text,word:it.word,label:it.label});
+    steps.push({t:'watch',text:it.text,what:it.what},
+      Object.assign({t:'trace',stage:1},base),
+      Object.assign({t:'trace',stage:2,faint:true},base),
+      Object.assign({t:'trace',stage:3,memory:true},base));
+  });
+  start('ladder',steps.concat([{t:'done'}]),{key:'ladder-'+kind});
+}
+function ladderPopup(card,close){
+  S.lad=S.lad||{k:'woorden',n:5};
+  const info={letters:'Letters die je het slechtst schreef komen eerst.',vormen:'Letters in hun begin-, midden- of eindvorm.',woorden:'Woorden die je al eens schreef maar nog niet goed genoeg, daarna nieuwe.'};
+  function draw(){
+    const k=S.lad.k,lv=LV('woord');
+    card.innerHTML='<h2>Schrijftrap</h2><p style="font-size:.95rem">Elke letter of elk woord in vier stappen: eerst kijken hoe het gaat, dan overschrijven, dan met een vager voorbeeld en dan uit je hoofd.</p>'
+      +'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Wat wil je oefenen?</p>'+segHTML('lK',[['letters','Letters'],['vormen','Vormen'],['woorden','Woorden']],k)
+      +'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Hoeveel?</p>'+segHTML('lN',[[3,'3'],[5,'5'],[8,'8']],S.lad.n)
+      +(k==='woorden'?'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Welk niveau?</p>'+segHTML('lL',LVSEG,lv):'')
+      +'<p style="font-size:.9rem;margin-top:12px">'+info[k]+'</p><div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
+    card.querySelectorAll('#lK button').forEach(x=>x.onclick=()=>{S.lad.k=x.dataset.v;save();draw();});
+    card.querySelectorAll('#lN button').forEach(x=>x.onclick=()=>{S.lad.n=+x.dataset.v;save();draw();});
+    card.querySelectorAll('#lL button').forEach(x=>x.onclick=()=>{S.lv=S.lv||{};S.lv.woord=+x.dataset.v;save();draw();});
+    const b=card.querySelectorAll('.pop-btns .btn');b[0].onclick=close;b[1].onclick=()=>{close();startLadder(S.lad.k,S.lad.n,LV('woord'));};
+  }
+  draw();
+}
+
+/* ---------- texts and dialogues ---------- */
+const TEXTS=[
+ {title:'Kennismaken',ic:'سلام',note:'Een kort gesprek. Tik op een woord om te zien wat het betekent. Probeer eerst alles te lezen zonder hulp.',s:[
+  ['سلام:salâm:hallo اسم:esm-e:naam_van من:man:mij امیر:Amir:Amir است:ast:is','Hallo, mijn naam is Amir.'],
+  ['اسم:esm-e:naam_van تو:to:jou چیست:chist:wat_is','Hoe heet jij?'],
+  ['اسم:esm-e:naam_van من:man:mij مریم:Maryam:Maryam است:ast:is','Mijn naam is Maryam.'],
+  ['خوشبختم:khoshbakhtam:aangenaam','Aangenaam.']]},
+ {title:'Op de markt',ic:'بازار',note:'Prijzen in Iran gaan in toman. Let op de woorden voor kilo en toman: dat zijn leenwoorden.',s:[
+  ['سلام:salâm:hallo سیب:sib:appel چند:chand:hoeveel است:ast:is','Hallo, hoeveel kosten de appels?'],
+  ['سیب:sib:appel کیلو:kilo:kilo ده:dah:tien هزار:hezâr:duizend تومان:tumân:toman است:ast:is','Een kilo appels kost tienduizend toman.'],
+  ['خیلی:kheyli:erg گران:gerân:duur است:ast:is','Het is erg duur.'],
+  ['لطفا:lotfan:alstublieft دو:do:twee کیلو:kilo:kilo بدهید:bedehid:geef','Twee kilo alstublieft.'],
+  ['ممنون:mamnun:bedankt','Bedankt.']]},
+ {title:'Mijn familie',ic:'خانواده',note:'Over familie praten. Het werkwoord staat steeds aan het eind van de zin.',s:[
+  ['من:man:ik یک:yek:een خواهر:khâhar:zus و:va:en یک:yek:een برادر:barâdar:broer دارم:dâram:heb','Ik heb een zus en een broer.'],
+  ['مادر:mâdar-e:moeder_van من:man:mij معلم:mo’alem:lerares است:ast:is','Mijn moeder is lerares.'],
+  ['پدر:pedar-e:vader_van من:man:mij دکتر:doktor:dokter است:ast:is','Mijn vader is dokter.'],
+  ['ما:mâ:wij همه:hame:allemaal در:dar:in هلند:Holand:Nederland هستیم:hastim:zijn','Wij zijn allemaal in Nederland.']]},
+ {title:'Het weer',ic:'هوا',note:'Het weer is een goed onderwerp om te oefenen. Let op de werkwoorden die op -ad eindigen.',s:[
+  ['امروز:emruz:vandaag هوا:havâ:het_weer سرد:sard:koud است:ast:is','Het weer is vandaag koud.'],
+  ['باران:bârân:regen می‌بارد:mibârad:valt','Het regent.'],
+  ['من:man:ik چای:châi:thee گرم:garm:warm می‌خورم:mikhoram:drink','Ik drink warme thee.'],
+  ['فردا:fardâ:morgen برف:barf:sneeuw می‌آید:miâyad:komt','Morgen komt er sneeuw.']]},
+ {title:'In het restaurant',ic:'رستوران',note:'Bestellen in een restaurant. De laatste zin, de rekening, is er één om te onthouden.',s:[
+  ['سلام:salâm:hallo یک:yek:een میز:miz:tafel برای:barâye:voor دو:do:twee نفر:nafar:persoon','Hallo, een tafel voor twee personen.'],
+  ['من:man:ik کباب:kabâb:kebab و:va:en برنج:berenj:rijst می‌خواهم:mikhâham:wil','Ik wil kebab en rijst.'],
+  ['نوشابه:nushâbe:frisdrank یا:yâ:of دوغ:dugh:doogh','Frisdrank of doogh?'],
+  ['غذا:ghazâ:eten خیلی:kheyli:erg خوشمزه:khoshmaze:lekker بود:bud:was','Het eten was erg lekker.'],
+  ['صورتحساب:surathesâb:rekening لطفا:lotfan:alstublieft','De rekening alstublieft.']]},
+ {title:'Op reis',ic:'سفر',note:'Een reisje naar Iran. Let op به (be), dat naar betekent.',s:[
+  ['من:man:ik فردا:fardâ:morgen به:be:naar تهران:Tehrân:Teheran می‌روم:miravam:ga','Morgen ga ik naar Teheran.'],
+  ['فرودگاه:forudgâh:luchthaven کجاست:kojâst:waar_is','Waar is de luchthaven?'],
+  ['پاسپورت:pâspurt-e:paspoort_van من:man:mij اینجا:injâ:hier است:ast:is','Mijn paspoort is hier.'],
+  ['سفر:safar:reis خوب:khub:goed بود:bud:was','De reis was goed.']]}
+].map(l=>({title:l.title,ic:l.ic,note:l.note,lines:l.s.map(x=>{
+  const w=x[0].split(' ').map(p=>{const a=p.split(':');return {fa:a[0],tr:a[1],nl:a[2].replace(/_/g,' ')};}),q=x[1].endsWith('?');
+  return {w,nl:x[1],q,fa:w.map(y=>y.fa).join(' ')+(q?'؟':''),tr:w.map(y=>y.tr).join(' ')+(q?'?':'')};
+})}));
+function stepText(st){
+  const T=st.tx;let sel=null,showTr=false,showNl=false;
+  function draw(){
+    const keep=B.scrollTop;
+    B.innerHTML='<p class="ask">'+esc(T.title)+'</p><p class="muted" style="margin-top:-10px">Tik op een woord voor de betekenis.</p>'
+      +T.lines.map((ln,li)=>'<div class="tline"><div class="fa sent" dir="rtl">'+ln.w.map((w,wi)=>'<span class="tw'+(sel&&sel[0]===li&&sel[1]===wi?' on':'')+'" data-l="'+li+'" data-w="'+wi+'">'+w.fa+'</span>').join(' ')+(ln.q?'<span class="qm">؟</span>':'')+'</div>'
+        +(showTr?'<div class="tsub">'+esc(ln.tr)+'</div>':'')+(showNl?'<div class="tsub">'+esc(ln.nl)+'</div>':'')+'</div>').join('')
+      +'<div class="twinfo" aria-live="polite">'+(sel?(()=>{const w=T.lines[sel[0]].w[sel[1]];return '<span class="fa" style="font-size:1.5rem">'+w.fa+'</span> <b>'+esc(w.tr.replace(/-y?e$/,''))+'</b>, '+esc(w.nl)+' '+audioBtn(w.fa);})():'<span class="muted">Nog geen woord gekozen.</span>')+'</div>';
+    B.scrollTop=keep;
+    B.querySelectorAll('.tw').forEach(s=>s.onclick=()=>{sel=[+s.dataset.l,+s.dataset.w];draw();});
+    foot([{label:showTr?'Klank uit':'Klank',cls:'slim',fn:()=>{showTr=!showTr;draw();}},{label:showNl?'Vertaling uit':'Vertaling',cls:'slim',fn:()=>{showNl=!showNl;draw();}},{label:'Vragen',cls:'primary',fn:next}]);
+  }
+  draw();
+}
+function startText(k){
+  const T=TEXTS[k],steps=[{t:'note',title:T.title,text:T.note},{t:'text',tx:T}];
+  shuffle(T.lines).slice(0,4).forEach((ln,i)=>steps.push({t:'q',q:makeSQ(ln,['sread','spick','sgap','sread'][i])}));
+  shuffle(T.lines.filter(l=>l.w.length>=3)).slice(0,2).forEach(ln=>steps.push({t:'build',s:ln,cue:'tr'}));
+  steps.push({t:'done'});
+  start('text',steps,{tx:k});
+}
+
 /* ---------- dictionary ---------- */
 let DIX=null;
 const faNorm=t=>t.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌ـً-ٟ\s]/g,'');
@@ -2151,6 +2544,8 @@ function dictIndex(){
   NAMES.forEach(e=>add({fa:e.fa,tr:e.tr,nl:'naam',alt:e.alt},'Namen'));
   SENTS.forEach(e=>add({fa:e.fa,tr:e.tr,nl:e.nl},'Zinnen'));
   SENTS.flatMap(x=>x.w).forEach(e=>add({fa:e.fa,tr:e.tr.replace(/-y?e$/,''),nl:e.nl},'Basiswoorden'));
+  TEXTS.flatMap(t=>t.lines).forEach(e=>add({fa:e.fa,tr:e.tr,nl:e.nl},'Zinnen'));
+  TEXTS.flatMap(t=>t.lines.flatMap(x=>x.w)).forEach(e=>add({fa:e.fa,tr:e.tr.replace(/-y?e$/,''),nl:e.nl},'Basiswoorden'));
   LETTERS.forEach(l=>add({fa:l.ch,tr:l.name,nl:'letter, klinkt als '+l.snd},'Letters'));
   DIX=out;return DIX;
 }
@@ -2206,17 +2601,25 @@ function dictPopup(e){
   return (card,close)=>{
     const isSent=e.th==='Zinnen',isLetter=e.th==='Letters';
     const mine=()=>S.own.some(w=>w.fa===e.fa);
+    let recording=false;
+    const canRec=!isLetter&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
     function draw(){
       const spell=!isSent&&[...e.fa].some(c=>BYCH[c])?spellHTML(e):'';
       card.innerHTML='<div class="card-letter">'+(isSent?'<div class="fa sent">'+e.fa+'</div>':'<div class="word wbig">'+wordHTML(e.fa,null)+'</div>')
-        +'<h2>'+esc(e.tr)+'</h2><p class="snd">'+esc(e.nl)+'</p></div>'+(isLetter?'':spell)
-        +'<p class="dmeta">'+esc(e.th)+(dictDots(e)?' · niveau '+LVN[flen(e)<=3?1:flen(e)<=5?2:3].toLowerCase():'')+(S.ws[e.fa]>=70?' · geschreven met '+S.ws[e.fa]:'')+'</p>'
+        +'<h2>'+esc(e.tr)+' '+(isLetter?'':audioBtn(e.fa))+'</h2><p class="snd">'+esc(e.nl)+'</p></div>'+(isLetter?'':spell)
+        +'<p class="dmeta">'+esc(e.th)+(dictDots(e)?' · niveau '+LVN[flen(e)<=3?1:flen(e)<=5?2:3].toLowerCase():'')+(S.ws[e.fa]>=70?' · geschreven met '+S.ws[e.fa]:'')+(RECS.has(e.fa)?' · eigen opname':'')+'</p>'
+        +(canRec?'<div class="pop-btns" style="flex-wrap:wrap;margin-top:12px"><button class="btn'+(recording?' warm':'')+'" id="dRec">'+(recording?'Stop opname':RECS.has(e.fa)?'Opnieuw inspreken':'Inspreken')+'</button>'+(RECS.has(e.fa)&&!recording?'<button class="btn slim" id="dDelRec">Verwijder opname</button>':'')+'</div>':'')
         +'<div class="pop-btns" style="flex-wrap:wrap">'+(isSent||isLetter?'':'<button class="btn" id="dWrite">Schrijven oefenen</button>')
         +(isSent||isLetter||e.th==='Namen'?'':'<button class="btn" id="dKeep"'+(mine()?' disabled':'')+'>'+(mine()?'In mijn woorden':'Bewaar')+'</button>')
         +'<button class="btn slim" id="dClose">Sluiten</button></div>';
-      const w=card.querySelector('#dWrite');if(w)w.onclick=()=>{close();openWrite(e.fa,'word');};
+      const w=card.querySelector('#dWrite');if(w)w.onclick=()=>{recStop();close();openWrite(e.fa,'word');};
       const k=card.querySelector('#dKeep');if(k)k.onclick=()=>{if(!mine()){S.own.unshift({fa:e.fa,tr:e.tr,nl:e.nl});if(S.own.length>40)S.own.length=40;save();}draw();};
-      card.querySelector('#dClose').onclick=close;
+      const r=card.querySelector('#dRec');if(r)r.onclick=()=>{
+        if(recording){recStop();return;}
+        recStart(e.fa,()=>{recording=false;if(card.isConnected)draw();}).then(()=>{recording=true;draw();}).catch(()=>toast('Geen toegang tot de microfoon. Controleer de rechten van je browser.'));
+      };
+      const dr=card.querySelector('#dDelRec');if(dr)dr.onclick=()=>{aDel(e.fa).then(()=>{RECS.delete(e.fa);draw();}).catch(()=>{});};
+      card.querySelector('#dClose').onclick=()=>{recStop();close();};
     }
     draw();
   };
@@ -2272,7 +2675,8 @@ function viewToday(known){
   const nextF=FLESSONS.findIndex((l,i)=>!S.fdone['F'+i]);
   const pts=key=>{const b=bestOf(key);return b===null?'':'<small class="sc">'+b+' punten</small>';};
   let h='<h1 class="lead">'+(all?'Je kent het hele alfabet':k?'Verder met les '+(k+1):'Je spreekt het al. Nu nog lezen en schrijven.')+'</h1>'
-    +'<p class="sub">'+(doneToday?'Vandaag heb je al geoefend. Meer doen mag altijd.':all?'Ga door met woorden, en houd de letters bij met een korte herhaling.':'Eén les per dag is genoeg: ongeveer vijf minuten.')+'</p>';
+    +'<p class="sub">'+(doneToday?'Vandaag heb je al geoefend. Meer doen mag altijd.':all?'Ga door met woorden, en houd de letters bij met een korte herhaling.':'Eén les per dag is genoeg: ongeveer vijf minuten.')+'</p>'
+    +'<div class="goal" role="progressbar" aria-valuemin="0" aria-valuemax="'+S.goal+'" aria-valuenow="'+Math.min(todayN(),S.goal)+'"><div style="width:'+Math.min(100,100*todayN()/S.goal)+'%"></div></div><p class="muted goalt">Vandaag '+todayN()+' van je '+S.goal+' opdrachten'+(todayN()>=S.goal?'. Dagdoel gehaald!':'')+'</p>';
   if(!all){
     const les=LESSONS[k];
     h+='<div class="now"><div class="fa letters">'+les.ids.map(id=>BY[id].ch).join(' ')+'</div><h2>Les '+(k+1)+': '+les.title+'</h2>'
@@ -2296,9 +2700,14 @@ function viewToday(known){
       +weak.slice(0,6).map(id=>'<button data-weak="'+id+'" aria-label="'+BY[id].name+', nog '+S.let[id].m+' keer goed"><div class="tile fa">'+BY[id].ch+'</div><small>nog '+S.let[id].m+'×</small></button>').join('')
       +'</div><button class="btn warm" id="goWeak">Oefen deze letters</button></div>';
   }
+  const dueN=dueWords().length;
+  if(dueN){
+    h+='<div class="now due"><h2>Aan de beurt</h2><p>'+dueN+(dueN===1?' woord is':' woorden zijn')+' toe aan herhaling. Op het juiste moment herhalen onthoud je het langst.</p><button class="btn primary" id="goDue">Herhaal ze</button></div>';
+  }
+  h+='<button class="row" id="goProg"><span class="fa">پیشرفت</span><span><b>Mijn voortgang</b><small>Hoeveel woorden je beheerst, per thema, en je dagdoel.</small></span></button>';
   if(known.length){
     const b=bestOf('review');
-    h+='<button class="row" id="goReview"><span class="fa">مرور</span><span><b>Start herhaling</b><small>Kies zelf hoe lang en wat: letters, vormen in een woord, woorden, zinnen en schrijven door elkaar. Nu: '+S.rv.n+' opdrachten, '+S.rv.m+', niveau '+LVN[S.rv.l||2].toLowerCase()+'.</small></span></button>';
+    h+='<button class="row" id="goReview"><span class="fa">مرور</span><span><b>Start herhaling</b><small>Kies zelf wat je herhaalt en hoe lang: het alfabet, de vormen van letters, woorden, zinnen of schrijven, of alles door elkaar. Nu: '+S.rv.n+' opdrachten, '+rvLabel()+', niveau '+LVN[S.rv.l||2].toLowerCase()+'.</small></span></button>';
   }
   h+='<h3 class="sec">Letters</h3><div class="frieze">'+LESSONS.map((l,i)=>
     '<button data-les="'+i+'" '+(i>k?'disabled':'')+' aria-label="Les '+(i+1)+(i<k?', afgerond':i===k?', volgende':', nog dicht')+'"><div class="tile '+(i<k?'done':i===k?'next':'')+'"><span class="fa">'+l.ids.map(id=>BY[id].ch).join(' ')+'</span></div><small>Les '+(i+1)+'</small>'+pts('L'+i)+'</button>').join('')+'</div>';
@@ -2308,7 +2717,12 @@ function viewToday(known){
     +[...Array(NW+1).keys()].map(i=>'<button data-wles="'+i+'" aria-label="'+wname(i)+(S.wdone[wkey(i)]?', afgerond':'')+'"><div class="tile wt '+(S.wdone[wkey(i)]?'done':'')+'"><span class="fa">'+wshow(i)+'</span></div><small>'+wname(i)+'</small>'+pts(wkey(i))+'</button>').join('')+'</div>';
   h+='<h3 class="sec">Zinnen</h3><p class="muted secnote">Hele zinnen lezen en zelf bouwen. Ook deze staan meteen open.</p><div class="frieze">'
     +SLESSONS.map((l,i)=>'<button data-sles="'+i+'" aria-label="Zinnen '+(i+1)+(S.zdone['Z'+i]?', afgerond':'')+'"><div class="tile wt '+(S.zdone['Z'+i]?'done':'')+'"><span class="fa">'+l.ic+'</span></div><small>Zinnen '+(i+1)+'</small>'+pts('Z'+i)+'</button>').join('')+'</div>';
+  h+='<h3 class="sec">Teksten</h3><p class="muted secnote">Korte gesprekjes en teksten. Tik op een woord voor de betekenis.</p><div class="frieze">'
+    +TEXTS.map((l,i)=>'<button data-tles="'+i+'" aria-label="Tekst '+(i+1)+': '+esc(l.title)+(S.tdone['T'+i]?', afgerond':'')+'"><div class="tile wt '+(S.tdone['T'+i]?'done':'')+'"><span class="fa">'+l.ic+'</span></div><small>'+esc(l.title)+'</small>'+pts('T'+i)+'</button>').join('')+'</div>';
   V.innerHTML=h;
+  const gd=$('#goDue');if(gd)gd.onclick=startDue;
+  const gp=$('#goProg');if(gp)gp.onclick=()=>popup(progressPopup);
+  V.querySelectorAll('[data-tles]').forEach(b=>b.onclick=()=>startText(+b.dataset.tles));
   const gz=$('#goZ');if(gz)gz.onclick=()=>startSLesson(nextZ);
   const gf=$('#goF');if(gf)gf.onclick=()=>startFLesson(nextF);
   V.querySelectorAll('[data-fles]').forEach(b=>b.onclick=()=>startFLesson(+b.dataset.fles));
@@ -2337,10 +2751,13 @@ function viewGames(known){
     +'<h3 class="sec">Schrijven</h3>'
     +row('gOwn','اسم','Schrijf je eigen woord','Typ je naam of een woord zoals je het zegt. Je ziet het in het Farsi, met uitleg waarom het zo geschreven wordt.'+(S.own.length?' Bewaard: '+S.own.length+'.':''))
     +row('gGuess','چی؟','Start vrij schrijven','Schrijf wat je wilt. De app zegt welk woord of welke letter hij erin herkent.')
+    +row('gLadder','پله','Start schrijftrap','Eerst kijken hoe het gaat, dan overschrijven, dan met een vager voorbeeld en dan uit je hoofd. Voor letters, vormen of woorden.')
+    +row('gType','تایپ','Start typen','Typ woorden op een Perzisch toetsenbord. Handig als je wilt appen in het Farsi. Niveau: '+LVN[LV('typ')].toLowerCase()+'.'+(bestOf('typ-'+LV('typ'))===null?'':' Beste score: '+bestOf('typ-'+LV('typ'))+'.'))
     +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met een score van 70 of hoger.')
     +row('gWords','کلمه','Start woorden schrijven','Hele woorden en je eigen woorden, met of zonder voorbeeld. Niveau: '+LVN[LV('woord')].toLowerCase()+'. Je hebt '+nw+' woorden met een score van 70 of hoger.');
   $('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>popup(levelPopup('woord','Woorden schrijven',lv=>openWrite(null,'word',lv),false));
   $('#gForms').onclick=()=>popup(levelPopup('vorm','Vormen oefenen',startForms,true));$('#gRead').onclick=()=>popup(levelPopup('lees','Lezen zonder hulp',startRead,true));$('#gSent').onclick=()=>popup(levelPopup('zin','Zinnen bouwen',startSGame,true));$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
+  $('#gLadder').onclick=()=>popup(ladderPopup);$('#gType').onclick=()=>popup(levelPopup('typ','Typen',startTyping,true));
 }
 function viewLetters(known){
   const set=new Set(known);
@@ -2362,6 +2779,8 @@ function viewSettings(){
     +'<section class="set"><h3>Pen</h3><p class="muted">Hoe dik je lijn is als je schrijft. De score hangt niet af van de dikte.</p>'+seg('setPen',[['dun','Dun'],['normaal','Normaal'],['dik','Dik']],S.pen)+'</section>'
     +'<section class="set"><h3>Schrijfcontrole</h3><p class="muted">Vanaf welke score een geschreven letter goed telt: soepel 35, normaal 50, streng 65 van de 100.</p>'
       +seg('setStrict',[['soepel','Soepel'],['normaal','Normaal'],['streng','Streng']],S.strict)+'</section>'
+    +'<section class="set"><h3>Dagdoel</h3><p class="muted">Hoeveel opdrachten je per dag wilt doen. Je ziet het op het startscherm.</p>'+seg('setGoal',[['10','10'],['20','20'],['40','40'],['80','80']],String(S.goal))+'</section>'
+    +'<section class="set"><h3>Back-up</h3><p class="muted">Je voortgang staat alleen op deze telefoon. Bewaar een bestand om het op een andere telefoon terug te zetten, of voor het geval je browsergegevens wist. Je opnames zitten er niet in.</p><button class="btn" id="setExp">Voortgang bewaren</button> <button class="btn" id="setImp">Voortgang terugzetten</button></section>'
     +'<section class="set"><h3>Updates</h3><p id="setVer">Je gebruikt versie '+VERSION+'.</p><button class="btn" id="setUpd">Controleer op updates</button></section>'
     +'<section class="set"><h3>Feedback</h3><p class="muted">Loop je ergens tegenaan of mis je iets? Laat het weten.</p><button class="btn" id="setFb">Feedback geven</button></section>'
     +'<section class="set"><h3>Voortgang</h3><p class="muted">Wist je lessen, scores, reeks en lastige letters. Je naam, instellingen en eigen woorden blijven staan.</p><button class="btn danger" id="reset">Voortgang wissen</button></section>';
@@ -2372,6 +2791,8 @@ function viewSettings(){
   bind('setTheme',v=>{S.theme=v;applyTheme();});
   bind('setStrict',v=>{S.strict=v;});
   bind('setPen',v=>{S.pen=v;});
+  bind('setGoal',v=>{S.goal=+v;});
+  $('#setExp').onclick=exportProgress;$('#setImp').onclick=pickImport;
   const sh=$('#setShow');if(sh)sh.onclick=()=>popup(notePopup(true));
   $('#setFb').onclick=()=>popup(feedbackPopup);
   $('#setUpd').onclick=async()=>{
@@ -2383,7 +2804,7 @@ function viewSettings(){
   const rs=$('#reset');let armed=false;
   rs.onclick=()=>{
     if(!armed){armed=true;rs.textContent='Tik nog een keer om alles te wissen';setTimeout(()=>{if(rs.isConnected){armed=false;rs.textContent='Voortgang wissen';}},4000);return;}
-    const keep={name:S.name,asked:S.asked,love:S.love,notes:S.notes,theme:S.theme,strict:S.strict,own:S.own};S=Object.assign(blank(),keep);save();render();
+    const keep={name:S.name,asked:S.asked,love:S.love,notes:S.notes,theme:S.theme,strict:S.strict,own:S.own,goal:S.goal,pen:S.pen};S=Object.assign(blank(),keep);save();render();
   };
 }
 /* ---------- back button closes the top window ---------- */
