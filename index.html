@@ -359,9 +359,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='3.9.1';
+const VERSION='4.0';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw: Woordjes overhoren, zoals WRTS. Kies de richting (fonetisch of schrift naar Nederlands en terug), eerst meerkeuze en dan zelf typen, en bepaal zelf wat je erbij ziet.';
+const WHATSNEW='Versie 4.0, minder ingangen en meer mogelijkheden. Woordjes overhoren kent nu alle richtingen, ook schrift naar fonetisch en andersom, en vervangt Typen. Schrijven met je vinger (letters, vormen, woorden, stap voor stap of zelf kiezen) is één onderdeel geworden, en Eigen woord en Vrij schrijven zitten samen achter één knop.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -5988,7 +5988,7 @@ function woState(){
   if(!S.wo)S.wo={src:'seen',th:'',n:10,dirs:['tr2nl','nl2tr'],form:'both',show:{fa:1,tr:1,nl:1}};
   const o=S.wo;if(!o.show)o.show={fa:1,tr:1,nl:1};if(!o.dirs||!o.dirs.length)o.dirs=['tr2nl'];return o;
 }
-const WO_DIRS=[['tr2nl','Fonetisch → Nederlands'],['nl2tr','Nederlands → fonetisch'],['fa2nl','Schrift → Nederlands'],['nl2fa','Nederlands → schrift']];
+const WO_DIRS=[['tr2nl','Fonetisch → Nederlands'],['nl2tr','Nederlands → fonetisch'],['fa2nl','Schrift → Nederlands'],['nl2fa','Nederlands → schrift'],['fa2tr','Schrift → fonetisch'],['tr2fa','Fonetisch → schrift']];
 const woAsk=d=>d.slice(0,d.indexOf('2')),woAns=d=>d.slice(d.indexOf('2')+1);
 const noDia=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function woNorm(kind,t){
@@ -6022,21 +6022,21 @@ function woFace(w,d,withAnswer){
   return show;
 }
 function woOpts(w,d,pool){
-  const r=woAns(d);
+  const r=woAns(d),qa=woAsk(d)==='nl';
   const c=pool.filter(x=>x.fa!==w.fa&&x.nl&&x.tr&&woNorm(r,x[r==='fa'?'fa':r])!==woNorm(r,w[r==='fa'?'fa':r]));
   const L=x=>r==='fa'?flen(x):r==='tr'?x.tr.length:x.nl.length,Lw=L(w);
   const near=shuffle(c.slice().sort((a,b)=>Math.abs(L(a)-Lw)-Math.abs(L(b)-Lw)).slice(0,9)).slice(0,3);
   const wo=woState();
-  const o=x=>r==='fa'?(wo.show.tr?{t:'<span class="fa" style="font-size:1.4rem">'+x.fa+'</span><br><small>'+esc(x.tr)+'</small>'}:{t:x.fa,fa:true})
-    :r==='tr'&&wo.show.fa?{t:esc(x.tr)+'<br><span class="fa" style="font-size:1.3rem">'+x.fa+'</span>'}:{t:esc(r==='tr'?x.tr:x.nl)};
+  const o=x=>r==='fa'?(wo.show.tr&&qa?{t:'<span class="fa" style="font-size:1.4rem">'+x.fa+'</span><br><small>'+esc(x.tr)+'</small>'}:{t:x.fa,fa:true})
+    :r==='tr'&&wo.show.fa&&qa?{t:esc(x.tr)+'<br><span class="fa" style="font-size:1.3rem">'+x.fa+'</span>'}:{t:esc(r==='tr'?x.tr:x.nl)};
   return shuffle([Object.assign(o(w),{ok:true})].concat(near.map(o)));
 }
 function stepVQ(st){
   const w=st.w,d=st.d,a=woAsk(d),r=woAns(d),wo=woState(),typed=st.form==='type';
   const faces=woFace(w,d,false);
   const prompt=faces.map((k,i)=>'<div style="margin:'+(i?'4':'6')+'px 0;'+(i?'opacity:.8':'')+'">'+woShow(w,k,i===0)+'</div>').join('');
-  const label={tr2nl:'Wat betekent dit?',fa2nl:'Wat betekent dit?',nl2tr:'Hoe zeg je dit? (fonetisch)',nl2fa:'Hoe schrijf je dit in het Farsi?'}[d];
-  B.innerHTML='<p class="ask">'+(st.again?'Nog een keer. ':'')+label+'</p><div class="example">'+prompt+((a==='tr'||a==='fa'||faces.includes('fa')||faces.includes('tr'))?'<p>'+audioBtn(w.fa)+'</p>':'')+'</div>'
+  const label={tr2nl:'Wat betekent dit?',fa2nl:'Wat betekent dit?',nl2tr:'Hoe zeg je dit? (fonetisch)',nl2fa:'Hoe schrijf je dit in het Farsi?',fa2tr:'Hoe lees je dit? (fonetisch)',tr2fa:'Hoe schrijf je dit in het Farsi?'}[d];
+  B.innerHTML='<p class="ask">'+(st.again?'Nog een keer. ':'')+label+'</p><div class="example">'+prompt+((a!=='nl'&&r!=='tr')?'<p>'+audioBtn(w.fa)+'</p>':'')+'</div>'
     +(typed?'<input class="inp'+(r==='fa'?' fainp':'')+'" id="voIn" type="text"'+(r==='fa'?' dir="rtl" lang="fa"':'')+' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Je antwoord">'
       +'<p class="muted" id="voHint" style="margin-top:10px">'+(r==='fa'?'Zet een Perzisch toetsenbord aan om te typen.':r==='tr'?'Typ zoals je het zegt, bijvoorbeeld moz. Streepjes en hoofdletters maken niet uit.':'Typ de betekenis. Hoofdletters en lidwoorden maken niet uit.')+'</p>'
       :'<div class="opts one">'+st.opts.map((o,i)=>'<button class="opt'+(o.fa?' fa':'')+'" data-i="'+i+'">'+o.t+'</button>').join('')+'</div>')
@@ -6090,33 +6090,60 @@ function startOverhoren(){
   steps.push({t:'done'});
   save();start('wo',steps,{key:'wo'});return true;
 }
+
+// Live preview in the overhoren popup: shows what a question and a wrong answer look like with the current settings.
+let woPrevW=null;
+function woPreviewHTML(pd){
+  const wo=woState(),all=wjAll('');
+  if(!woPrevW||!all.some(x=>x.fa===woPrevW.fa)){const c=all.filter(x=>flen(x)>=3&&flen(x)<=5&&x.tr&&!/[,;\/(]/.test(x.nl));woPrevW=pick(c.length?c:all);}
+  const w=woPrevW,d=wo.dirs.includes(pd)?pd:wo.dirs[0],a=woAsk(d),r=woAns(d);
+  const pool=all.filter(x=>flen(x)<=5).slice(0,60);
+  const faces=woFace(w,d,false);
+  const label={tr2nl:'Wat betekent dit?',fa2nl:'Wat betekent dit?',nl2tr:'Hoe zeg je dit? (fonetisch)',nl2fa:'Hoe schrijf je dit in het Farsi?',fa2tr:'Hoe lees je dit? (fonetisch)',tr2fa:'Hoe schrijf je dit in het Farsi?'}[d];
+  const box='border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;text-align:center';
+  const prompt=faces.map((k,i)=>'<div style="margin:3px 0;'+(i?'opacity:.8':'')+'">'+woShow(w,k,false).replace(/font-size:[\d.]+rem/,'font-size:'+(i?'1.1':'1.6')+'rem')+'</div>').join('');
+  const opts=woOpts(w,d,pool);
+  const mc='<div style="display:grid;gap:6px;margin-top:8px">'+opts.map(o=>'<div style="border:1px solid var(--line);border-radius:10px;padding:6px 8px;'+(o.ok?'':'')+'" class="'+(o.fa?'fa':'')+'">'+o.t+'</div>').join('')+'</div>';
+  const typed='<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;opacity:.7;'+(r==='fa'?'direction:rtl':'text-align:left')+'">Je typt hier je antwoord …</div>';
+  const faces2=['fa','tr','nl'].filter(k=>k!==r&&k!==a);
+  const fb='<div style="border:1px solid #c44;border-radius:10px;padding:8px;margin-top:8px;text-align:left"><b>Net niet.</b> Het moet zijn: '+woShow(w,r,false)+'<div class="muted" style="margin-top:4px">'+faces2.map(k=>woShow(w,k,false)).join(' · ')+'</div></div>';
+  const dirTabs=WO_DIRS.filter(x=>wo.dirs.includes(x[0]));
+  return '<div style="margin-top:14px;padding:10px;border-radius:16px;background:var(--tile)"><p class="muted" style="text-align:left;font-size:.85rem;margin-bottom:6px">Zo ziet het eruit</p>'
+    +(dirTabs.length>1?segHTML('woP',dirTabs.map(x=>[x[0],x[1].replace(' → ','→')]),d):'')
+    +'<p style="text-align:left;margin-top:8px"><b>'+label+'</b></p><div style="'+box+'">'+prompt+'</div>'
+    +(wo.form==='type'?typed:mc+(wo.form==='both'?'<p class="muted" style="font-size:.8rem;margin-top:6px">Daarna dezelfde woorden zelf typen:</p>'+typed:''))
+    +'<p class="muted" style="text-align:left;font-size:.8rem;margin:8px 0 0">En na een fout antwoord:</p>'+fb+'</div>';
+}
 function woPopup(card,close){
+  let pd=null;
   const wo=woState();
   function draw(){
     const all=wjAll(''),seen=all.filter(w=>wjSeen(w.fa)).length;
     const ths=[...new Set(all.map(w=>w.th).filter(Boolean))];
     const lab=t=>'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">'+t+'</p>';
     const chk=(id,v,t,on)=>'<label style="display:flex;gap:10px;align-items:center;padding:2px 0;min-height:0;text-align:left"><input type="checkbox" data-'+id+'="'+v+'"'+(on?' checked':'')+' style="width:20px;height:20px;min-height:0;padding:0;margin:0;flex:none"><span>'+t+'</span></label>';
-    card.innerHTML='<h2>Woordjes overhoren</h2><p style="text-align:left;font-size:.95rem">Overhoor jezelf, zoals vroeger met WRTS. Een fout antwoord komt later nog een keer terug, en woorden die je vaak fout hebt komen de volgende keer als eerste weer aan bod. Je kent nu <b>'+seen+'</b> woorden.</p>'
+    card.innerHTML='<h2>Woordjes overhoren</h2><p style="text-align:left;font-size:.95rem">Overhoor jezelf, zoals vroeger met WRTS. Ook handig om te leren typen op een Perzisch toetsenbord. Een fout antwoord komt later nog een keer terug, en woorden die je vaak fout hebt komen de volgende keer als eerste weer aan bod. Je kent nu <b>'+seen+'</b> woorden.</p>'
       +lab('Welke richtingen?')+WO_DIRS.map(d=>chk('d',d[0],d[1],wo.dirs.includes(d[0]))).join('')
       +lab('Hoe overhoor je?')+segHTML('woF',[['mc','Meerkeuze'],['both','Eerst keuze, dan typen'],['type','Typen']],wo.form)
       +lab('Laat zien (bij de vraag en bij de antwoordkeuzes)')
       +chk('s','fa','Farsi-schrift',wo.show.fa)+chk('s','tr','Fonetisch (uitspraak)',wo.show.tr)+chk('s','nl','Nederlands',wo.show.nl)
       +'<p class="muted" style="text-align:left;font-size:.85rem">Bij Nederlands → fonetisch zie je met Schrift aan het schrift bij alle antwoordkeuzes (niet alleen bij het goede); bij Nederlands → schrift geldt dat voor Fonetisch. Bij fonetisch → Nederlands zie je met Schrift aan het schrift bij de vraag. Zet je alles uit, dan zie je alleen de vraag. Na je antwoord zie je altijd alle drie de vormen: schrift, fonetisch en Nederlands.</p>'
+      +woPreviewHTML(pd)
       +lab('Welke woorden?')+segHTML('woS',[['seen','Mijn woordjes'],['all','Alle woorden']],wo.src)
       +'<select id="woT" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:inherit"><option value="">Alle thema\'s</option>'+ths.map(t=>'<option value="'+esc(t)+'"'+(t===wo.th?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
       +lab('Aantal woorden')+segHTML('woN',[[5,'5'],[10,'10'],[20,'20'],[30,'30']],wo.n)
       +'<p id="woMsg" class="muted" style="text-align:left"></p><div class="pop-btns" style="margin-top:16px"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
-    card.querySelectorAll('[data-d]').forEach(x=>x.onchange=()=>{const s=new Set(wo.dirs);x.checked?s.add(x.dataset.d):s.delete(x.dataset.d);if(!s.size){x.checked=true;s.add(x.dataset.d);}wo.dirs=WO_DIRS.map(d=>d[0]).filter(k=>s.has(k));save();});
-    card.querySelectorAll('[data-s]').forEach(x=>x.onchange=()=>{wo.show[x.dataset.s]=x.checked?1:0;save();});
-    card.querySelectorAll('#woF button').forEach(x=>x.onclick=()=>{wo.form=x.dataset.v;save();draw();});
+    card.querySelectorAll('[data-d]').forEach(x=>x.onchange=()=>{const s=new Set(wo.dirs);x.checked?s.add(x.dataset.d):s.delete(x.dataset.d);if(!s.size){x.checked=true;s.add(x.dataset.d);}wo.dirs=WO_DIRS.map(d=>d[0]).filter(k=>s.has(k));save();const y=card.scrollTop;draw();card.scrollTop=y;});
+    card.querySelectorAll('[data-s]').forEach(x=>x.onchange=()=>{wo.show[x.dataset.s]=x.checked?1:0;save();const y=card.scrollTop;draw();card.scrollTop=y;});
+    card.querySelectorAll('#woF button').forEach(x=>x.onclick=()=>{wo.form=x.dataset.v;save();const y=card.scrollTop;draw();card.scrollTop=y;});
     card.querySelectorAll('#woS button').forEach(x=>x.onclick=()=>{wo.src=x.dataset.v;save();draw();});
     card.querySelectorAll('#woN button').forEach(x=>x.onclick=()=>{wo.n=+x.dataset.v;save();draw();});
     card.querySelector('#woT').onchange=e=>{wo.th=e.target.value;save();};
+    card.querySelectorAll('#woP button').forEach(b=>b.onclick=()=>{pd=b.dataset.v;const y=card.scrollTop;draw();card.scrollTop=y;});
     const bt=card.querySelectorAll('.pop-btns .btn');bt[0].onclick=close;
     bt[1].onclick=()=>{
       const n=wjAll(wo.th).filter(w=>wo.src==='all'||wjSeen(w.fa)).length;
-      if(n<4){card.querySelector('#woMsg').textContent=wo.src==='all'?'Er zijn te weinig woorden in dit thema.':'Je hebt nog te weinig woordjes geleerd (minimaal 4). Leer eerst een paar woorden bij "Woordjes oefenen", of kies "Alle woorden".';return;}
+      if(n<4){card.querySelector('#woMsg').textContent=wo.src==='all'?'Er zijn te weinig woorden in dit thema.':'Je hebt nog te weinig woordjes geleerd (minimaal 4). Leer eerst een paar woorden bij "Nieuwe woordjes leren", of kies "Alle woorden".';return;}
       close();startOverhoren();
     };
   }
@@ -8248,21 +8275,37 @@ function startLadder(kind,n,lv){
   start('ladder',steps.concat([{t:'done'}]),{key:'ladder-'+kind});
 }
 function ladderPopup(card,close){
-  S.lad=S.lad||{k:'woorden',n:5};
+  S.lad=S.lad||{k:'woorden',n:5};if(!S.lad.m)S.lad.m='trap';
   const info={letters:'Letters die je het slechtst schreef komen eerst.',vormen:'Letters in hun begin-, midden- of eindvorm.',woorden:'Woorden die je al eens schreef maar nog niet goed genoeg, daarna nieuwe.'};
   function draw(){
-    const k=S.lad.k,lv=LV('woord');
-    card.innerHTML='<h2>Schrijftrap</h2><p style="font-size:.95rem">Elke letter of elk woord in vier stappen: eerst kijken hoe het gaat, dan overschrijven, dan met een vager voorbeeld en dan uit je hoofd.</p>'
-      +'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Wat wil je oefenen?</p>'+segHTML('lK',[['letters','Letters'],['vormen','Vormen'],['woorden','Woorden']],k)
-      +'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Hoeveel?</p>'+segHTML('lN',[[3,'3'],[5,'5'],[8,'8']],S.lad.n)
+    const k=S.lad.k,m=S.lad.m,lv=LV('woord');
+    card.innerHTML='<h2>Schrijven met je vinger</h2><p class="muted" style="text-align:left;margin-top:10px;margin-bottom:6px">Wat wil je schrijven?</p>'+segHTML('lK',[['letters','Letters'],['vormen','Vormen'],['woorden','Woorden']],k)
+      +'<p style="font-size:.9rem;margin-top:8px;text-align:left">'+info[k]+'</p>'
+      +'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Hoe?</p>'+segHTML('lM',[['trap','Stap voor stap'],['vrij','Zelf kiezen']],m)
+      +'<p style="font-size:.9rem;margin-top:8px;text-align:left">'+(m==='trap'?'De schrijftrap, elke keer in vier stappen: eerst kijken hoe het gaat, dan overschrijven, dan met een vager voorbeeld en dan uit je hoofd.':'Je kiest zelf een letter of woord, met of zonder voorbeeld.')+'</p>'
+      +(m==='trap'?'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Hoeveel?</p>'+segHTML('lN',[[3,'3'],[5,'5'],[8,'8']],S.lad.n):'')
       +(k==='woorden'?'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Welk niveau?</p>'+segHTML('lL',LVSEG,lv):'')
-      +'<p style="font-size:.9rem;margin-top:12px">'+info[k]+'</p><div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
+      +'<div class="pop-btns" style="margin-top:16px"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
     card.querySelectorAll('#lK button').forEach(x=>x.onclick=()=>{S.lad.k=x.dataset.v;save();draw();});
+    card.querySelectorAll('#lM button').forEach(x=>x.onclick=()=>{S.lad.m=x.dataset.v;save();draw();});
     card.querySelectorAll('#lN button').forEach(x=>x.onclick=()=>{S.lad.n=+x.dataset.v;save();draw();});
     card.querySelectorAll('#lL button').forEach(x=>x.onclick=()=>{S.lv=S.lv||{};S.lv.woord=+x.dataset.v;save();draw();});
-    const b=card.querySelectorAll('.pop-btns .btn');b[0].onclick=close;b[1].onclick=()=>{close();startLadder(S.lad.k,S.lad.n,LV('woord'));};
+    const b=card.querySelectorAll('.pop-btns .btn');b[0].onclick=close;
+    b[1].onclick=()=>{close();
+      if(S.lad.m==='trap')startLadder(S.lad.k,S.lad.n,LV('woord'));
+      else if(S.lad.k==='woorden')openWrite(null,'word',LV('woord'));
+      else openWrite();};
   }
   draw();
+}
+function ownChoicePopup(card,close){
+  card.innerHTML='<h2>Eigen woorden en vrij typen</h2><p style="text-align:left;font-size:.95rem">Wat wil je doen?</p>'
+    +'<button class="row" id="ocA" style="margin-top:8px"><span class="fa">اسم</span><span><b>Een woord opzoeken</b><small>Typ je naam of een woord zoals je het zegt. Je ziet het in het Farsi, met uitleg waarom het zo geschreven wordt.'+(S.own.length?' Bewaard: '+S.own.length+'.':'')+'</small></span></button>'
+    +'<button class="row" id="ocB"><span class="fa">چی؟</span><span><b>Vrij schrijven</b><small>Schrijf wat je wilt. De app zegt welk woord of welke letter hij erin herkent.</small></span></button>'
+    +'<div class="pop-btns"><button class="btn slim">Annuleren</button></div>';
+  card.querySelector('#ocA').onclick=()=>{close();openOwn();};
+  card.querySelector('#ocB').onclick=()=>{close();openGuess();};
+  card.querySelector('.pop-btns .btn').onclick=close;
 }
 
 /* ---------- texts and dialogues ---------- */
@@ -9337,7 +9380,7 @@ function viewToday(known){
   if(dueN){
     h+='<div class="now due"><h2>Aan de beurt</h2><p>'+dueN+(dueN===1?' woord is':' woorden zijn')+' toe aan herhaling. Op het juiste moment herhalen onthoud je het langst.</p><button class="btn primary" id="goDue">Herhaal ze</button></div>';
   }
-  h+='<button class="row" id="goWj"><span class="fa">واژه</span><span><b>Woordjes oefenen</b><small>Alleen woorden, in kleine stappen. Eerst de uitleg, dan een makkelijke vraag.</small></span></button>';
+  h+='<button class="row" id="goWj"><span class="fa">واژه</span><span><b>Nieuwe woordjes leren</b><small>Alleen woorden, in kleine stappen. Eerst de uitleg, dan een makkelijke vraag.</small></span></button>';
   h+='<button class="row" id="goProg"><span class="fa">پیشرفت</span><span><b>Mijn voortgang</b><small>Hoeveel woorden je beheerst, per thema, en je dagdoel.</small></span></button>';
   if(known.length){
     const b=bestOf('review');
@@ -9378,8 +9421,8 @@ function viewGames(known){
   const row=(id,fa,t,d,off)=>'<button class="row" id="'+id+'"'+(off?dis:'')+'><span class="fa">'+fa+'</span><span><b>'+t+'</b><small>'+d+(off?need:'')+'</small></span></button>';
   V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
     +'<h3 class="sec">Woordjes</h3>'
-    +row('gWj','واژه','Start woordjes oefenen','Alleen woorden, in kleine stappen: eerst het woord met uitleg en uitspraak, dan een makkelijke vraag met drie keuzes. Oefen het schrift, of alleen de uitspraak (fonetisch) en Nederlands, en kies zelf hoeveel nieuwe woorden en welk thema. Je kent er nu '+wjAll('').filter(w=>wjSeen(w.fa)).length+'.')
-    +row('gWo','تست','Woordjes overhoren','Zoals WRTS: kies de richting (fonetisch of schrift naar Nederlands en terug), eerst meerkeuze en dan zelf typen. Je bepaalt zelf wat je erbij ziet.')
+    +row('gWj','واژه','Nieuwe woordjes leren','Alleen woorden, in kleine stappen: eerst het woord met uitleg en uitspraak, dan een makkelijke vraag met drie keuzes. Oefen het schrift, of alleen de uitspraak (fonetisch) en Nederlands, en kies zelf hoeveel nieuwe woorden en welk thema. Je kent er nu '+wjAll('').filter(w=>wjSeen(w.fa)).length+'.')
+    +row('gWo','تست','Woordjes overhoren','Zoals WRTS: kies zelf de richtingen (schrift, fonetisch en Nederlands, alle kanten op), eerst meerkeuze en dan zelf typen. Ook om te typen op een Perzisch toetsenbord. Je bepaalt zelf wat je erbij ziet.')
     +'<h3 class="sec">Lezen</h3>'
     +row('gForms','شکل','Start vormen oefenen','Herken letters aan het begin, in het midden en aan het eind van een woord. Wat je fout had, komt vaker terug. Niveau: '+LVN[LV('vorm')].toLowerCase()+'.'+(bestOf('vorm-'+LV('vorm'))===null?'':' Beste score: '+bestOf('vorm-'+LV('vorm'))+'.'))
     +row('gRead','بخوان','Start lezen zonder hulp','Alleen het woord in het Farsi: geen vertaling en geen klanken erbij. Niveau: '+LVN[LV('lees')].toLowerCase()+'.'+(lb===null?'':' Beste score: '+lb+'.'))
@@ -9387,15 +9430,11 @@ function viewGames(known){
     +row('gBlitz','تند','Start bliksemronde','45 seconden, zo veel mogelijk goed. Record: '+S.best+'.',true)
     +row('gFind','کو؟','Start letterjacht','Vind de letter in woorden die je al kent van horen.'+(fb===null?'':' Beste score: '+fb+'.'),true)
     +'<h3 class="sec">Schrijven</h3>'
-    +row('gOwn','اسم','Schrijf je eigen woord','Typ je naam of een woord zoals je het zegt. Je ziet het in het Farsi, met uitleg waarom het zo geschreven wordt.'+(S.own.length?' Bewaard: '+S.own.length+'.':''))
-    +row('gGuess','چی؟','Start vrij schrijven','Schrijf wat je wilt. De app zegt welk woord of welke letter hij erin herkent.')
-    +row('gLadder','پله','Start schrijftrap','Eerst kijken hoe het gaat, dan overschrijven, dan met een vager voorbeeld en dan uit je hoofd. Voor letters, vormen of woorden.')
-    +row('gType','تایپ','Start typen','Typ woorden op een Perzisch toetsenbord. Handig als je wilt appen in het Farsi. Niveau: '+LVN[LV('typ')].toLowerCase()+'.'+(bestOf('typ-'+LV('typ'))===null?'':' Beste score: '+bestOf('typ-'+LV('typ'))+'.'))
-    +row('gWrite','قلم','Start letters schrijven','Elke letter in elke vorm, met of zonder voorbeeld. '+nl+' van de 33 met een score van 70 of hoger.')
-    +row('gWords','کلمه','Start woorden schrijven','Hele woorden en je eigen woorden, met of zonder voorbeeld. Niveau: '+LVN[LV('woord')].toLowerCase()+'. Je hebt '+nw+' woorden met een score van 70 of hoger.');
-  $('#gWj').onclick=()=>popup(wjPopup);$('#gWo').onclick=()=>popup(woPopup);$('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;$('#gWrite').onclick=()=>openWrite();$('#gWords').onclick=()=>popup(levelPopup('woord','Woorden schrijven',lv=>openWrite(null,'word',lv),false));
-  $('#gForms').onclick=()=>popup(levelPopup('vorm','Vormen oefenen',startForms,true));$('#gRead').onclick=()=>popup(levelPopup('lees','Lezen zonder hulp',startRead,true));$('#gSent').onclick=()=>popup(levelPopup('zin','Zinnen bouwen',startSGame,true));$('#gOwn').onclick=()=>openOwn();$('#gGuess').onclick=openGuess;
-  $('#gLadder').onclick=()=>popup(ladderPopup);$('#gType').onclick=()=>popup(levelPopup('typ','Typen',startTyping,true));
+    +row('gSchrijf','قلم','Schrijven met je vinger','Letters, vormen of woorden. Stap voor stap (de schrijftrap: kijken, overschrijven, vager voorbeeld, uit je hoofd) of zelf kiezen, met of zonder voorbeeld. '+nl+' van de 33 letters en '+nw+' woorden met een score van 70 of hoger.')
+    +row('gOwn','اسم','Eigen woorden en vrij typen','Zoek je naam of een woord op door het te typen zoals je het zegt, of schrijf wat je wilt en laat de app zien wat hij herkent.'+(S.own.length?' Bewaard: '+S.own.length+'.':''));
+  $('#gWj').onclick=()=>popup(wjPopup);$('#gWo').onclick=()=>popup(woPopup);$('#gBlitz').onclick=startBlitz;$('#gFind').onclick=startFind;
+  $('#gForms').onclick=()=>popup(levelPopup('vorm','Vormen oefenen',startForms,true));$('#gRead').onclick=()=>popup(levelPopup('lees','Lezen zonder hulp',startRead,true));$('#gSent').onclick=()=>popup(levelPopup('zin','Zinnen bouwen',startSGame,true));
+  $('#gSchrijf').onclick=()=>popup(ladderPopup);$('#gOwn').onclick=()=>popup(ownChoicePopup);
 }
 function viewLetters(known){
   const set=new Set(known);
