@@ -6047,7 +6047,7 @@ function stepVQ(st){
     const ok=res==='ok'||res==='near';
     if(!st.again){ses.asked++;if(ok)ses.right++;addPts(ok?1:0);srUpdate(w.fa,ok);const ms=woState().miss||(woState().miss={});ms[w.fa]=Math.max(0,(ms[w.fa]||0)+(ok?-1:2));if(!ms[w.fa])delete ms[w.fa];save();}
     const why=B.querySelector('.why');why.hidden=false;why.className='why '+(ok?'good':'miss');
-    const faces2=woFace(w,d,true).filter(k=>k!==r&&k!==a);
+    const faces2=['fa','tr','nl'].filter(k=>k!==r&&k!==a);
     why.innerHTML=(res==='ok'?'<b>Goed.</b> ':res==='near'?'<b>Bijna goed.</b> Let op de spelling: ':givenUp?'<b>Het antwoord is:</b> ':'<b>Net niet.</b> Het moet zijn: ')+woShow(w,r,false)
       +(faces2.length?'<div class="muted" style="margin-top:6px">'+faces2.map(k=>woShow(w,k,false)).join(' · ')+'</div>':'')+' '+audioBtn(w.fa);
     if(!ok&&(st.tries||0)<3)ses.steps.splice(Math.min(ses.i+3,ses.steps.length-1),0,{t:'vq',w,d,form:st.form,opts:st.form==='mc'?woOpts(w,d,st.pool):null,pool:st.pool,again:true,tries:(st.tries||0)+1});
@@ -6100,9 +6100,9 @@ function woPopup(card,close){
     card.innerHTML='<h2>Woordjes overhoren</h2><p style="text-align:left;font-size:.95rem">Overhoor jezelf, zoals vroeger met WRTS. Een fout antwoord komt later nog een keer terug, en woorden die je vaak fout hebt komen de volgende keer als eerste weer aan bod. Je kent nu <b>'+seen+'</b> woorden.</p>'
       +lab('Welke richtingen?')+WO_DIRS.map(d=>chk('d',d[0],d[1],wo.dirs.includes(d[0]))).join('')
       +lab('Hoe overhoor je?')+segHTML('woF',[['mc','Meerkeuze'],['both','Eerst keuze, dan typen'],['type','Typen']],wo.form)
-      +lab('Laat zien (bij de vraag, bij de antwoordkeuzes en na je antwoord)')
+      +lab('Laat zien (bij de vraag en bij de antwoordkeuzes)')
       +chk('s','fa','Farsi-schrift',wo.show.fa)+chk('s','tr','Fonetisch (uitspraak)',wo.show.tr)+chk('s','nl','Nederlands',wo.show.nl)
-      +'<p class="muted" style="text-align:left;font-size:.85rem">Bij Nederlands → fonetisch zie je met Schrift aan het schrift bij alle antwoordkeuzes (niet alleen bij het goede); bij Nederlands → schrift geldt dat voor Fonetisch. Bij fonetisch → Nederlands zie je met Schrift aan het schrift bij de vraag. Zet je alles uit, dan zie je alleen de vraag.</p>'
+      +'<p class="muted" style="text-align:left;font-size:.85rem">Bij Nederlands → fonetisch zie je met Schrift aan het schrift bij alle antwoordkeuzes (niet alleen bij het goede); bij Nederlands → schrift geldt dat voor Fonetisch. Bij fonetisch → Nederlands zie je met Schrift aan het schrift bij de vraag. Zet je alles uit, dan zie je alleen de vraag. Na je antwoord zie je altijd alle drie de vormen: schrift, fonetisch en Nederlands.</p>'
       +lab('Welke woorden?')+segHTML('woS',[['seen','Mijn woordjes'],['all','Alle woorden']],wo.src)
       +'<select id="woT" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--surface);color:inherit"><option value="">Alle thema\'s</option>'+ths.map(t=>'<option value="'+esc(t)+'"'+(t===wo.th?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
       +lab('Aantal woorden')+segHTML('woN',[[5,'5'],[10,'10'],[20,'20'],[30,'30']],wo.n)
