@@ -128,6 +128,9 @@ h3.sec{font-size:1rem;font-weight:650;margin:30px 0 12px}
 #sesFoot{display:flex;gap:10px;padding:10px 20px 14px;max-width:520px;width:100%;margin:0 auto}
 #sesFoot .btn{flex:1}
 #sesFoot .btn.slim{flex:0 0 auto;width:auto;padding-inline:22px}
+#sesFoot .btn{min-width:0}
+#sesFoot .btn.slim.icon{padding-inline:14px}
+#sesFoot:has(.btn:nth-child(4)) .btn.slim{padding-inline:14px}
 
 .ask{font-size:1.25rem;font-weight:650;letter-spacing:-.01em;margin:6px 0 18px;line-height:1.25}
 .card-letter{text-align:center}
@@ -359,9 +362,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='4.0';
+const VERSION='4.1.1';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Versie 4.0, minder ingangen en meer mogelijkheden. Woordjes overhoren kent nu alle richtingen, ook schrift naar fonetisch en andersom, en vervangt Typen. Schrijven met je vinger (letters, vormen, woorden, stap voor stap of zelf kiezen) is één onderdeel geworden, en Eigen woord en Vrij schrijven zitten samen achter één knop.';
+const WHATSNEW='Nieuw in 4.1: stop je een oefening halverwege, dan ga je later verder waar je was (je ziet dat op Vandaag en Oefenen). Er is een Hint-knop bij het schrijven van letters en woorden. En zinnen bouwen heeft veel meer en langere zinnen, met een vierde niveau: Expert.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -4979,7 +4982,7 @@ const WBY={}; LWORDS.forEach(w=>WBY[w.fa]=w);
 /* ---------- levels ---------- */
 const flen=w=>[...w.fa.replace(/[‌\s]/g,'')].length;
 const inLv=(w,lv)=>{const n=flen(w);return lv===1?n<=4:lv===2?(n>=3&&n<=5):n>=5;};
-const LVN={1:'Makkelijk',2:'Gemiddeld',3:'Moeilijk'};
+const LVN={1:'Makkelijk',2:'Gemiddeld',3:'Moeilijk',4:'Expert'};
 const LV=k=>(S.lv&&S.lv[k])||2;
 let FLEVEL=0,RVPOS=null;
 let ALLW=null;
@@ -5065,7 +5068,52 @@ const SLESSONS=[
   ['قطار:ghatâr:trein دیر:dir:laat است:ast:is','De trein is laat.'],
   ['ایستگاه:istgâh:station کجاست:kojâst:waar_is','Waar is het station?'],
   ['فردا:fardâ:morgen ما:mâ:wij به:be:naar ایران:Irân:Iran می‌رویم:miravim:gaan','Morgen gaan wij naar Iran.'],
-  ['هوا:havâ:het_weer امروز:emruz:vandaag سرد:sard:koud است:ast:is','Het weer is vandaag koud.']]}
+  ['هوا:havâ:het_weer امروز:emruz:vandaag سرد:sard:koud است:ast:is','Het weer is vandaag koud.']]},
+ {title:'Meer details',ic:'کتاب خوب',note:'Een bijvoeglijk naamwoord staat na het zelfstandig naamwoord, met een korte -e ertussen die je niet schrijft: ketâb-e khub, een goed boek. Staat het bijvoeglijk naamwoord na “is”, dan komt er geen -e: in ketâb khub ast, dit boek is goed.',s:[
+  ['من:man:ik یک:yek:een کتاب:ketâb-e:boek خوب:khub:goed دارم:dâram:heb','Ik heb een goed boek.'],
+  ['دوست:dust-e:vriend_van من:man:mij در:dar:in تهران:Tehrân:Teheran زندگی:zendegi:leven می‌کند:mikonad:doet','Mijn vriend woont in Teheran.'],
+  ['مادر:mâdar-e:moeder_van من:man:mij هر:har:elke روز:ruz:dag نان:nân-e:brood تازه:tâze:vers می‌خرد:mikharad:koopt','Mijn moeder koopt elke dag vers brood.'],
+  ['ما:mâ:wij امروز:emruz:vandaag با:bâ:met دوستان:dustân:vrienden به:be:naar پارک:pârk:park می‌رویم:miravim:gaan','Vandaag gaan wij met vrienden naar het park.'],
+  ['این:in:dit خانه:khâne:huis خیلی:kheyli:erg بزرگ:bozorg:groot و:va:en قشنگ:ghashang:mooi است:ast:is','Dit huis is erg groot en mooi.'],
+  ['من:man:ik هر:har:elke صبح:sobh:ochtend نان:nân:brood و:va:en پنیر:panir:kaas می‌خورم:mikhoram:eet','Ik eet elke ochtend brood en kaas.']]},
+ {title:'Willen en kunnen',ic:'می‌خواهم',note:'Na mikhâham (ik wil) en mitavânam (ik kan) krijgt het tweede werkwoord een be- ervoor en een andere uitgang: bekhoram, dat ik drink. Dat tweede werkwoord staat aan het eind van de zin.',s:[
+  ['من:man:ik می‌خواهم:mikhâham:wil یک:yek:een چای:châi:thee بخورم:bekhoram:drink','Ik wil een thee drinken.'],
+  ['تو:to:jij می‌توانی:mitavâni:kunt فارسی:fârsi:Perzisch بخوانی:bekhâni:lezen','Kun jij Perzisch lezen?'],
+  ['ما:mâ:wij فردا:fardâ:morgen نمی‌توانیم:nemitavânim:kunnen_niet بیاییم:biâyim:komen','Morgen kunnen wij niet komen.'],
+  ['او:u:zij می‌خواهد:mikhâhad:wil امروز:emruz:vandaag به:be:naar بازار:bâzâr:markt برود:beravad:gaan','Zij wil vandaag naar de markt gaan.'],
+  ['شما:shomâ:u چه:che:wat می‌خواهید:mikhâhid:wilt بخورید:bekhorid:eten','Wat wilt u eten?']]},
+ {title:'Gisteren en morgen',ic:'دیروز',note:'Voor het verleden gebruik je de stam van het werkwoord met -am, -i, (niets), -im, -id, -and: raftam (ik ging), khordim (wij aten), kard (hij of zij deed). Er staat geen mi- voor.',s:[
+  ['دیروز:diruz:gisteren من:man:ik با:bâ:met مادرم:mâdaram:mijn_moeder به:be:naar بازار:bâzâr:markt رفتم:raftam:ging','Gisteren ging ik met mijn moeder naar de markt.'],
+  ['ما:mâ:wij دیشب:dishab:gisteravond یک:yek:een فیلم:film-e:film قشنگ:ghashang:mooi دیدیم:didim:zagen','Gisteravond zagen wij een mooie film.'],
+  ['او:u:zij هفته:hafte-ye:week پیش:pish:geleden به:be:naar اصفهان:Esfahân:Isfahan سفر:safar:reis کرد:kard:maakte','Zij maakte vorige week een reis naar Isfahan.'],
+  ['ما:mâ:wij دیروز:diruz:gisteren در:dar:in خانه:khâne:huis ماندیم:mândim:bleven','Gisteren bleven wij thuis.'],
+  ['فردا:fardâ:morgen من:man:ik دوستم:dustam:mijn_vriend را:râ:(wijst_het_voorwerp_aan) می‌بینم:mibinam:zie','Morgen zie ik mijn vriend.']]},
+ {title:'Reizen',ic:'بلیت',note:'Met barâye zeg je voor. Een plek in de buurt van iets zeg je met nazdik-e, dichtbij. Een vraag naar een plek eindigt vaak op kojâst, waar is.',s:[
+  ['می‌خواهم:mikhâham:ik_wil دو:do:twee بلیت:bilit:kaartje برای:barâye:voor تهران:Tehrân:Teheran بخرم:bekharam:kopen','Ik wil twee kaartjes voor Teheran kopen.'],
+  ['قطار:ghatâr:trein ساعت:sâ’at-e:uur هشت:hasht:acht حرکت:harekat:vertrek می‌کند:mikonad:doet','De trein vertrekt om acht uur.'],
+  ['ببخشید:bebakhshid:pardon ایستگاه:istgâh-e:station مترو:metro:metro کجاست:kojâst:waar_is','Pardon, waar is het metrostation?'],
+  ['هتل:hotel-e:hotel ما:mâ:ons نزدیک:nazdik-e:dichtbij میدان:meydân-e:plein آزادی:Âzâdi:Azadi است:ast:is','Ons hotel is dichtbij het Azadi-plein.'],
+  ['ما:mâ:wij سه:se:drie روز:ruz:dag در:dar:in شیراز:Shirâz:Shiraz می‌مانیم:mimânim:blijven','Wij blijven drie dagen in Shiraz.'],
+  ['این:in:deze شهر:shahr:stad خیلی:kheyli:erg تمیز:tamiz:schoon و:va:en قشنگ:ghashang:mooi است:ast:is','Deze stad is erg schoon en mooi.']]},
+ {title:'Omdat, maar en als',ic:'چون',note:'Zinnen worden langer met kleine woorden: chon (omdat), vali (maar), va (en), agar (als). Het werkwoord blijft in elk deel van de zin aan het eind staan.',s:[
+  ['من:man:ik خسته:khaste:moe هستم:hastam:ben چون:chon:omdat دیروز:diruz:gisteren خیلی:kheyli:veel کار:kâr:werk کردم:kardam:deed','Ik ben moe omdat ik gisteren veel gewerkt heb.'],
+  ['هوا:havâ:het_weer سرد:sard:koud است:ast:is ولی:vali:maar من:man:ik سردم:sardam:koud_voor_mij نیست:nist:is_niet','Het is koud, maar ik heb het niet koud.'],
+  ['او:u:hij نمی‌آید:nemiâyad:komt_niet چون:chon:omdat بیمار:bimâr:ziek است:ast:is','Hij komt niet omdat hij ziek is.'],
+  ['من:man:ik چای:châi:thee دوست:dust:lief دارم:dâram:heb ولی:vali:maar قهوه:ghahve:koffie دوست:dust:lief ندارم:nadâram:heb_niet','Ik hou van thee, maar niet van koffie.'],
+  ['اگر:agar:als باران:bârân:regen بیاید:biâyad:komt ما:mâ:wij در:dar:in خانه:khâne:huis می‌مانیم:mimânim:blijven','Als het regent, blijven wij thuis.']]},
+ {title:'Lange zinnen',ic:'اگر',note:'Met ke (die, dat), vaghti (als, wanneer) en agar (als) maak je lange zinnen. Lees ze in stukjes: elk deel eindigt op een werkwoord, en een nieuw deel begint vaak bij ke, vaghti of agar.',s:[
+  ['اگر:agar:als فردا:fardâ:morgen هوا:havâ:het_weer خوب:khub:goed باشد:bâshad:is ما:mâ:wij به:be:naar پارک:pârk:park می‌رویم:miravim:gaan','Als het morgen mooi weer is, gaan wij naar het park.'],
+  ['من:man:ik هر:har:elke روز:ruz:dag صبح:sobh:ochtend زود:zud:vroeg بیدار:bidâr:wakker می‌شوم:mishavam:word و:va:en چای:châi:thee می‌خورم:mikhoram:drink','Elke ochtend word ik vroeg wakker en drink ik thee.'],
+  ['وقتی:vaghti:als به:be:naar خانه:khâne:huis می‌رسم:miresam:kom_aan مادرم:mâdaram:mijn_moeder غذا:ghazâ:eten درست:dorost:klaar می‌کند:mikonad:maakt','Als ik thuiskom, maakt mijn moeder eten klaar.'],
+  ['ما:mâ:wij دیروز:diruz:gisteren به:be:naar رستوران:resturân:restaurant رفتیم:raftim:gingen و:va:en کباب:kabâb-e:kebab خوشمزه:khoshmaze:lekkere خوردیم:khordim:aten','Gisteren gingen wij naar het restaurant en aten lekkere kebab.'],
+  ['دوست:dust-e:vriend_van من:man:mij که:ke:die در:dar:in هلند:Holand:Nederland زندگی:zendegi:leven می‌کند:mikonad:doet فارسی:fârsi:Perzisch هم:ham:ook بلد:balad:kent است:ast:is','Mijn vriend die in Nederland woont, kan ook Perzisch.'],
+  ['اگر:agar:als تو:to:jij وقت:vaght:tijd داشته:dâshte:gehad باشی:bâshi:hebt پیش:pish-e:bij ما:mâ:ons بیا:biâ:kom','Als je tijd hebt, kom dan bij ons langs.']]},
+ {title:'Mening en beleefdheid',ic:'نظر من',note:'Met be nazar-e man (naar mijn mening) en fekr mikonam ke (ik denk dat) geef je je mening. Ook handig om beleefd te zijn: mamnun (bedankt), motasefam (het spijt me) en lotfan (alstublieft).',s:[
+  ['به:be:naar نظر:nazar-e:mening من:man:mij این:in:dit کتاب:ketâb:boek خیلی:kheyli:erg جالب:jâleb:interessant است:ast:is','Naar mijn mening is dit boek erg interessant.'],
+  ['من:man:ik فکر:fekr:gedachte می‌کنم:mikonam:doe که:ke:dat فردا:fardâ:morgen باران:bârân:regen می‌آید:miâyad:komt','Ik denk dat het morgen gaat regenen.'],
+  ['متاسفم:motasefam:het_spijt_me ولی:vali:maar امروز:emruz:vandaag نمی‌توانم:nemitavânam:kan_niet بیایم:biâyam:komen','Het spijt me, maar ik kan vandaag niet komen.'],
+  ['خیلی:kheyli:heel ممنون:mamnun:bedankt از:az:van کمک:komak-e:hulp شما:shomâ:u','Heel erg bedankt voor uw hulp.'],
+  ['لطفا:lotfan:alstublieft یک:yek:een لیوان:livân:glas آب:âb:water به:be:aan من:man:mij بدهید:bedahid:geef','Geef mij alstublieft een glas water.']]}
 ].map(l=>({title:l.title,ic:l.ic,note:l.note,s:l.s.map(x=>{
   const w=x[0].split(' ').map(p=>{const a=p.split(':');return {fa:a[0],tr:a[1],nl:a[2].replace(/_/g,' ')};}),q=x[1].endsWith('?');
   return {w,nl:x[1],q,fa:w.map(y=>y.fa).join(' ')+(q?'؟':''),tr:w.map(y=>y.tr).join(' ')+(q?'?':'')};
@@ -5594,6 +5642,8 @@ function foot(btns){
 function openSes(){layerPush(closeSes);SES.hidden=false;document.documentElement.classList.add('lock');BAR.className='bar';BAR.hidden=false;SCORE.hidden=true;BAR.firstElementChild.style.width='0%';B.scrollTop=0;}
 function closeSes(){
   layerPop(closeSes);
+  if(ses&&ses.steps&&ses.steps.length&&ses.i>0&&ses.steps[ses.i]&&ses.steps[ses.i].t!=='done'&&localStorage.getItem(PAUSE_KEY))setTimeout(()=>toast('Je oefening is bewaard. Je gaat verder vanaf Vandaag of Oefenen.'),50);
+  else if(ses&&ses.steps&&ses.steps.length&&ses.i===0)pauseClear();
   if(timer){clearInterval(timer);timer=null;}
   if(tracer){tracer.destroy();tracer=null;}
   ses=null;SES.hidden=true;if(!popOpen)document.documentElement.classList.remove('lock');B.innerHTML='';F.innerHTML='';render();
@@ -5601,6 +5651,44 @@ function closeSes(){
 $('#sesClose').onclick=closeSes;
 function setTracer(host,text,guide){if(tracer)tracer.destroy();tracer=Tracer(host,text,guide);window.__tracer=tracer;return tracer;}
 
+/* ---------- pause and resume an exercise ---------- */
+const PAUSE_KEY='khat-pause';
+function pauseSave(){
+  try{
+    if(!ses||!ses.steps||!ses.steps.length||ses.kind==='blitz')return;
+    const st=ses.steps[ses.i];
+    if(!st||st.t==='done'){pauseClear();return;}
+    localStorage.setItem(PAUSE_KEY,JSON.stringify({ts:Date.now(),ses},(k,v)=>typeof v==='function'||k==='pool'?undefined:v));
+  }catch(e){}
+}
+function pauseClear(){try{localStorage.removeItem(PAUSE_KEY);}catch(e){}}
+function pauseGet(){
+  try{
+    const d=JSON.parse(localStorage.getItem(PAUSE_KEY)||'null');
+    if(!d||!d.ses||!Array.isArray(d.ses.steps)||Date.now()-d.ts>3*864e5)return null;
+    const st=d.ses.steps[d.ses.i];if(!st||st.t==='done'||!(d.ses.i>0))return null;
+    return d;
+  }catch(e){return null;}
+}
+function pauseName(s){
+  const k=s.kind,m={wlesson:'Woordenles',slesson:'Zinnenles',flesson:'Vormenles',due:'Aan de beurt',review:'Herhaling',wj:'Nieuwe woordjes leren',wo:'Woordjes overhoren',zin:'Zinnen bouwen',lees:'Lezen zonder hulp',vorm:'Vormen oefenen',typ:'Typen',find:'Letterjacht',weak:'Lastige letters',ladder:'Schrijven met je vinger',text:'Tekst lezen'};
+  return k==='lesson'?'Les '+((s.lesson||0)+1):(m[k]||'Oefening');
+}
+function pauseResume(){
+  const d=pauseGet();if(!d){pauseClear();return false;}
+  try{ses=d.ses;openSes();step();return true;}
+  catch(e){pauseClear();try{closeSes();}catch(x){}toast('Verder gaan lukt niet meer. Begin gerust opnieuw.');return false;}
+}
+function pauseCardHTML(){
+  const d=pauseGet();if(!d)return '';
+  const n=d.ses.steps.length-1;
+  return '<div class="now" id="pauseCard"><h2>Verder waar je was</h2><p>'+esc(pauseName(d.ses))+', je was bij stap '+(d.ses.i+1)+' van '+n+'.</p>'
+    +'<button class="btn primary" id="goResume">Ga verder</button> <button class="btn slim" id="goDrop">Laat maar</button></div>';
+}
+function bindPause(){
+  const r=$('#goResume');if(r)r.onclick=pauseResume;
+  const d=$('#goDrop');if(d)d.onclick=()=>{pauseClear();const c=$('#pauseCard');if(c)c.remove();};
+}
 function start(kind,steps,meta){
   ses=Object.assign({kind,steps,i:0,right:0,asked:0,pts:0,max:0},meta||{});
   openSes();step();
@@ -5609,6 +5697,7 @@ function next(){if(!ses)return;ses.i++;step();}
 function step(){
   if(tracer){tracer.destroy();tracer=null;}
   const st=ses.steps[ses.i];
+  pauseSave();
   BAR.firstElementChild.style.width=Math.round(100*ses.i/(ses.steps.length-1||1))+'%';
   B.scrollTop=0;
   ({intro:stepIntro,trace:stepTrace,q:stepQ,find:stepFind,done:stepDone,note:stepNote,wintro:stepWIntro,dintro:stepDIntro,sintro:stepSIntro,fintro:stepFIntro,split:stepSplit,build:stepBuild,flash:stepFlash,wcard:stepWCard,vq:stepVQ,watch:stepWatch,type:stepType,text:stepText})[st.t](st);
@@ -5652,20 +5741,29 @@ function stepTrace(st){
     +'<div class="trace-wrap"></div><div class="result muted">'+(mem?'Grootte en plek maken niet uit.':st.hint||'Van rechts naar links. Eerst de vorm, dan de puntjes.')+'</div>';
   const t=setTracer(B.querySelector('.trace-wrap'),text,mem?false:(st.faint?'faint':true));
   const res=B.querySelector('.result');
-  const go=()=>{addPts((st.best||0)/100);if(mem){ses.asked++;if(st.pass)ses.right++;}next();};
-  const ask=()=>foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},Object.assign({fn:()=>t.undo()},UNDO),{label:'Controleer',cls:'primary',fn:()=>{
+  const go=()=>{addPts((st.best||0)/100*(st.hinted?0.5:1));if(mem){ses.asked++;if(st.pass&&!st.hinted)ses.right++;}next();};
+  const base=mem?false:(st.faint?'faint':true);
+  let peek=null;
+  const hint=()=>{
+    st.hinted=true;
+    if(base===true){t.demo&&t.demo();res.classList.remove('muted');res.textContent='Kijk hoe het gaat: van rechts naar links, eerst de vorm. Een hint kost een half punt.';return;}
+    t.setGuide(true);res.classList.remove('muted');res.textContent='Zo ziet het eruit. Het voorbeeld verdwijnt zo weer. Een hint kost een half punt.';
+    clearTimeout(peek);peek=setTimeout(()=>{if(tracer===t&&!st.frozen){t.setGuide(base);res.classList.add('muted');res.textContent=mem?'Grootte en plek maken niet uit.':st.hint||'Van rechts naar links. Eerst de vorm, dan de puntjes.';}},2600);
+  };
+  const ask=()=>foot([{label:'Wis',cls:'slim',fn:()=>t.clear()},Object.assign({fn:()=>t.undo()},UNDO),{label:'Hint',cls:'slim',fn:hint},{label:'Controleer',cls:'primary',fn:()=>{
     const r=t.check(mem);
     if(r.empty){res.textContent=r.msg;return;}
+    clearTimeout(peek);st.frozen=true;
     if(mem||st.faint)t.setGuide(true);
     t.freeze();
     st.best=Math.max(st.best||0,r.pct);st.pass=st.pass||r.pass;
-    if(st.word&&!st.srDone&&(st.memory||!st.stage||st.stage===3)){st.srDone=true;srUpdate(st.word.fa,r.pass);}
-    if(l&&!st.text){const s=stat(l.id);s.s=Math.max(s.s||0,r.pct);if(mem&&!st.marked){st.marked=true;mark(l.id,r.pass,true);}}
+    if(st.word&&!st.srDone&&(st.memory||!st.stage||st.stage===3)){st.srDone=true;srUpdate(st.word.fa,r.pass&&!st.hinted);}
+    if(l&&!st.text){const s=stat(l.id);s.s=Math.max(s.s||0,r.pct);if(mem&&!st.marked){st.marked=true;mark(l.id,r.pass&&!st.hinted,true);}}
     if(l&&st.text&&!st.marked){st.marked=true;markForm(l.id,r.pass);}
     if(st.word)S.ws[st.word.fa]=Math.max(S.ws[st.word.fa]||0,r.pct);
     res.classList.remove('muted');
     res.innerHTML=scoreHTML(r)+'<div>'+r.msg+'</div>';
-    foot([{label:'Opnieuw',cls:r.pass?'slim':'',fn:()=>{t.clear();if(mem||st.faint)t.setGuide(mem?false:'faint');res.classList.add('muted');res.textContent='';ask();}},{label:'Verder',cls:r.pass?'primary':'',fn:go}]);
+    foot([{label:'Opnieuw',cls:r.pass?'slim':'',fn:()=>{st.frozen=false;t.clear();if(mem||st.faint)t.setGuide(mem?false:'faint');res.classList.add('muted');res.textContent='';ask();}},{label:'Verder',cls:r.pass?'primary':'',fn:go}]);
   }}]);
   ask();
 }
@@ -5712,6 +5810,7 @@ function stepFind(st){
   };
 }
 function stepDone(){
+  pauseClear();
   touchDay();
   let title='Klaar voor vandaag',got='',key=ses.kind;
   if(ses.kind==='lesson'){
@@ -5780,7 +5879,7 @@ function reviewStep(kind,lv){
   const lid=()=>weighted(ids,1)[0];
   const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
   let words=pool.filter(w=>inLv(w,lv));if(words.length<12)words=pool;
-  let sents=SENTS.filter(x=>lv===1?x.w.length<=4:lv===3?x.w.length>=4:true);if(sents.length<4)sents=SENTS;
+  let sents=SENTS.filter(x=>lv===1?x.w.length<=4:lv===3?x.w.length>=5:true);if(sents.length<4)sents=SENTS;
   const done=LWORDS.filter(w=>S.ws[w.fa]>0).concat(S.own.filter(w=>S.ws[w.fa]>0));
   const lab=w=>'<b>'+esc(w.tr)+'</b>'+(w.nl?' ('+esc(w.nl)+')':'');
   const letterTypes=lv===1?['sound','pick']:lv===3?['form','form','pick','sound']:['sound','pick','form'];
@@ -5829,6 +5928,7 @@ function startReview(n,topics,lv){
 }
 const segHTML=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
 const LVSEG=[[1,'Makkelijk'],[2,'Gemiddeld'],[3,'Moeilijk']];
+const LVSEG4=LVSEG.concat([[4,'Expert']]);
 function reviewPopup(card,close){
   const lvInfo=['Korte woorden en korte zinnen. Meer keuzes en minder strikken.','Een gemengd niveau: gemiddelde woorden en zinnen.','Lange woorden en zinnen, antwoorden die sterk op elkaar lijken en bij het schrijven vooral uit je hoofd.'];
   const toggle=(id,opts,sel)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+sel.includes(o[0])+'">'+o[1]+'</button>').join('')+'</div>';
@@ -5859,7 +5959,7 @@ function reviewPopup(card,close){
 // A small window to choose the level before a practice round.
 const LVTXT={
   lees:['Korte woorden, tot 4 letters. Je kiest meestal uit antwoorden en een paar woorden lees je zonder hulp.','Woorden van 3 tot 5 letters. Kiezen, de klank herkennen en een paar woorden zonder hulp.','Lange woorden van 5 letters of meer. De antwoorden lijken sterk op elkaar, je leest ook hele zinnen en vaker zonder hulp.'],
-  zin:['Korte zinnen. Je bouwt ze met één woord te veel erbij en kiest daarna uit antwoorden.','Zinnen van 3 tot 5 woorden, met twee woorden te veel in de bouwopdracht.','Langere zinnen. Je krijgt bij het bouwen vaker alleen de klank, met vier woorden te veel, en vult ontbrekende woorden aan.'],
+  zin:['Korte zinnen tot 4 woorden. Je bouwt ze met één woord te veel erbij en kiest daarna uit antwoorden.','Zinnen van 3 tot 5 woorden, met twee woorden te veel in de bouwopdracht.','Langere zinnen van 5 tot 7 woorden. Je krijgt bij het bouwen vaker alleen de klank, met vier woorden te veel, en vult ontbrekende woorden aan.','Lange, samengestelde zinnen van 7 woorden of meer, met omdat, maar, als en dat. Je bouwt vaak op de klank alleen, met vijf woorden te veel erbij.'],
   woord:['Korte woorden van maximaal 4 letters. Je ziet het voorbeeld terwijl je schrijft.','Woorden van gemiddelde lengte, met voorbeeld.','Lange woorden. Je begint uit je hoofd; het voorbeeld kun je er zo nodig bij halen.'],
   typ:['Korte woorden van maximaal 4 letters.','Woorden van 3 tot 5 letters.','Lange woorden van 5 letters of meer.'],
   vorm:['Korte woorden tot 4 letters. Alleen herkennen en kiezen.','Gemengd: herkennen, kiezen, letters uit elkaar halen en aan elkaar plakken.','Woorden van 5 of 6 letters, met veel uit elkaar halen en aan elkaar plakken.']
@@ -5868,7 +5968,7 @@ function levelPopup(kind,title,fn,hasBest){
   return (card,close)=>{
     function draw(){
       const lv=LV(kind),b=hasBest?bestOf(kind+'-'+lv):null;
-      card.innerHTML='<h2>'+title+'</h2><p class="muted" style="text-align:left;margin-top:14px">Welk niveau?</p>'+segHTML('lvS',LVSEG,lv)
+      card.innerHTML='<h2>'+title+'</h2><p class="muted" style="text-align:left;margin-top:14px">Welk niveau?</p>'+segHTML('lvS',kind==='zin'?LVSEG4:LVSEG,lv)
         +'<p style="font-size:.95rem">'+LVTXT[kind][lv-1]+(b===null?'':' Beste score: '+b+'.')+'</p>'
         +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
       card.querySelectorAll('#lvS button').forEach(x=>x.onclick=()=>{S.lv=S.lv||{};S.lv[kind]=+x.dataset.v;save();draw();});
@@ -6050,7 +6150,7 @@ function stepVQ(st){
     const faces2=['fa','tr','nl'].filter(k=>k!==r&&k!==a);
     why.innerHTML=(res==='ok'?'<b>Goed.</b> ':res==='near'?'<b>Bijna goed.</b> Let op de spelling: ':givenUp?'<b>Het antwoord is:</b> ':'<b>Net niet.</b> Het moet zijn: ')+woShow(w,r,false)
       +(faces2.length?'<div class="muted" style="margin-top:6px">'+faces2.map(k=>woShow(w,k,false)).join(' · ')+'</div>':'')+' '+audioBtn(w.fa);
-    if(!ok&&(st.tries||0)<3)ses.steps.splice(Math.min(ses.i+3,ses.steps.length-1),0,{t:'vq',w,d,form:st.form,opts:st.form==='mc'?woOpts(w,d,st.pool):null,pool:st.pool,again:true,tries:(st.tries||0)+1});
+    if(!ok&&(st.tries||0)<3)ses.steps.splice(Math.min(ses.i+3,ses.steps.length-1),0,{t:'vq',w,d,form:st.form,opts:st.form==='mc'?woOpts(w,d,st.pool||wjAll('').filter(x=>flen(x)<=5).slice(0,80)):null,pool:st.pool,again:true,tries:(st.tries||0)+1});
     foot([{label:'Verder',cls:'primary',fn:next}]);why.scrollIntoView({block:'nearest'});
   };
   if(typed){
@@ -6216,13 +6316,21 @@ function openWrite(startId,mode,lv){
     seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{form=b.dataset.k;reset();});
     const on=chips.querySelector('[aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
   }
-  function reset(){t.setText(txt());t.setGuide(guide);res.className='result muted';res.textContent=info();ui();buttons();}
+  function reset(){hinted=false;t.setText(txt());t.setGuide(guide);res.className='result muted';res.textContent=info();ui();buttons();}
+  let hinted=false,peek=null;
+  function hint(){
+    hinted=true;res.className='result';
+    if(guide){t.demo&&t.demo();res.textContent='Kijk hoe het gaat: van rechts naar links, eerst de vorm.';return;}
+    t.setGuide(true);res.textContent='Zo ziet het eruit. Het voorbeeld verdwijnt zo weer.';
+    clearTimeout(peek);peek=setTimeout(()=>{if(tracer===t&&!res.dataset.frozen){t.setGuide(guide);res.className='result muted';res.textContent=info();}},2600);
+  }
   function buttons(){
-    foot([{label:'Wis',cls:'slim',fn:()=>{t.clear();t.setGuide(guide);}},Object.assign({fn:()=>t.undo()},UNDO),{label:'Controleer',cls:'primary',fn:()=>{
+    res.dataset.frozen='';
+    foot([{label:'Wis',cls:'slim',fn:()=>{t.clear();t.setGuide(guide);}},Object.assign({fn:()=>t.undo()},UNDO),{label:'Hint',cls:'slim',fn:hint},{label:'Controleer',cls:'primary',fn:()=>{
       const r=t.check(!guide);
       if(r.empty){res.textContent=r.msg;return;}
-      t.setGuide(true);t.freeze();
-      if(words){S.ws[cur]=Math.max(S.ws[cur]||0,r.pct);srUpdate(cur,r.pass);}
+      clearTimeout(peek);res.dataset.frozen='1';t.setGuide(true);t.freeze();
+      if(words){S.ws[cur]=Math.max(S.ws[cur]||0,r.pct);srUpdate(cur,r.pass&&!(hinted&&!guide));}
       else if(form==='iso'){const s=stat(cur);s.s=Math.max(s.s||0,r.pct);}
       touchDay();save();
       res.className='result';res.innerHTML=scoreHTML(r)+'<div>'+r.msg+'</div>';
@@ -6437,12 +6545,13 @@ function startSLesson(k){
 }
 function startSGame(lv){
   lv=lv||LV('zin');
-  let base=SENTS.filter(x=>lv===1?x.w.length<=4:lv===2?(x.w.length>=3&&x.w.length<=5):x.w.length>=4);
-  if(base.length<8)base=SENTS;
-  const n=[8,10,12][lv-1],ss=shuffle(base).slice(0,n);
-  const nb=lv===1?5:lv===2?5:6;
+  const lens={1:x=>x.w.length<=4,2:x=>x.w.length>=3&&x.w.length<=5,3:x=>x.w.length>=5&&x.w.length<=7,4:x=>x.w.length>=7};
+  let base=SENTS.filter(lens[lv]||lens[2]);
+  if(base.length<8)base=SENTS.slice().sort((a,b)=>lv>=3?b.w.length-a.w.length:a.w.length-b.w.length).slice(0,Math.max(8,base.length));
+  const n=[8,10,12,10][lv-1],ss=shuffle(base).slice(0,n);
+  const nb=[5,5,6,6][lv-1];
   const steps=ss.map((s,i)=>i<nb
-    ?{t:'build',s,cue:lv===3?(i%3?'tr':'nl'):(i%2?'tr':'nl'),extra:lv===1?1:lv===2?2:4}
+    ?{t:'build',s,cue:lv>=3?(i%3?'tr':'nl'):(i%2?'tr':'nl'),extra:[1,2,4,5][lv-1]}
     :{t:'q',q:makeSQ(s,lv===1?['sread','sread','spick'][i%3]:lv===2?['sread','spick','sgap'][i%3]:['spick','sgap','sgap'][i%3])});
   start('zin',shuffle(steps).concat([{t:'done'}]),{key:'zin-'+lv,lv});
 }
@@ -9340,7 +9449,7 @@ function render(){
   $('#stLetters').textContent=known.length;
   const tab=tabName();
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  ({vandaag:viewToday,oefenen:viewGames,letters:viewLetters,woordenboek:viewDict,instellingen:viewSettings})[tab](known);
+  ({vandaag:viewToday,oefenen:viewGames,letters:viewLetters,woordenboek:viewDict,instellingen:viewSettings})[tab](known);bindPause();
 }
 function viewToday(known){
   const k=S.done,all=k>=LESSONS.length,doneToday=S.last===dayStr();
@@ -9350,7 +9459,7 @@ function viewToday(known){
   const nextZ=SLESSONS.findIndex((l,i)=>!S.zdone['Z'+i]);
   const nextF=FLESSONS.findIndex((l,i)=>!S.fdone['F'+i]);
   const pts=key=>{const b=bestOf(key);return b===null?'':'<small class="sc">'+b+' punten</small>';};
-  let h='<h1 class="lead">'+(all?'Je kent het hele alfabet':k?'Verder met les '+(k+1):'Je spreekt het al. Nu nog lezen en schrijven.')+'</h1>'
+  let h=pauseCardHTML()+'<h1 class="lead">'+(all?'Je kent het hele alfabet':k?'Verder met les '+(k+1):'Je spreekt het al. Nu nog lezen en schrijven.')+'</h1>'
     +'<p class="sub">'+(doneToday?'Vandaag heb je al geoefend. Meer doen mag altijd.':all?'Ga door met woorden, en houd de letters bij met een korte herhaling.':'Eén les per dag is genoeg: ongeveer vijf minuten.')+'</p>'
     +'<div class="goal" role="progressbar" aria-valuemin="0" aria-valuemax="'+S.goal+'" aria-valuenow="'+Math.min(todayN(),S.goal)+'"><div style="width:'+Math.min(100,100*todayN()/S.goal)+'%"></div></div><p class="muted goalt">Vandaag '+todayN()+' van je '+S.goal+' opdrachten'+(todayN()>=S.goal?'. Dagdoel gehaald!':'')+'</p>';
   if(!all){
@@ -9419,7 +9528,7 @@ function viewGames(known){
   const nw=Object.keys(S.ws).filter(k=>S.ws[k]>=70).length,nl=LETTERS.filter(l=>S.let[l.id]&&S.let[l.id].s>=70).length;
   const lb=bestOf('lees-'+LV('lees')),zb=bestOf('zin-'+LV('zin'));
   const row=(id,fa,t,d,off)=>'<button class="row" id="'+id+'"'+(off?dis:'')+'><span class="fa">'+fa+'</span><span><b>'+t+'</b><small>'+d+(off?need:'')+'</small></span></button>';
-  V.innerHTML='<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
+  V.innerHTML=pauseCardHTML()+'<h1 class="lead">Oefenen</h1><p class="sub">'+(has?'Lezen en schrijven, in je eigen tempo.':'Schrijven, zinnen en lezen kan meteen. De letterspellen gaan open na les 1.')+'</p>'
     +'<h3 class="sec">Woordjes</h3>'
     +row('gWj','واژه','Nieuwe woordjes leren','Alleen woorden, in kleine stappen: eerst het woord met uitleg en uitspraak, dan een makkelijke vraag met drie keuzes. Oefen het schrift, of alleen de uitspraak (fonetisch) en Nederlands, en kies zelf hoeveel nieuwe woorden en welk thema. Je kent er nu '+wjAll('').filter(w=>wjSeen(w.fa)).length+'.')
     +row('gWo','تست','Woordjes overhoren','Zoals WRTS: kies zelf de richtingen (schrift, fonetisch en Nederlands, alle kanten op), eerst meerkeuze en dan zelf typen. Ook om te typen op een Perzisch toetsenbord. Je bepaalt zelf wat je erbij ziet.')
@@ -9458,7 +9567,7 @@ function viewSettings(){
       +seg('setStrict',[['soepel','Soepel'],['normaal','Normaal'],['streng','Streng']],S.strict)+'</section>'
     +'<section class="set"><h3>Dagdoel</h3><p class="muted">Hoeveel opdrachten je per dag wilt doen. Je ziet het op het startscherm.</p>'+seg('setGoal',[['10','10'],['20','20'],['40','40'],['80','80']],String(S.goal))+'</section>'
     +'<section class="set"><h3>Back-up</h3><p class="muted">Je voortgang staat alleen op deze telefoon. Bewaar een bestand om het op een andere telefoon terug te zetten, of voor het geval je browsergegevens wist. Je opnames zitten er niet in.</p><button class="btn" id="setExp">Voortgang bewaren</button> <button class="btn" id="setImp">Voortgang terugzetten</button></section>'
-    +'<section class="set"><h3>Bronnen</h3><p class="muted">Een deel van de woorden komt uit Wiktionary (kaikki.org, licentie CC BY-SA 4.0) en is aangevuld met een lijst van veelgebruikte woorden uit ondertitels (OpenSubtitles, via hermitdave/FrequencyWords, CC BY-SA 4.0). De Nederlandse vertalingen en uitleg zijn door Claude geschreven en nog niet door een moedertaalspreker nagekeken. De opnames bij de woorden komen van Wikimedia Commons (via Wiktionary en Lingua Libre), ingesproken door onder anderen Darafsh, Afsham23 en Mazanin, onder vrije licenties (CC0, CC BY of CC BY-SA, per bestand), en van Forvo (ingesproken door gebruikers van Forvo, licentie CC BY-NC-SA 3.0, gebruikt met toestemming). Een lijst met sprekers staat in het bestand CREDITS.md bij de app. Ze worden afgespeeld via internet. Zonder internet hoor je je eigen opname of de stem van je telefoon.</p></section>'
+    +'<section class="set"><h3>Bronnen</h3><p class="muted">Een deel van de woorden komt uit Wiktionary (kaikki.org, licentie CC BY-SA 4.0) en is aangevuld met een lijst van veelgebruikte woorden uit ondertitels (OpenSubtitles, via hermitdave/FrequencyWords, CC BY-SA 4.0). De Nederlandse vertalingen en uitleg zijn door Claude geschreven en nog niet door een moedertaalspreker nagekeken. De opnames bij de woorden komen van Wikimedia Commons (via Wiktionary en Lingua Libre), ingesproken door onder anderen Darafsh, Afsham23 en Mazanin, onder vrije licenties (CC0, CC BY of CC BY-SA, per bestand), en van Forvo (ingesproken door gebruikers van Forvo, licentie CC BY-NC-SA 3.0, dus alleen voor niet-commercieel gebruik en mag ook niet voor commercieel gebruik ingezet worden). Een lijst met sprekers staat in het bestand CREDITS.md bij de app. Ze worden afgespeeld via internet. Zonder internet hoor je je eigen opname of de stem van je telefoon.</p></section>'
     +'<section class="set"><h3>Updates</h3><p id="setVer">Je gebruikt versie '+VERSION+'.</p><button class="btn" id="setUpd">Controleer op updates</button></section>'
     +'<section class="set"><h3>Feedback</h3><p class="muted">Loop je ergens tegenaan of mis je iets? Laat het weten.</p><button class="btn" id="setFb">Feedback geven</button></section>'
     +'<section class="set"><h3>Voortgang</h3><p class="muted">Wist je lessen, scores, reeks en lastige letters. Je naam, instellingen en eigen woorden blijven staan.</p><button class="btn danger" id="reset">Voortgang wissen</button></section>';

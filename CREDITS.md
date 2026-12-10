@@ -4,7 +4,7 @@ Alle opnames worden via internet afgespeeld en zitten niet in de app zelf.
 
 ## Forvo (CC BY-NC-SA 3.0)
 
-Opnames van gebruikers van Forvo (forvo.com). Niet voor commercieel gebruik.
+Opnames van gebruikers van Forvo (forvo.com), onder CC BY-NC-SA 3.0, dus alleen voor niet-commercieel gebruik en mag ook niet voor commercieel gebruik ingezet worden.
 
 | Woord | Spreker (Forvo) |
 |---|---|
