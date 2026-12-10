@@ -362,9 +362,9 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='4.1.1';
+const VERSION='4.2';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
-const WHATSNEW='Nieuw in 4.1: stop je een oefening halverwege, dan ga je later verder waar je was (je ziet dat op Vandaag en Oefenen). Er is een Hint-knop bij het schrijven van letters en woorden. En zinnen bouwen heeft veel meer en langere zinnen, met een vierde niveau: Expert.';
+const WHATSNEW='Nieuw in 4.2: overal waar je een niveau kunt kiezen is er nu ook Expert, het vierde niveau. Bij Moeilijk zijn de woorden 5 of 6 letters, bij Expert 7 letters of meer, met moeilijkere antwoorden en meer uit je hoofd.';
 const ZWJ='\u200D', TAT='\u0640';
 const FA='Vazirmatn, "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
 const faFont=px=>'500 '+px+'px '+FA;
@@ -4981,7 +4981,7 @@ const WBY={}; LWORDS.forEach(w=>WBY[w.fa]=w);
 
 /* ---------- levels ---------- */
 const flen=w=>[...w.fa.replace(/[‌\s]/g,'')].length;
-const inLv=(w,lv)=>{const n=flen(w);return lv===1?n<=4:lv===2?(n>=3&&n<=5):n>=5;};
+const inLv=(w,lv)=>{const n=flen(w);return lv===1?n<=4:lv===2?(n>=3&&n<=5):lv===3?(n>=5&&n<=6):n>=7;};
 const LVN={1:'Makkelijk',2:'Gemiddeld',3:'Moeilijk',4:'Expert'};
 const LV=k=>(S.lv&&S.lv[k])||2;
 let FLEVEL=0,RVPOS=null;
@@ -5006,7 +5006,7 @@ function lookalikes(w,pool,n,hard){
   return shuffle(shuffle(c).sort((a,b)=>Math.abs(flen(a)-flen(w))-Math.abs(flen(b)-flen(w))).slice(0,Math.max(n,9))).slice(0,n);
 }
 function makeLQ(w,type,lv,pool){
-  const oth=lookalikes(w,pool,8,lv===3);
+  const oth=lookalikes(w,pool,8,lv>=3);
   const uniq=(arr,key)=>{const seen=new Set([key]);return arr.filter(x=>{if(seen.has(x.t))return false;seen.add(x.t);return true;}).slice(0,3);};
   const sp=w.sp?' Zo lees je het: '+w.sp+'.':'';
   if(type==='tr')return {id:null,w:w.fa,ask:'Hoe lees je dit woord?',bigWord:w.fa,one:true,
@@ -5878,11 +5878,11 @@ function reviewStep(kind,lv){
   const fid=()=>{const bag=(joiners.length?joiners:LETTERS.filter(l=>l.id!=='amad').map(l=>l.id)).flatMap(id=>Array(1+2*(S.fw[id]||0)).fill(id));return pick(bag);};
   const lid=()=>weighted(ids,1)[0];
   const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
-  let words=pool.filter(w=>inLv(w,lv));if(words.length<12)words=pool;
-  let sents=SENTS.filter(x=>lv===1?x.w.length<=4:lv===3?x.w.length>=5:true);if(sents.length<4)sents=SENTS;
+  let words=pool.filter(w=>inLv(w,lv));if(words.length<12)words=pool.filter(w=>flen(w)>=5);if(words.length<12)words=pool;
+  let sents=SENTS.filter(x=>lv===1?x.w.length<=4:lv===3?x.w.length>=5:lv===4?x.w.length>=7:true);if(sents.length<4)sents=SENTS;
   const done=LWORDS.filter(w=>S.ws[w.fa]>0).concat(S.own.filter(w=>S.ws[w.fa]>0));
   const lab=w=>'<b>'+esc(w.tr)+'</b>'+(w.nl?' ('+esc(w.nl)+')':'');
-  const letterTypes=lv===1?['sound','pick']:lv===3?['form','form','pick','sound']:['sound','pick','form'];
+  const letterTypes=lv===1?['sound','pick']:lv>=3?['form','form','pick','sound']:['sound','pick','form'];
   const R={
     letter:()=>({t:'q',id:lid(),type:pick(letterTypes)}),
     find:()=>findStep(ids),
@@ -5890,11 +5890,11 @@ function reviewStep(kind,lv){
     pickform:()=>({t:'q',q:makeFQ(fid(),'pickform')}),
     join:()=>({t:'q',q:makeFQ(fid(),'join')}),
     split:()=>({t:'split',w:st_word(BY[fid()])}),
-    wonly:()=>({t:'q',q:makeLQ(pick(words),pick(lv===3?['read','tr']:lv===2?['read','read','tr']:['read']),lv,pool)}),
+    wonly:()=>({t:'q',q:makeLQ(pick(words),pick(lv>=3?['read','tr']:lv===2?['read','read','tr']:['read']),lv,pool)}),
     wpick:()=>({t:'q',q:makeLQ(pick(words),'write',lv,pool)}),
     flash:()=>({t:'flash',w:pick(words)}),
     sread:()=>({t:'q',q:makeSQ(pick(sents),pick(['sread','spick','sgap']))}),
-    build:()=>({t:'build',s:pick(sents),cue:lv===3?'nl':pick(['nl','tr']),extra:lv===1?1:lv===3?4:2}),
+    build:()=>({t:'build',s:pick(sents),cue:lv>=3?'nl':pick(['nl','tr']),extra:[1,2,4,5][lv-1]}),
     // writing
     wletter:()=>({t:'trace',id:lid(),memory:true}),
     wform:()=>{
@@ -5905,7 +5905,7 @@ function reviewStep(kind,lv){
       return {t:'trace',id:l.id,text:formText(l,pos),memory:true,label:'de '+l.name+' ('+l.snd+') '+(pos==='iso'?'als losse letter':'zoals hij '+POSNAME[pos]+' van een woord staat')};
     },
     // a word you wrote before: from memory once you scored 70 or more on it (always on the hard level), otherwise with the example
-    wword:()=>{const w=pick(done.length?done:LWORDS);return {t:'trace',text:w.fa,word:w,memory:(lv===3&&done.length>0)||(S.ws[w.fa]||0)>=70,label:lab(w)};}
+    wword:()=>{const w=pick(done.length?done:LWORDS);return {t:'trace',text:w.fa,word:w,memory:(lv>=3&&done.length>0)||(S.ws[w.fa]||0)>=70,label:lab(w)};}
   };
   return R[kind]();
 }
@@ -5927,10 +5927,10 @@ function startReview(n,topics,lv){
   }finally{FLEVEL=0;RVPOS=null;}
 }
 const segHTML=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
-const LVSEG=[[1,'Makkelijk'],[2,'Gemiddeld'],[3,'Moeilijk']];
-const LVSEG4=LVSEG.concat([[4,'Expert']]);
+const LVSEG=[[1,'Makkelijk'],[2,'Gemiddeld'],[3,'Moeilijk'],[4,'Expert']];
+const LVSEG4=LVSEG;
 function reviewPopup(card,close){
-  const lvInfo=['Korte woorden en korte zinnen. Meer keuzes en minder strikken.','Een gemengd niveau: gemiddelde woorden en zinnen.','Lange woorden en zinnen, antwoorden die sterk op elkaar lijken en bij het schrijven vooral uit je hoofd.'];
+  const lvInfo=['Korte woorden en korte zinnen. Meer keuzes en minder strikken.','Een gemengd niveau: gemiddelde woorden en zinnen.','Lange woorden (5 of 6 letters) en zinnen, antwoorden die sterk op elkaar lijken en bij het schrijven vooral uit je hoofd.','Expert: de langste woorden (7 letters of meer) en lange, samengestelde zinnen. Meer verleidelijke foute antwoorden, bijna altijd uit je hoofd schrijven en meer opdrachten waarbij je letters uit elkaar haalt en aan elkaar plakt.'];
   const toggle=(id,opts,sel)=>'<div class="seg" id="'+id+'">'+opts.map(o=>'<button data-v="'+o[0]+'" aria-pressed="'+sel.includes(o[0])+'">'+o[1]+'</button>').join('')+'</div>';
   const lab=t=>'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">'+t+'</p>';
   function draw(){
@@ -5943,7 +5943,7 @@ function reviewPopup(card,close){
       +(hasForms?lab('Welke vormen van een letter?')+toggle('rvF',RV_POS,pos):'')
       +(hasLetters?lab('Welke letters?')+segHTML('rvA',[['geleerd','Geleerde letters'],['alles','Het hele alfabet']],S.rv.a||'geleerd'):'')
       +lab('Hoeveel opdrachten?')+segHTML('rvN',[[10,'10'],[20,'20'],[40,'40'],[80,'80']],S.rv.n)
-      +lab('Welk niveau?')+segHTML('rvL',LVSEG,lv)
+      +lab('Welk niveau?')+segHTML('rvL',LVSEG4,lv)
       +'<p style="font-size:.9rem;margin-top:12px">'+lvInfo[lv-1]+(b===null?'':' Beste score hiervoor: '+b+'.')+'</p>'
       +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary"'+(t.length?'':' disabled')+'>Start</button></div>';
     card.querySelectorAll('#rvP button').forEach(x=>x.onclick=()=>{S.rv.t=RV_PRESET[x.dataset.v].slice();save();draw();});
@@ -5958,17 +5958,17 @@ function reviewPopup(card,close){
 }
 // A small window to choose the level before a practice round.
 const LVTXT={
-  lees:['Korte woorden, tot 4 letters. Je kiest meestal uit antwoorden en een paar woorden lees je zonder hulp.','Woorden van 3 tot 5 letters. Kiezen, de klank herkennen en een paar woorden zonder hulp.','Lange woorden van 5 letters of meer. De antwoorden lijken sterk op elkaar, je leest ook hele zinnen en vaker zonder hulp.'],
+  lees:['Korte woorden, tot 4 letters. Je kiest meestal uit antwoorden en een paar woorden lees je zonder hulp.','Woorden van 3 tot 5 letters. Kiezen, de klank herkennen en een paar woorden zonder hulp.','Woorden van 5 of 6 letters. De antwoorden lijken sterk op elkaar, je leest ook hele zinnen en vaker zonder hulp.','De langste woorden, 7 letters of meer. Bijna alles lees je zonder hulp, de foute antwoorden lijken sterk op het goede en je leest drie lange zinnen.'],
   zin:['Korte zinnen tot 4 woorden. Je bouwt ze met één woord te veel erbij en kiest daarna uit antwoorden.','Zinnen van 3 tot 5 woorden, met twee woorden te veel in de bouwopdracht.','Langere zinnen van 5 tot 7 woorden. Je krijgt bij het bouwen vaker alleen de klank, met vier woorden te veel, en vult ontbrekende woorden aan.','Lange, samengestelde zinnen van 7 woorden of meer, met omdat, maar, als en dat. Je bouwt vaak op de klank alleen, met vijf woorden te veel erbij.'],
-  woord:['Korte woorden van maximaal 4 letters. Je ziet het voorbeeld terwijl je schrijft.','Woorden van gemiddelde lengte, met voorbeeld.','Lange woorden. Je begint uit je hoofd; het voorbeeld kun je er zo nodig bij halen.'],
-  typ:['Korte woorden van maximaal 4 letters.','Woorden van 3 tot 5 letters.','Lange woorden van 5 letters of meer.'],
-  vorm:['Korte woorden tot 4 letters. Alleen herkennen en kiezen.','Gemengd: herkennen, kiezen, letters uit elkaar halen en aan elkaar plakken.','Woorden van 5 of 6 letters, met veel uit elkaar halen en aan elkaar plakken.']
+  woord:['Korte woorden van maximaal 4 letters. Je ziet het voorbeeld terwijl je schrijft.','Woorden van gemiddelde lengte, met voorbeeld.','Woorden van 5 of 6 letters. Je begint uit je hoofd; het voorbeeld kun je er zo nodig bij halen.','De langste woorden, 7 letters of meer. Je schrijft uit je hoofd; het voorbeeld kun je er zo nodig bij halen.'],
+  typ:['Korte woorden van maximaal 4 letters.','Woorden van 3 tot 5 letters.','Woorden van 5 of 6 letters.','De langste woorden, 7 letters of meer.'],
+  vorm:['Korte woorden tot 4 letters. Alleen herkennen en kiezen.','Gemengd: herkennen, kiezen, letters uit elkaar halen en aan elkaar plakken.','Woorden van 5 of 6 letters, met veel uit elkaar halen en aan elkaar plakken.','Expert: woorden van 6 letters, veel uit elkaar halen en aan elkaar plakken en maar één keer een makkelijke vraag.']
 };
 function levelPopup(kind,title,fn,hasBest){
   return (card,close)=>{
     function draw(){
       const lv=LV(kind),b=hasBest?bestOf(kind+'-'+lv):null;
-      card.innerHTML='<h2>'+title+'</h2><p class="muted" style="text-align:left;margin-top:14px">Welk niveau?</p>'+segHTML('lvS',kind==='zin'?LVSEG4:LVSEG,lv)
+      card.innerHTML='<h2>'+title+'</h2><p class="muted" style="text-align:left;margin-top:14px">Welk niveau?</p>'+segHTML('lvS',LVSEG4,lv)
         +'<p style="font-size:.95rem">'+LVTXT[kind][lv-1]+(b===null?'':' Beste score: '+b+'.')+'</p>'
         +'<div class="pop-btns"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
       card.querySelectorAll('#lvS button').forEach(x=>x.onclick=()=>{S.lv=S.lv||{};S.lv[kind]=+x.dataset.v;save();draw();});
@@ -6296,7 +6296,7 @@ function openWrite(startId,mode,lv){
     ids=(known.length?LETTERS.filter(l=>known.includes(l.id)):LETTERS).map(l=>l.id);
     if(startId&&!ids.includes(startId))ids.unshift(startId);
   }
-  let cur=startId||ids[0],form='iso',guide=!(words&&lv===3&&!startId);
+  let cur=startId||ids[0],form='iso',guide=!(words&&lv>=3&&!startId);
   ses={kind:'write',right:0,asked:0,pts:0,max:0,steps:[]};
   openSes();BAR.hidden=true;
   B.innerHTML='<div class="chips" role="group" aria-label="'+(words?'Kies een woord':'Kies een letter')+'"></div><div class="seg" id="segForm" role="group" aria-label="Vorm"></div>'
@@ -6371,7 +6371,7 @@ function formPool(){
 function formExamples(l,pos){
   const out=[];
   formPool().forEach(w=>w.cs.forEach((c,i)=>{if(c===l.ch&&posOf(w.cs,i)===pos)out.push({w,i});}));
-  if(FLEVEL){const f=out.filter(e=>FLEVEL===1?e.w.cs.length<=4:FLEVEL===3?e.w.cs.length>=5:true);if(f.length)return f;}
+  if(FLEVEL){const f=out.filter(e=>FLEVEL===1?e.w.cs.length<=4:FLEVEL===3?e.w.cs.length>=5:FLEVEL===4?e.w.cs.length>=6:true);if(f.length)return f;}
   return out;
 }
 function markForm(id,ok){S.fw[id]=ok?Math.max(0,(S.fw[id]||0)-1):Math.min(6,(S.fw[id]||0)+2);}
@@ -6416,7 +6416,7 @@ function makeFQ(id,type){
 }
 // A word of three to five letters that contains this letter, or any such word.
 function st_word(l){
-  const lo=FLEVEL===1?3:FLEVEL===3?5:3,hi=FLEVEL===1?4:FLEVEL===3?6:5;
+  const lo=FLEVEL===1?3:FLEVEL===3?5:FLEVEL===4?6:3,hi=FLEVEL===1?4:FLEVEL>=3?6:5;
   let ok=formPool().filter(w=>w.cs.length>=lo&&w.cs.length<=hi);
   if(!ok.length)ok=formPool().filter(w=>w.cs.length>=3&&w.cs.length<=5);
   const own=ok.filter(w=>w.cs.includes(l.ch));
@@ -6471,12 +6471,13 @@ function startFLesson(k){
 function startForms(lv){
   lv=lv||LV('vorm');FLEVEL=lv;
   try{
-    const n=[8,10,14][lv-1];
+    const n=[8,10,14,16][lv-1];
     const bag=LETTERS.filter(l=>l.id!=='amad').flatMap(l=>Array(1+2*(S.fw[l.id]||0)).fill(l.id));
     const ids=[];while(ids.length<n){const id=pick(bag);if(!ids.includes(id))ids.push(id);}
     const seq=lv===1?['inword','inword','inword','inword','pickform','pickform','pickform','pickform']
       :lv===2?['inword','inword','inword','inword','pickform','pickform','pickform','split','split','join']
-      :['inword','inword','pickform','pickform','split','split','split','join','join','join','pickform','inword','split','join'];
+      :lv===3?['inword','inword','pickform','pickform','split','split','split','join','join','join','pickform','inword','split','join']
+      :['split','join','split','join','inword','pickform','split','join','split','join','pickform','inword','split','join'];
     const steps=ids.map((id,i)=>{const ty=seq[i%seq.length];return ty==='split'?{t:'split',w:st_word(BY[id])}:{t:'q',q:makeFQ(id,ty)};});
     start('vorm',shuffle(steps).concat([{t:'done'}]),{key:'vorm-'+lv,lv});
   }finally{FLEVEL=0;}
@@ -6573,14 +6574,14 @@ function stepFlash(st){
 function startRead(lv){
   lv=lv||LV('lees');
   const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
-  let base=pool.filter(w=>inLv(w,lv));if(base.length<14)base=pool;
-  const ws=shuffle(base).slice(0,[10,12,14][lv-1]);
+  let base=pool.filter(w=>inLv(w,lv));if(base.length<14)base=pool.filter(w=>flen(w)>=5);if(base.length<14)base=pool;
+  const ws=shuffle(base).slice(0,[10,12,14,16][lv-1]);
   const steps=ws.map((w,i)=>{
     if(lv===1)return i<7?{t:'q',q:makeLQ(w,'read',1,pool)}:{t:'flash',w};
     if(lv===2)return i<7?{t:'q',q:makeLQ(w,pick(['read','read','tr']),2,pool)}:{t:'flash',w};
-    return i<10?{t:'q',q:makeLQ(w,pick(['read','tr','write']),3,pool)}:{t:'flash',w};
+    return i<(lv===4?14:10)?{t:'q',q:makeLQ(w,pick(['read','tr','write']),lv,pool)}:{t:'flash',w};
   });
-  if(lv===3)shuffle(SENTS.filter(x=>x.w.length>=4)).slice(0,2).forEach(x=>steps.push({t:'q',q:makeSQ(x,'sread')}));
+  if(lv>=3)shuffle(SENTS.filter(x=>x.w.length>=(lv===4?6:4))).slice(0,lv===4?3:2).forEach(x=>steps.push({t:'q',q:makeSQ(x,'sread')}));
   start('lees',shuffle(steps).concat([{t:'done'}]),{key:'lees-'+lv,lv});
 }
 
@@ -8350,7 +8351,7 @@ function startTyping(lv){
   lv=lv||LV('typ');
   const pool=readPool().filter(w=>w.nl&&w.nl!=='naam');
   let base=pool.filter(w=>inLv(w,lv));if(base.length<12)base=pool;
-  const ws=shuffle(base).slice(0,[6,8,10][lv-1]);
+  const ws=shuffle(base).slice(0,[6,8,10,12][lv-1]);
   start('typ',ws.map(w=>({t:'type',w})).concat([{t:'done'}]),{key:'typ-'+lv,lv});
 }
 
@@ -8393,7 +8394,7 @@ function ladderPopup(card,close){
       +'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Hoe?</p>'+segHTML('lM',[['trap','Stap voor stap'],['vrij','Zelf kiezen']],m)
       +'<p style="font-size:.9rem;margin-top:8px;text-align:left">'+(m==='trap'?'De schrijftrap, elke keer in vier stappen: eerst kijken hoe het gaat, dan overschrijven, dan met een vager voorbeeld en dan uit je hoofd.':'Je kiest zelf een letter of woord, met of zonder voorbeeld.')+'</p>'
       +(m==='trap'?'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Hoeveel?</p>'+segHTML('lN',[[3,'3'],[5,'5'],[8,'8']],S.lad.n):'')
-      +(k==='woorden'?'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Welk niveau?</p>'+segHTML('lL',LVSEG,lv):'')
+      +(k==='woorden'?'<p class="muted" style="text-align:left;margin-top:14px;margin-bottom:6px">Welk niveau?</p>'+segHTML('lL',LVSEG4,lv):'')
       +'<div class="pop-btns" style="margin-top:16px"><button class="btn slim">Annuleren</button><button class="btn primary">Start</button></div>';
     card.querySelectorAll('#lK button').forEach(x=>x.onclick=()=>{S.lad.k=x.dataset.v;save();draw();});
     card.querySelectorAll('#lM button').forEach(x=>x.onclick=()=>{S.lad.m=x.dataset.v;save();draw();});
