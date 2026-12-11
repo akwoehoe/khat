@@ -21,3 +21,7 @@ Nieuwe berichten komen onderaan.
 ## 2026-12-06 21:41 · Shohreh · versie 3.9
 
 > Woordenboek: ik zocht ‘aligator’ en vond niets. Kun je dit woord toevoegen?
+
+## 2026-12-11 22:42 · Shohreh · versie 4.2
+
+> Woordenboek: ik zocht ‘zyrzamin’ en vond niets. Kun je dit woord toevoegen?
