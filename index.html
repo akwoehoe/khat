@@ -362,7 +362,7 @@ canvas.trace{display:block;width:100%;aspect-ratio:1;touch-action:none;backgroun
 <script>
 'use strict';
 /* ---------- data ---------- */
-const VERSION='4.2';
+const VERSION='4.2.1';
 const FEEDBACK_URL='https://khat-feedback.a-khodaie1.workers.dev';
 const WHATSNEW='Nieuw in 4.2: overal waar je een niveau kunt kiezen is er nu ook Expert, het vierde niveau. Bij Moeilijk zijn de woorden 5 of 6 letters, bij Expert 7 letters of meer, met moeilijkere antwoorden en meer uit je hoofd.';
 const ZWJ='\u200D', TAT='\u0640';
@@ -4965,6 +4965,14 @@ const VOCAB=(function(){let th='';return `
 پافشاری|pâfeshâri|aandringen|
 آنطور|ântowr|op die manier|
 قبضه|ghabze|greep, heft|
+# Dieren
+سمندر|samandar|salamander|
+آلیگاتور|âligâtor|alligator|Dit is een soort krokodil. In het Farsi zeg je ook tamsâh-e âmrikâyi, de Amerikaanse krokodil.
+# Gevoel en taal
+سرخوردگی|sarkhordegi|frustratie, teleurstelling|
+ناکامی|nâkâmi|mislukking, frustratie|
+# Huis
+زیرزمین|zirzamin|kelder, souterrain|
 `.split('\n').map(l=>l.trim()).filter(Boolean).flatMap(l=>{if(l[0]==='#'){th=l.slice(1).trim();return [];}const a=l.split('|');return [{fa:a[0],tr:a[1],nl:a[2],th,note:a[3]||''}];});})();
 
 // Word lessons: [word, transliteration, Dutch, how to read it; unwritten vowels in brackets]
